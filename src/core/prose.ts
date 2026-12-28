@@ -40,6 +40,22 @@ function wrap(chars: Ch[], width: number): Ch[][] {
   return rows
 }
 
+/** Aproxima as colunas de um bloco largo demais: tira espaços do maior vão comum a todas as linhas. */
+function squeeze(rows: string[], width: number): string[] {
+  for (;;) {
+    const size = Math.max(...rows.map(r => r.length)), start = Math.min(...rows.filter(r => r.trim()).map(r => r.search(/\S/)))
+    if (size <= width) return rows
+    let at = 0, gap = 0
+    for (let i = start, n = 0; i < size; i++) {
+      n = rows.every(r => (r[i] ?? ' ') === ' ') ? n + 1 : 0
+      if (n > gap && rows.some(r => r.length > i + 1)) { gap = n; at = i - n + 1 }
+    }
+    if (gap <= 2) return rows
+    const cut = Math.min(gap - 2, size - width)
+    rows = rows.map(r => r.slice(0, at) + r.slice(at + cut))
+  }
+}
+
 export function parse(src: string, WIDTH = 66): Doc {
   let text = ''
   let line = 1
@@ -65,12 +81,22 @@ export function parse(src: string, WIDTH = 66): Doc {
     const rows = b.split('\n')
     const head = /^(#{1,3}) (.*)/.exec(rows[0])
     if (head) return emit(inline(head[2]), 'p-h' + head[1].length)
-    if (rows[0].startsWith('    ')) return rows.forEach(r => emit([...r.slice(2)].map(c => [c, ''] as Ch), 'p-code'))
+    if (rows[0].startsWith('    ')) return squeeze(rows.map(r => r.slice(2)), WIDTH).forEach(r => {
+      // O que ainda não couber continua embaixo da última coluna.
+      const col = r.length > WIDTH ? /^(.*\S {2,}|\s*)/.exec(r)![0].length : 0
+      if (!col || col > WIDTH - 12) return emit([...r].map(c => [c, ''] as Ch), 'p-code')
+      wrap([...r.slice(col)].map(c => [c, ''] as Ch), WIDTH - col).forEach((part, i) => emit(part, 'p-code', i ? ' '.repeat(col) : r.slice(0, col)))
+    })
     if (rows[0].startsWith('| ')) {
       const cells = rows.map(r => r.slice(2).split(/ \| /))
       const w = Math.max(...cells.map(c => inline(c[0]).length))
+      const narrow = WIDTH - w - 4 < 22
       return cells.forEach(([k, ...d]) => {
         const key = inline(k).map(c => [c[0], 'p-key'] as Ch)
+        if (narrow) {
+          emit(key, '', '  ')
+          return wrap(inline(d.join(' | ')), WIDTH - 4).forEach(r => emit(r, '', '    '))
+        }
         wrap(inline(d.join(' | ')), WIDTH - w - 4).forEach((r, i) => {
           const pad = Array(i ? w + 4 : w - key.length + 2).fill([' ', '']) as Ch[]
           emit(i ? [...pad, ...r] : [[' ', ''], [' ', ''], ...key, ...pad, ...r])
@@ -80,9 +106,13 @@ export function parse(src: string, WIDTH = 66): Doc {
     if (/^(- |=> )/.test(rows[0])) {
       const items: string[] = []
       for (const r of rows) /^(- |=> )/.test(r) ? items.push(r) : (items[items.length - 1] += ' ' + r.trim())
-      return items.forEach(it => {
-        const link = /^=> (\S+) (.*)/.exec(it)
-        if (link) { links.set(line, link[1]); return emit(inline(link[2]), 'p-link', '→ ', 'p-arrow') }
+      const names = items.map(it => /^=> \S+ (.*)/.exec(it)?.[1] ?? ''), labels = names.some(Boolean) ? squeeze(names, WIDTH - 2) : names
+      return items.forEach((it, n) => {
+        const link = /^=> (\S+) /.exec(it)
+        if (link) return wrap(inline(labels[n]), WIDTH - 2).forEach((r, i) => {
+          links.set(line, link[1])
+          emit(r, 'p-link', i ? '  ' : '→ ', i ? '' : 'p-arrow')
+        })
         wrap(inline(it.slice(2)), WIDTH - 2).forEach((r, i) => emit(r, '', i ? '  ' : '• ', i ? '' : 'p-dim'))
       })
     }

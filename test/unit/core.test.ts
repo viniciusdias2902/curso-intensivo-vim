@@ -38,3 +38,13 @@ test('o texto vira linhas dentro da largura, com links e marcas', () => {
   expect([...d.links.values()]).toEqual(['/cola'])
   expect(d.marks.some(m => m.cls === 'p-key' && d.text.slice(m.from, m.to) === 'ci"')).toBe(true)
 })
+
+test('em tela estreita as colunas se aproximam e o que sobra quebra alinhado', () => {
+  const link = parse('=> /a Nome curto                    0/5\n=> /b Outro nome                    0/4', 24)
+  expect(link.text).toBe('→ Nome curto         0/5\n→ Outro nome         0/4')
+  const long = parse('=> /a Um nome comprido que não cabe', 20)
+  expect(long.text.split('\n').length).toBe(2)
+  expect([...long.links.values()]).toEqual(['/a', '/a'])
+  expect(parse('a\n\n    d   w         apaga a palavra', 26).text).toBe('a\n\n  d   w    apaga a palavra')
+  expect(parse('a\n\n    dw    apaga até a próxima palavra', 24).text.split('\n')).toEqual(['a', '', '  dw  apaga até a', '      próxima palavra'])
+})
