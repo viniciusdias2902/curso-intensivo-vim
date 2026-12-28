@@ -1,3 +1,5 @@
+<img src="src/assets/icon/icon.svg" width="96" alt="Ícone: o cursor em bloco sobre a letra v e a barra de modo">
+
 # Curso intensivo de Vim
 
 [![Testes](https://github.com/viniciusdias2902/curso-intensivo-vim/actions/workflows/ci.yml/badge.svg)](https://github.com/viniciusdias2902/curso-intensivo-vim/actions/workflows/ci.yml)
