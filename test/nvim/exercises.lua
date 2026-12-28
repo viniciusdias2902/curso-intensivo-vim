@@ -11,13 +11,21 @@ if not shard then
   local function run(i) return vim.system({ vim.v.progpath, '--clean', '-l', root .. '/test/nvim/exercises.lua', arg[1] or '' },
     { text = true, env = vim.tbl_extend('force', env, { SHARD = tostring(i) }) }) end
   local first = run(0):wait()
-  io.write(first.stdout, first.stderr)
-  bad = first.code ~= 0
+  local out = {}
+  local function show(r)
+    io.write(r.stdout, r.stderr)
+    out[#out + 1] = r.code ~= 0 and r.stdout .. r.stderr or nil
+    bad = bad or r.code ~= 0
+  end
+  show(first)
   for i = 1, shards do procs[i] = run(i) end
   for _, p in ipairs(procs) do
-    local r = p:wait()
-    io.write(r.stdout, r.stderr)
-    bad = bad or r.code ~= 0
+    show(p:wait())
+  end
+  -- No GitHub, a falha aparece na página da execução, sem abrir o log.
+  if bad and vim.env.GITHUB_ACTIONS then
+    io.write('::error title=Neovim::', (table.concat(out, '\n'):sub(1, 30000):gsub('%%', '%%25'):gsub('\r', ''):gsub(' +\n', '\n'):gsub('\n', '%%0A')), '\n')
+    io.stdout:flush()
   end
   print(bad and '\n✗ há falhas' or '\n✓ tudo certo no Neovim ' .. tostring(vim.version()))
   os.exit(bad and 1 or 0)

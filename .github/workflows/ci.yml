@@ -68,10 +68,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSAO: ${{ matrix.versao }}
         run: |
+          trap 'echo "::error::Falhou: $BASH_COMMAND"' ERR
           cd "$RUNNER_TEMP"
           if [ "$RUNNER_OS" = Windows ]; then
             gh release download "$VERSAO" --repo neovim/neovim --pattern nvim-win64.zip
-            unzip -q nvim-win64.zip
+            7z x -y nvim-win64.zip > /dev/null
             choco install ripgrep -y --no-progress
             cygpath -w "$PWD/nvim-win64/bin" >> "$GITHUB_PATH"
           else
