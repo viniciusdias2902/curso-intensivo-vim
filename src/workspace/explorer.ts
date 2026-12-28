@@ -1,5 +1,6 @@
 import type { EditorView } from '@codemirror/view'
 import { curLine, decorate, makeView, setDoc, type Deco } from '../editor'
+import { ICONS, iconOf } from '../core/icons'
 import { base, parent, tidy, type Files, type Node } from './files'
 import type { Host } from './host'
 
@@ -37,7 +38,7 @@ export class Explorer {
   draw(select?: string) {
     const line = curLine(this.view), keep = select ?? this.node?.path
     this.nodes = this.act.files.tree(this.open)
-    const rows = this.nodes.map(n => '  '.repeat(n.depth) + (n.dir ? `${this.open.has(n.path) ? '▾' : '▸'} ${base(n.path)}/` : '  ' + base(n.path)))
+    const rows = this.nodes.map(n => '  '.repeat(n.depth) + (n.dir ? `${this.open.has(n.path) ? ICONS.open : ICONS.closed} ${base(n.path)}/` : `${iconOf(n.path)} ${base(n.path)}`))
     const i = this.nodes.findIndex(n => n.path === keep)
     setDoc(this.view, rows.join('\n'), i < 0 ? line : i + 1)
     const d: Deco[] = []
