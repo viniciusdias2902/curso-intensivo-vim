@@ -89,7 +89,7 @@ await Promise.all([
     await code.locator('button').click()
     assert.match(await clip(), /^git clone --depth 1 \\\n  https.*\n  ~\/\.config\/curso-vim$/)
     const p = page.locator('.article p').first(); await p.click({ clickCount: 3 }); await page.keyboard.press(ctrl + 'c')
-    assert.match(await clip(), /^Você pode fazer este curso/)
+    assert.match(await clip(), /^Há três formas de usar/)
     await page.locator('aside a', { hasText: 'Baixar' }).click()
     await page.waitForFunction(() => { const y = document.getElementById('2-baixar-o-curso').getBoundingClientRect().top; return y > 0 && y < 120 })
     const y = await page.evaluate(() => scrollY); await page.keyboard.press('PageUp'); await page.waitForFunction(y => scrollY < y, y)

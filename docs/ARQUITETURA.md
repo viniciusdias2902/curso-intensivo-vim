@@ -68,6 +68,10 @@ Os jogos sorteiam as rodadas no site. No Neovim, cada um usa 40 rodadas já sort
 
 O snacks.nvim é baixado na primeira abertura, em uma versão fixa (`VERSION`, em `project.lua`).
 
+## A configuração sem o curso
+
+A pasta `config/` é uma configuração comum de Neovim, para quem terminou o curso. Não usa nada de `nvim/` e pede o Neovim 0.13. `test/nvim/config.lua` confere se ela abre sem erros.
+
 ## Testes
 
 - `test/unit`: funções puras, sistema de arquivos e geradores dos jogos (Vitest).

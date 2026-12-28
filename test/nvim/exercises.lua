@@ -75,6 +75,12 @@ if shard == 0 then
   for _, id in ipairs(wrong) do fail(id, 'número de tarefas diferente em tasks.lua') end
   if only and only ~= 'interface' then io.stdout:flush() os.exit(bad > 0 and 1 or 0) end
   local function expect(what, ok) n = n + 1; if not ok then fail('interface', what .. '\n' .. screen()) end end
+  -- Só os exercícios: nvim '+Curso /pratica/dias/3' abre direto neles.
+  local direct = vim.fn.jobstart({ vim.v.progpath, '--embed', '+Curso /pratica/dias/3' }, { rpc = true, env = { NVIM_LOG_FILE = vim.fn.tempname() } })
+  vim.rpcrequest(direct, 'nvim_ui_attach', 150, 44, { rgb = true })
+  vim.wait(20000, function() return vim.rpcrequest(direct, 'nvim_exec_lua', 'return vim.g.curso_ready == true', {}) end, 50)
+  expect('+Curso abre a página pedida', vim.rpcrequest(direct, 'nvim_exec_lua', "local c = require('curso') return c.path == '/pratica/dias/3' and c.activity ~= nil", {}))
+  vim.fn.jobstop(direct)
   expect('o índice aparece', screen():find('Curso intensivo de Vim', 1, true))
   rq('nvim_input', '<CR>'); vim.wait(150)
   expect('Enter abre a primeira lição', screen():find('Um editor com modos', 1, true) and screen():find('Entrar, escrever, sair', 1, true))

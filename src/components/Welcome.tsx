@@ -45,7 +45,7 @@ export function Welcome() {
             <ul>
               <li>Precisa do Neovim 0.10 ou mais novo. O tutorial mostra como instalar.</li>
               <li>Usa arquivos reais. A sua configuração do Neovim não é alterada.</li>
-              <li>O progresso fica na sua máquina, separado do navegador.</li>
+              <li>Dá para abrir só os exercícios ou usar a configuração sem o curso.</li>
             </ul>
             <Link className="go" to="/neovim">Ver como instalar</Link>
             <footer><b>NEOVIM</b>macOS, Linux e Windows</footer>

@@ -227,13 +227,17 @@ function M.setup()
   options()
   screen.setup()
   keys()
-  api.nvim_create_user_command('Curso', function(o) M.go(o.args ~= '' and o.args or '/') end, { nargs = '?', desc = 'Abre uma página do curso' })
+  api.nvim_create_user_command('Curso', function(o)
+    local path = o.args ~= '' and o.args or '/'
+    -- nvim '+Curso /pratica/dias' chega aqui antes de o curso abrir.
+    if vim.g.curso_ready then M.go(path) else M.first = path end
+  end, { nargs = '?', desc = 'Abre uma página do curso' })
   api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     vim.fn.chdir((function() local d = vim.fn.stdpath('data'); vim.fn.mkdir(d, 'p'); return d end)())
     local ok, why = require('curso.project').install()
     require('curso.project').missing = why
     events()
-    M.go('/')
+    M.go(M.first or '/')
     if not ok then
       vim.notify('O explorador e as buscas não vão funcionar: ' .. why .. '. O resto do curso funciona.', vim.log.levels.WARN)
     end
