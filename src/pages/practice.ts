@@ -49,8 +49,10 @@ ${line('/pratica/mare', 'Maré', tide ? `recorde: ${plural(tide, 'linha', 'linha
 ${line('/pratica/golfe', 'Golfe', holes.length ? `${holes.length} de ${golf.length} feitos, ${under} na referência` : 'mesmo resultado, menos teclas')}
 ${line('/pratica/revisao', 'Revisão', 'refazer com menos teclas')}
 
-=> /livre Editor livre
-=> / Voltar ao índice`,
+=> /livre Editor livre: um projeto inteiro para mexer
+=> /cola Cola: todos os comandos
+=> / Índice do curso
+=> /inicio Página de entrada`,
   }
 }
 

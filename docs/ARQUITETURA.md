@@ -8,7 +8,7 @@ Cada camada importa apenas as que estão acima dela.
 
 | Pasta | Responsabilidade |
 |---|---|
-| `src/core` | Funções puras e tipos: teclas, texto das lições, comparação com o alvo, sorteio com semente, dias seguidos. Também o progresso salvo, em um TanStack Store. |
+| `src/core` | Funções puras e tipos: teclas, texto das lições, comparação com o alvo e entre soluções, sorteio com semente, dias seguidos. Também o progresso salvo, em um TanStack Store. |
 | `src/editor` | Tudo o que depende do CodeMirror e da biblioteca de Vim: numeração relativa, desfazer, lista de saltos, teclas mortas, tema. As correções na biblioteca ficam aqui. |
 | `src/workspace` | Projeto em memória: `files` (sistema de arquivos), `search` (busca e definição), `explorer` (barra lateral) e `workspace` (buffers). Fala com a tela pela interface `Host`. |
 | `src/activities` | O que ocupa a janela da direita. `Round` é um exercício. `Exercises`, `Sprint`, `Tide` e `Free` implementam `Activity`. |
@@ -26,6 +26,8 @@ Uma exceção: `core/progress` usa `createStore`, do TanStack Store, que não de
 3. No próximo quadro, a `Session` chama `activity.check()`, que decide se o exercício terminou.
 4. A `Session` publica um novo retrato em `app/ui`.
 5. Só os componentes cuja parte do retrato mudou são redesenhados.
+
+A página de entrada (`#/inicio`, em `components/Welcome.tsx`) fica fora disso: é HTML comum, sem `Session`, e por isso o mouse funciona nela por inteiro. Quem abre o endereço sem caminho cai nela. Os links de `Recursos` ficam em `src/content/resources.ts` e aparecem como "em breve" até terem um `href`.
 
 O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
 
@@ -58,7 +60,8 @@ A pasta `nvim/` é uma configuração completa do Neovim, aberta com `NVIM_APPNA
 | `lua/curso/pages.lua` | As páginas, como em `src/pages`. |
 | `lua/curso/activity.lua`, `round.lua` | Exercícios em sequência, rodadas contra o relógio e um exercício em jogo. |
 | `lua/curso/project.lua` | Pasta temporária com os arquivos, snacks.nvim e `gd`. |
-| `lua/curso/tasks.lua` | As conferências dos exercícios com arquivos. É a única parte escrita duas vezes: ao mudar as `tasks` de um exercício, mude aqui também. |
+| `lua/curso/solution.lua` | A comparação entre a solução da pessoa e a de referência. É a versão em Lua de `src/core/solution.ts`: mude as duas juntas. |
+| `lua/curso/tasks.lua` | As conferências dos exercícios com arquivos. Também existem no site: ao mudar as `tasks` de um exercício, mude aqui também. |
 | `lua/curso/screen.lua`, `text.lua`, `statusline.lua`, `leader.lua` | Janelas, texto com estilo, barra e menu do Espaço. |
 
 Os jogos sorteiam as rodadas no site. No Neovim, cada um usa 40 rodadas já sorteadas pelo script.

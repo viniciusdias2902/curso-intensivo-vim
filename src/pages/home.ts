@@ -29,12 +29,12 @@ Se você tem o Neovim instalado, ou quer instalar, pode baixar o curso e fazer t
 
 => /neovim Como instalar no macOS, no Linux e no Windows
 
-## Praticar
+${days.map((d, i) => `## Dia ${i + 1}: ${d}\n\n${lessons.filter(l => l.day === i + 1).map(row).join('\n')}`).join('\n\n')}
 
-=> /pratica Jogos, desafio do dia, golfe e revisão
-=> /livre Editor livre: um projeto inteiro para mexer
+## Fora das lições
+
 => /cola Cola: todos os comandos e os equivalentes do VS Code
-
-${days.map((d, i) => `## Dia ${i + 1}: ${d}\n\n${lessons.filter(l => l.day === i + 1).map(row).join('\n')}`).join('\n\n')}`,
+=> /pratica Prática: jogos, desafio do dia, golfe e editor livre
+=> /inicio Página de entrada`,
   }
 }

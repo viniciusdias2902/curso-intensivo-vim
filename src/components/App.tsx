@@ -32,7 +32,11 @@ export function App() {
   }, [router])
 
   useLayoutEffect(() => session?.refocus(), [session, split, showTree])
-  useLayoutEffect(() => { document.body.classList.toggle('nomouse', !mouse) }, [mouse])
+  useLayoutEffect(() => {
+    document.body.classList.toggle('nomouse', !mouse)
+    // Fora do curso, na página de entrada, o cursor sempre aparece.
+    return () => document.body.classList.remove('nomouse')
+  }, [mouse])
 
   return (
     <SessionContext value={session}>

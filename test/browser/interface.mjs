@@ -44,6 +44,41 @@ await Promise.all([
     await h.keys('Enter')
     assert.equal((await h.st()).path, '/licao/1-1', 'Enter abre a lição sob o cursor')
   }),
+  scene('entrada', async h => {
+    const { page } = h, at = () => page.evaluate(() => location.hash)
+    await page.goto(url); await page.locator('.welcome').waitFor()
+    assert.equal(await at(), '#/inicio', 'o endereço puro abre a página de entrada')
+    await h.wait(); await h.shot()
+    await page.locator('.nvim .go').click(); await page.waitForFunction(() => window.curso); await h.wait()
+    assert.equal((await h.st()).name, 'neovim')
+    await page.goBack(); await page.locator('.welcome').waitFor()
+    await page.locator('.way h3').first().click({ force: true }); await h.page.locator('#reader').waitFor(); await h.wait()
+    assert.equal(await at(), '#/', 'o clique vale na janela inteira')
+    assert.equal(await page.locator('.welcome').count(), 0)
+    await h.keys('G', 'Enter'); await page.locator('.welcome').waitFor()
+    await h.keys('Enter'); await h.wait()
+    assert.equal(await at(), '#/', 'Enter começa o curso')
+    await page.evaluate(() => { location.hash = '/inicio' }); await page.locator('.practice .go').click(); await h.wait()
+    assert.equal((await h.st()).name, 'prática')
+    await page.goto(url + '#/nada'); await h.wait(); assert.equal(await at(), '#/', 'caminho errado vai ao índice')
+  }),
+  scene('entrada-sem-mouse', async h => {
+    // Mesmo com o mouse já desligado no curso, aqui ele aponta, clica e rola.
+    await h.open('/licao/1-3'); assert.equal(await h.page.locator('body.nomouse').count(), 1)
+    await h.page.goto(url + '#/inicio'); await h.page.locator('.welcome').waitFor()
+    assert.equal(await h.page.locator('body.nomouse').count(), 0)
+    await h.page.mouse.move(200, 300); await h.page.mouse.wheel(0, 300)
+    await h.page.waitForFunction(() => document.querySelector('.welcome').scrollTop > 50)
+    for (const width of [320, 390, 800, 1101, 1440]) {
+      await h.page.setViewportSize({ width, height: 844 })
+      assert.ok(await h.page.evaluate(() => [...document.querySelectorAll('.welcome, .way')].every(e => e.scrollWidth <= e.clientWidth)), 'sem rolagem lateral em ' + width)
+    }
+    await h.page.setViewportSize({ width: 390, height: 844 })
+    assert.equal(await h.page.locator('.resources em').count(), 2); assert.equal(await h.page.locator('.resources a').count(), 0)
+    await h.page.evaluate(() => document.querySelector('.welcome').scrollTo(0, 0)); await h.shot()
+    await h.page.locator('.go').first().click(); await h.wait()
+    assert.match(await h.page.locator('#reader').innerText(), /1\.3/)
+  }, { viewport: { width: 390, height: 844 }, saved: { done: all(10) } }),
   scene('neovim', async h => {
     // Depois das primeiras lições o mouse está desligado, mas nesta página dá para copiar os comandos.
     await h.open('/neovim')
@@ -74,6 +109,19 @@ await Promise.all([
     await h.shot()
     await h.keys('Enter')
     assert.equal((await h.st()).at, 1, 'Enter passa ao próximo')
+  }, { saved: { done: all(10) } }),
+  scene('solucoes', async h => {
+    // 1.3, exercício 1: a referência é A;<Esc>jA;<Esc>. O $ e o a fazem o papel do A.
+    await h.open('/licao/1-3'); await h.keys('Control+w', 'l')
+    await h.keys('Space', 'd')
+    await h.type('$a;'); await h.keys('Escape', 'j'); await h.type('A;'); await h.keys('Escape')
+    assert.equal((await h.st()).over, true)
+    const text = async s => (await h.page.locator(s).allInnerTexts()).join('|').replace(/\s+/g, '')
+    assert.equal(await text('.solutions .mine .only'), '$|a;Esc', 'aponta o que a referência não tem')
+    assert.equal(await text('.solutions .ref .only'), 'A;Esc')
+    assert.match(await text('.notes'), /Nolugarde.*areferênciausa.*\(1teclaamenos\)/)
+    assert.match(await h.page.locator('.count').innerText(), /^8 teclas/, 'pedir a dica não conta')
+    await h.shot()
   }, { saved: { done: all(10) } }),
   scene('mouse-desliga', async h => {
     await h.open('/licao/1-2'); await h.page.evaluate(() => curso.start(3))
@@ -140,6 +188,7 @@ await Promise.all([
     await h.keys('Space'); await h.type('P')
     await h.type('ronto'); await h.keys('Escape')
     assert.equal((await h.st()).text, 'avisar("Pronto");', 'ci" com aspas mortas e o espaço de costume')
+    assert.match(await h.page.locator('.task').innerText(), /mesma solução da referência/, 'a tecla morta é registrada uma vez, como o caractere')
   }, { saved: { done: all(10) } }),
   scene('livre', async h => {
     await h.open('/livre'); await h.type('ggOoi'); await h.keys('Escape'); await h.type(':w'); await h.keys('Enter'); await h.shot()
