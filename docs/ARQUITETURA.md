@@ -47,10 +47,29 @@ O id de um exercício vem da posição (`4-1-3`) e é a chave do progresso salvo
 
 **De outro tipo:** implemente `Activity` (veja `activities/tide.ts`), crie a página em `src/pages/practice.ts` e a rota em `src/app/router.tsx`.
 
+## A versão para Neovim
+
+A pasta `nvim/` é uma configuração completa do Neovim, aberta com `NVIM_APPNAME`. O conteúdo não é escrito duas vezes: `npm run nvim:dados` gera `nvim/dados.json` a partir das lições, dos exercícios e dos jogos do site. Rode depois de mudar qualquer um deles. O CI recusa o arquivo desatualizado.
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `src/content/nvim.ts` | O que difere do site: trechos das lições, dicas e soluções. |
+| `lua/curso/init.lua` | Liga as partes: opções, eventos, teclado e mouse. |
+| `lua/curso/pages.lua` | As páginas, como em `src/pages`. |
+| `lua/curso/activity.lua`, `round.lua` | Exercícios em sequência, rodadas contra o relógio e um exercício em jogo. |
+| `lua/curso/project.lua` | Pasta temporária com os arquivos, snacks.nvim e `gd`. |
+| `lua/curso/tasks.lua` | As conferências dos exercícios com arquivos. É a única parte escrita duas vezes: ao mudar as `tasks` de um exercício, mude aqui também. |
+| `lua/curso/screen.lua`, `text.lua`, `statusline.lua`, `leader.lua` | Janelas, texto com estilo, barra e menu do Espaço. |
+
+Os jogos sorteiam as rodadas no site. No Neovim, cada um usa 40 rodadas já sorteadas pelo script.
+
+O snacks.nvim é baixado na primeira abertura, em uma versão fixa (`VERSION`, em `project.lua`).
+
 ## Testes
 
 - `test/unit`: funções puras, sistema de arquivos e geradores dos jogos (Vitest).
 - `test/browser/exercises.mjs`: digita a solução de cada exercício e jogo no Chrome. Aceita um filtro: `node test/browser/exercises.mjs 4-1`.
 - `test/browser/interface.mjs`: comportamento do site. Grava capturas em `test/shots`.
+- `test/nvim/exercises.lua`: digita a solução de cada exercício e jogo em um Neovim de verdade. Aceita um filtro: `npm run test:nvim -- 4-1`.
 
 Com `?teste` na URL, a página expõe `window.curso` para os testes.

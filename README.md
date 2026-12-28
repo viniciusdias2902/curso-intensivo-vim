@@ -24,6 +24,17 @@ Cada exercício mostra quantas teclas você usou e quantas a solução de refer�
 
 O índice, as lições e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam em todos. O mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo.
 
+## No seu Neovim
+
+O curso também roda dentro do Neovim, com as mesmas lições, exercícios e jogos, em arquivos reais e com o snacks explorer. Precisa do Neovim 0.10 ou mais novo, do git e do ripgrep:
+
+```sh
+git clone --depth 1 https://github.com/viniciusdias2902/curso-intensivo-vim ~/.config/curso-vim
+NVIM_APPNAME=curso-vim/nvim nvim
+```
+
+A configuração do curso é separada e não altera a sua. O [tutorial](https://vim.viniciusdias.tech/#/neovim) explica como instalar o Neovim no macOS, no Ubuntu, no Arch, no Fedora e no Windows, com ou sem WSL.
+
 ## O curso
 
 | Dia | Assunto | O que se aprende |
@@ -73,6 +84,8 @@ npm run dev            # abre no navegador
 npm run build          # gera dist/
 npm run test:unit      # testes do motor
 npm run test:browser   # digita todos os exercícios no Google Chrome
+npm run test:nvim      # digita todos os exercícios no Neovim
+npm run nvim:dados     # atualiza o conteúdo da versão para Neovim
 node scripts/images.mjs # refaz as imagens deste README (precisa do ffmpeg)
 ```
 
@@ -84,7 +97,7 @@ node scripts/images.mjs # refaz as imagens deste README (precisa do ffmpeg)
 
 ## Privacidade
 
-O progresso fica no `localStorage` do navegador. O site não tem servidor de aplicação, conta, cookie nem métrica.
+O progresso fica no `localStorage` do navegador ou, na versão para Neovim, em um arquivo na sua máquina. O site não tem servidor de aplicação, conta, cookie nem métrica.
 
 ## Créditos
 
