@@ -84,3 +84,7 @@ jobs:
       - run: nvim --version
       - run: nvim --clean -l test/nvim/exercises.lua
         timeout-minutes: 10
+      - name: Conferir a configuração sem o curso
+        if: matrix.versao == 'stable' && runner.os == 'Linux'
+        run: nvim --clean -l test/nvim/config.lua
+        timeout-minutes: 5
