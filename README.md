@@ -1,17 +1,65 @@
 # Curso intensivo de Vim
 
+[![Testes](https://github.com/viniciusdias2902/curso-intensivo-vim/actions/workflows/ci.yml/badge.svg)](https://github.com/viniciusdias2902/curso-intensivo-vim/actions/workflows/ci.yml)
+[![Versão](https://img.shields.io/github/v/release/viniciusdias2902/curso-intensivo-vim?label=vers%C3%A3o)](https://github.com/viniciusdias2902/curso-intensivo-vim/releases)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+
+**Abra em [vim.viniciusdias.tech](https://vim.viniciusdias.tech).**
+
 Curso interativo de Vim em português que roda inteiro no navegador. Tem lições, exercícios em um editor Vim de verdade, explorador de arquivos e jogos para continuar praticando depois do curso. Não é preciso instalar nem configurar nada.
 
 As 21 lições estão divididas em sete dias de uns 40 minutos, mas cada pessoa pode seguir no próprio ritmo.
 
-## O que tem
+![Dois exercícios resolvidos com objetos de texto e bloco visual, seguidos de uma partida do jogo Salto relativo](docs/imagens/demonstracao.gif)
 
-- **Curso:** modos, movimentos, operadores, objetos de texto, busca, arquivos, macros e um projeto final. São 100 exercícios.
-- **Prática:** dez jogos cronometrados (dez rodadas ou 60 segundos), um desafio por dia igual para todo mundo, a Maré, golfe e revisão dos exercícios em que você gastou mais teclas.
+## Como funciona
+
+A tela tem duas janelas. À esquerda fica a lição e à direita um editor com o exercício, que confere o resultado enquanto você digita. Embaixo aparece como o texto deve ficar, com as diferenças marcadas.
+
+![Lição sobre blocos à esquerda e exercício em andamento no modo Insert à direita](docs/imagens/licao.png)
+
+Cada exercício mostra quantas teclas você usou e quantas a solução de referência usa. `Espaço d` mostra uma dica e `Espaço s` mostra a solução.
+
+O índice, as lições e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam em todos. O mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo.
+
+## O curso
+
+| Dia | Assunto | O que se aprende |
+| --- | --- | --- |
+| 1 | Modos e movimento básico | os modos do Vim, `hjkl`, `i` `a` `o`, desfazer |
+| 2 | Movimentos | palavras, `f` e `t`, saltos verticais, números relativos |
+| 3 | Operadores | `d` `c` `y` com movimentos, copiar e colar, registradores, o ponto |
+| 4 | Objetos de texto e seleção | `ciw`, `di(`, `dap`, modo Visual e bloco |
+| 5 | Busca e substituição | `/`, `*`, `:s`, mudar uma ocorrência e repetir com o ponto |
+| 6 | Arquivos | explorador, janelas, busca no projeto, `gd` |
+| 7 | Macros e projeto final | gravar e repetir macros, comandos menores e uma tarefa completa |
+
+São 21 lições e 100 exercícios. As teclas do mapa abaixo acendem conforme você conclui as lições.
+
+![Índice do curso com o progresso de cada lição e o mapa do teclado](docs/imagens/indice.png)
+
+### Explorar um projeto
+
+O explorador e os atalhos com Espaço seguem o snacks.nvim e o LazyVim, então servem também no Neovim. Um dos exercícios usa um projeto de 166 arquivos para treinar a leitura de código desconhecido.
+
+![Explorador de arquivos ao lado do código](docs/imagens/explorador.png)
+
+![Busca por texto em todos os arquivos do projeto](docs/imagens/busca.png)
+
+## A prática
+
+A área de prática não depende de ter feito o curso.
+
+- **Jogos contra o relógio:** dez jogos, em partidas de dez rodadas ou de 60 segundos.
+- **Desafio do dia:** as mesmas dez rodadas para todo mundo, com contagem de dias seguidos.
+- **Maré:** linhas de lixo entram no arquivo cada vez mais rápido e você precisa apagá-las.
+- **Golfe:** chegar ao mesmo resultado com menos teclas.
+- **Revisão:** volta aos exercícios em que você gastou mais teclas do que a referência.
 - **Editor livre:** um projeto com vários arquivos para mexer.
-- **Navegação por Vim:** as lições, o índice e o explorador são buffers. O mouse funciona nas duas primeiras lições e depois é desligado (`:set mouse=a` religa).
 
-O explorador e os atalhos com Espaço seguem o snacks.nvim e o LazyVim. O tema é o Modus Vivendi.
+![Lista de jogos com os recordes](docs/imagens/pratica.png)
+
+![Maré: linhas de lixo marcadas em vermelho no meio do texto](docs/imagens/mare.png)
 
 ## Rodar
 
@@ -23,6 +71,7 @@ npm run dev            # abre no navegador
 npm run build          # gera dist/
 npm run test:unit      # testes do motor
 npm run test:browser   # digita todos os exercícios no Google Chrome
+node scripts/images.mjs # refaz as imagens deste README (precisa do ffmpeg)
 ```
 
 ## Documentação
