@@ -1,3 +1,7 @@
 node_modules
 dist
 test/shots
+
+# Ferramentas locais de quem desenvolve
+.claude
+.impeccable

@@ -10,6 +10,8 @@
 
 Curso interativo de Vim em português que roda inteiro no navegador. Tem lições, exercícios em um editor Vim de verdade, explorador de arquivos e jogos para continuar praticando depois do curso. Não é preciso instalar nem configurar nada.
 
+![Página de entrada, com o mapa que combina operador, alcance e objeto em um comando](docs/imagens/entrada.png)
+
 As 21 lições estão divididas em sete dias de uns 40 minutos, mas cada pessoa pode seguir no próprio ritmo.
 
 ![Dois exercícios resolvidos com objetos de texto e bloco visual, seguidos de uma partida do jogo Salto relativo](docs/imagens/demonstracao.gif)
@@ -22,7 +24,7 @@ A tela tem duas janelas. À esquerda fica a lição e à direita um editor com o
 
 Cada exercício mostra quantas teclas você usou e quantas a solução de referência usa. `Espaço d` mostra uma dica e `Espaço s` mostra a solução. No fim, a sua solução aparece ao lado da de referência, com os trechos em que elas diferem.
 
-O índice, as lições e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam em todos. O mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo.
+O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam neles. Dentro do curso, o mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo. As outras páginas do site são comuns e aceitam mouse sempre.
 
 ## No seu Neovim
 
@@ -39,8 +41,6 @@ A configuração do curso é separada e não altera a sua. O [tutorial](https://
 
 ## O curso
 
-O [cheatsheet](https://vim.viniciusdias.tech/#/cheatsheet) reúne todos os comandos em uma página.
-
 | Dia | Assunto | O que se aprende |
 | --- | --- | --- |
 | 1 | Modos e movimento básico | os modos do Vim, `hjkl`, `i` `a` `o`, desfazer |
@@ -51,9 +51,15 @@ O [cheatsheet](https://vim.viniciusdias.tech/#/cheatsheet) reúne todos os coman
 | 6 | Arquivos | explorador, janelas, busca no projeto, `gd` |
 | 7 | Macros e projeto final | gravar e repetir macros, comandos menores e uma tarefa completa |
 
-São 21 lições e 100 exercícios. As teclas do mapa abaixo acendem conforme você conclui as lições.
+São 21 lições e 100 exercícios.
 
-![Índice do curso com o progresso de cada lição e o mapa do teclado](docs/imagens/indice.png)
+![Lista das lições, com o progresso de cada uma](docs/imagens/indice.png)
+
+### Cheatsheet
+
+O [cheatsheet](https://vim.viniciusdias.tech/#/cheatsheet) foi feito para decorar. Cada comando mostra o texto antes e depois e explica de onde vem a letra. O teclado acende as teclas das lições concluídas e as [fichas](https://vim.viniciusdias.tech/#/cheatsheet/treino) escondem a resposta para você testar a memória. Ao imprimir, sai uma folha resumida.
+
+![Cheatsheet: comandos de objetos de texto e a ficha do i( com o texto antes e depois](docs/imagens/cheatsheet.png)
 
 ### Explorar um projeto
 
@@ -91,6 +97,7 @@ npm run test:unit      # testes do motor
 npm run test:browser   # digita todos os exercícios no Google Chrome
 npm run test:nvim      # digita todos os exercícios no Neovim
 npm run nvim:dados     # atualiza o conteúdo da versão para Neovim
+npm run efeitos        # refaz o antes e depois do cheatsheet (precisa do Neovim)
 node scripts/images.mjs # refaz as imagens deste README (precisa do ffmpeg)
 ```
 
@@ -107,8 +114,8 @@ O progresso fica no `localStorage` do navegador ou, na versão para Neovim, em u
 ## Créditos
 
 - Editor: [CodeMirror 6](https://codemirror.net) com [codemirror-vim](https://github.com/replit/codemirror-vim).
-- Cores: [Modus Vivendi](https://github.com/protesilaos/modus-themes), de Protesilaos Stavrou.
-- Fonte: [Fira Code](https://github.com/tonsky/FiraCode) na versão da [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), licença OFL.
+- Cores do editor: [Modus Vivendi](https://github.com/protesilaos/modus-themes), de Protesilaos Stavrou.
+- Fonte: [Fira Code](https://github.com/tonsky/FiraCode) na versão da [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), licença OFL, no editor. [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), licença OFL, no resto do site.
 - Teclas do explorador: [snacks.nvim](https://github.com/folke/snacks.nvim).
 
 Licença [MIT](LICENSE).

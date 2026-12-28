@@ -36,7 +36,8 @@ async function open(path, scale, size = { width: 1280, height: 800 }) {
     }
   }
   await page.goto(`${url}#${path}`)
-  await page.waitForFunction(() => window.curso)
+  // As páginas comuns não têm editor.
+  if (/^\/(licao|livre|pratica\/.)/.test(path)) await page.waitForFunction(() => window.curso)
   await page.evaluate(() => document.fonts.ready)
   await wait(300)
   return { page, go, start, type, wait, close: () => context.close() }
@@ -72,13 +73,35 @@ async function demo() {
   rmSync(dir, { recursive: true })
 }
 
+/** A foto da página de entrada: um exercício resolvido, com as duas soluções lado a lado. */
+async function entrance() {
+  const p = await open('/licao/1-3', 2)
+  await p.page.setViewportSize({ width: 1220, height: 560 })
+  await p.start(0); await p.type('$a;<Esc>jA;<Esc>'); await p.wait(300)
+  // Só a janela do exercício: inteira, a tela fica ilegível no tamanho em que a página a mostra.
+  const task = await p.page.locator('.task').boundingBox(), goal = await p.page.locator('.target').boundingBox()
+  const png = (await p.page.screenshot({ clip: { x: task.x, y: task.y, width: task.width, height: goal.y - task.y } })).toString('base64')
+  // O próprio Chrome converte: nem todo ffmpeg grava WebP.
+  const webp = await p.page.evaluate(async png => {
+    const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + png)).blob())
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+    canvas.getContext('2d').drawImage(image, 0, 0)
+    return canvas.toDataURL('image/webp', 0.9).split(',')[1]
+  }, png)
+  writeFileSync('src/assets/exercicio.webp', Buffer.from(webp, 'base64'))
+  await p.close()
+}
+
 await Promise.all([
+  shot('entrada', '/inicio'),
+  shot('cheatsheet', '/cheatsheet', async p => { await p.page.locator('#objetos').evaluate(e => e.scrollIntoView()); await p.page.locator('#objetos .key').nth(4).click(); await p.wait(700) }),
+  entrance(),
   shot('indice', '/'),
   shot('licao', '/licao/4-2', async p => { await p.start(0); await p.type('<C-w>lci{ret') }),
   shot('explorador', '/licao/6-3', async p => { await p.start(3); await p.type('<Space>eggj') }),
   shot('busca', '/licao/6-3', async p => { await p.start(4); await p.type('<Space>/cupom') }),
   shot('pratica', '/pratica'),
-  shot('mare', '/pratica/mare', async p => { await p.page.evaluate(() => { curso.pace.first = curso.pace.floor = 200 }); await p.go('/pratica'); await p.go('/pratica/mare'); await p.type('j'); await p.wait(750) }),
+  shot('mare', '/pratica/mare', async p => { await p.page.evaluate(() => { curso.pace.first = curso.pace.floor = 200 }); await p.go('/pratica/dia'); await p.go('/pratica/mare'); await p.type('j'); await p.wait(750) }),
   demo(),
 ])
 await browser.close()

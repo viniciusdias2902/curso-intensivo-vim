@@ -27,9 +27,15 @@ Uma exceção: `core/progress` usa `createStore`, do TanStack Store, que não de
 4. A `Session` publica um novo retrato em `app/ui`.
 5. Só os componentes cuja parte do retrato mudou são redesenhados.
 
-A página de entrada (`#/inicio`), a de instalação (`#/neovim`) e o cheatsheet (`#/cheatsheet`) ficam fora disso. São HTML comum dentro de `components/Site.tsx`, sem `Session`, então mouse, rolagem e atalhos são os do navegador. Quem abre o endereço sem caminho cai na entrada. Os textos ficam em `src/content` (`neovim.md`, `cheatsheet.md`, `perguntas.md`). Os itens de `resources.ts` aparecem como "em breve" até terem um `href`.
+As outras páginas ficam fora disso: entrada (`#/inicio`), curso (`#/`), prática (`#/pratica`), exercícios por dia, cheatsheet, fichas, Neovim e perguntas. São HTML comum dentro de `components/Site.tsx`, sem `Session`, então mouse, rolagem e atalhos são os do navegador. O editor só aparece nas lições, nos jogos e no editor livre. `styles/theme.css` tem as duas paletas: a das páginas e a Modus Vivendi, usada só dentro das janelas do editor. Quem abre o endereço sem caminho cai na entrada. Os textos ficam em `src/content` (`neovim.md`, `cheatsheet.md`, `perguntas.md`). Os itens de `resources.ts` aparecem como "em breve" até terem um `href`.
 
 O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
+
+## O cheatsheet
+
+`src/content/comandos.ts` tem os comandos, a explicação de cada letra e um trecho de exemplo com o cursor marcado por `¦`. O antes e depois não é escrito à mão: `npm run efeitos` executa cada exemplo em um Neovim limpo e grava `src/content/efeitos.json`. Rode depois de mudar um exemplo. O CI recusa o arquivo desatualizado.
+
+`src/content/cheatsheet.md` é a folha impressa e também o cheatsheet da versão para Neovim. Um teste confere se todo comando dela existe em `comandos.ts`.
 
 ## Criar uma lição ou um exercício
 
