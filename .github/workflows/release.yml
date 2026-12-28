@@ -66,5 +66,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          tar czf "curso-intensivo-de-vim-$TAG.tar.gz" -C dist .
-          gh release create "$TAG" "curso-intensivo-de-vim-$TAG.tar.gz" --repo "$GITHUB_REPOSITORY" --generate-notes
+          tar czf "curso-intensivo-vim-$TAG.tar.gz" -C dist .
+          gh release create "$TAG" "curso-intensivo-vim-$TAG.tar.gz" --repo "$GITHUB_REPOSITORY" --generate-notes
