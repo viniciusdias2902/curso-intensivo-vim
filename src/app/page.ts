@@ -17,6 +17,4 @@ export interface Page {
   focus?: Win
   /** Força o mouse a ficar desligado, se a pessoa não escolheu. */
   noMouse?: boolean
-  /** O mouse funciona aqui mesmo depois de desligado, para copiar trechos. */
-  mouse?: boolean
 }

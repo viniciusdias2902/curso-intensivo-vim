@@ -1,5 +1,5 @@
 /* A página de entrada. As duas formas são duas janelas do Vim: a apontada fica com a barra acesa. */
-.welcome { grid-row: 1 / -1; overflow-y: auto; padding: clamp(28px, 7vh, 80px) clamp(16px, 5vw, 64px) 48px; }
+.welcome { padding: clamp(28px, 7vh, 80px) clamp(16px, 5vw, 64px) 48px; }
 .welcome > * { max-width: 1200px; margin-inline: auto; }
 .welcome h1 { font-size: clamp(27px, 5vw, 48px); line-height: 1.15; margin: 0; text-wrap: balance; }
 .welcome h2 { color: var(--yellow-faint); font-size: 22px; margin: 44px 0 6px; }
@@ -33,6 +33,9 @@
 .resources a { color: var(--blue-warmer); font-weight: 700; }
 .resources em { font-style: normal; color: var(--yellow); }
 
+.questions h3 { font-size: 18px; margin: 14px 0 10px; }
+.questions p + p { margin-top: 12px; }
+
 @media (max-width: 1100px) {
   .ways { grid-template-columns: 1fr 1fr; }
   .way.practice { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); }
@@ -43,5 +46,5 @@
   .way footer { margin-inline: -16px; }
   .way + .way { border-left: 0; border-top: 1px solid var(--border); }
   .resources li { grid-template-columns: 1fr auto; }
-  .resources li span:not(.name) { grid-row: 2; grid-column: 1 / -1; }
+  .resources li > :not(.name, em) ~ span, .resources li span:not(.name) { grid-row: 2; grid-column: 1 / -1; }
 }

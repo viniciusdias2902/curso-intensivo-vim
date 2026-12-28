@@ -24,7 +24,7 @@ function M.home()
   link(doc, '/pratica', { { 'Jogos, golfe e revisão', 'CursoLink' } })
   link(doc, '/pratica/dias', { { 'Só os exercícios, dia por dia, sem o texto', 'CursoLink' } })
   link(doc, '/livre', { { 'Editor livre: um projeto inteiro para mexer', 'CursoLink' } })
-  link(doc, '/cola', { { 'Cola: todos os comandos', 'CursoLink' } })
+  link(doc, '/cola', { { 'Cheatsheet: todos os comandos', 'CursoLink' } })
   for d, name in ipairs(data.days) do
     doc:add():add({ { ('Dia %d: %s'):format(d, name), 'CursoH2' } }):add()
     for _, l in ipairs(data.lessons) do
@@ -177,13 +177,13 @@ function M.drill(d)
   end }
 end
 
-function M.cheat() return { name = 'cola', doc = text.ready(data.cheat) } end
+function M.cheat() return { name = 'cheatsheet', doc = text.ready(data.cheat) } end
 
 function M.free()
-  return { name = 'cola', doc = text.ready(data.cheat), focus = 'edit', activity = function(ui)
+  return { name = 'cheatsheet', doc = text.ready(data.cheat), focus = 'edit', activity = function(ui)
     return activity.exercises(ui, { after = { path = '/', label = 'índice' }, list = { {
       id = 'livre', title = 'Editor livre', project = 'loja', open = 'src/app.js',
-      brief = 'Um projeto para mexer à vontade. Ele fica em uma pasta temporária, apagada quando você sai. `Espaço t` mostra a cola.',
+      brief = 'Um projeto para mexer à vontade. Ele fica em uma pasta temporária, apagada quando você sai. `Espaço t` mostra o cheatsheet.',
     } } })
   end }
 end

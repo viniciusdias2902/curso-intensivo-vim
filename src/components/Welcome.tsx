@@ -2,8 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { useLayoutEffect, useRef } from 'react'
 import { lessonDone, lessons } from '../content/course'
 import { games } from '../content/practice'
+import questions from '../content/perguntas.md?raw'
 import { resources } from '../content/resources'
 import { progress } from '../core/progress'
+import { Prose } from './Prose'
+import { Site } from './Site'
 
 /** A porta de entrada: uma página comum, fora do editor, em que o mouse sempre funciona. */
 export function Welcome() {
@@ -15,7 +18,7 @@ export function Welcome() {
   const next = started ? lessons.find(l => !lessonDone(l)) : undefined
   const exercises = lessons.reduce((n, l) => n + l.exercises.length, 0)
   return (
-    <div className="welcome">
+    <Site><div className="welcome">
       <header>
         <h1>Curso intensivo de Vim</h1>
         <p>Aprenda a editar código no Vim praticando, do primeiro <kbd>i</kbd> até trabalhar em projetos com muitos arquivos. São {lessons.length} lições e {exercises} exercícios, para fazer em sete dias ou no seu ritmo.</p>
@@ -63,6 +66,7 @@ export function Welcome() {
 
         <h2>Recursos</h2>
         <ul className="resources">
+          <li><Link to="/cheatsheet">Cheatsheet</Link><span>Todos os comandos em uma página, com filtro.</span></li>
           {resources.map(r => (
             <li key={r.title}>
               {r.href ? <a href={r.href} target="_blank" rel="noreferrer">{r.title}</a> : <span className="name">{r.title}</span>}
@@ -71,7 +75,10 @@ export function Welcome() {
             </li>
           ))}
         </ul>
+
+        <h2>Perguntas</h2>
+        <div className="questions"><Prose>{questions}</Prose></div>
       </main>
-    </div>
+    </div></Site>
   )
 }

@@ -27,7 +27,7 @@ Uma exceção: `core/progress` usa `createStore`, do TanStack Store, que não de
 4. A `Session` publica um novo retrato em `app/ui`.
 5. Só os componentes cuja parte do retrato mudou são redesenhados.
 
-A página de entrada (`#/inicio`, em `components/Welcome.tsx`) fica fora disso: é HTML comum, sem `Session`, e por isso o mouse funciona nela por inteiro. Quem abre o endereço sem caminho cai nela. Os links de `Recursos` ficam em `src/content/resources.ts` e aparecem como "em breve" até terem um `href`.
+A página de entrada (`#/inicio`), a de instalação (`#/neovim`) e o cheatsheet (`#/cheatsheet`) ficam fora disso. São HTML comum dentro de `components/Site.tsx`, sem `Session`, então mouse, rolagem e atalhos são os do navegador. Quem abre o endereço sem caminho cai na entrada. Os textos ficam em `src/content` (`neovim.md`, `cheatsheet.md`, `perguntas.md`). Os itens de `resources.ts` aparecem como "em breve" até terem um `href`.
 
 O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
 

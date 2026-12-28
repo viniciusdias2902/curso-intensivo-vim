@@ -62,6 +62,8 @@ export class Session implements Host {
   }
 
   go(path: string) { this.navigate(path) }
+  /** No meio de um exercício abre em outra aba, para não perder o que foi feito. */
+  cheatsheet() { this.activity ? window.open('#/cheatsheet') : this.go('/cheatsheet') }
 
   destroy() {
     this.close()

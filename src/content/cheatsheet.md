@@ -1,33 +1,6 @@
-# Cola
+# Cheatsheet
 
 Resumo dos comandos do curso. Esta página é um buffer: para achar um comando, use `/` e parte da descrição. `Espaço i` volta ao índice.
-
-## Do VS Code para o Vim
-
-| Cmd-S | `:w`
-| Cmd-P | `Espaço Espaço`
-| Cmd-F | `/`
-| Cmd-Shift-F | `Espaço /`
-| Cmd-B | `Espaço e`
-| Cmd-Z | `u`
-| Cmd-Shift-Z | `Ctrl-r`
-| Cmd-D | `*` `N` `cgn` e depois `.`
-| Cmd-Shift-L | `:%s/a/b/g`
-| Cmd-/ | `gcc`
-| Cmd-X sem seleção | `dd`
-| Shift-Option-seta abaixo | `yyp`
-| Option-seta abaixo | `ddp`
-| Option-seta à direita | `w` ou `e`
-| Cmd-setas laterais | `^` e `$`
-| Cmd-seta acima e abaixo | `gg` e `G`
-| Cmd-Enter | `o`
-| Cmd-Shift-Enter | `O`
-| Ctrl-G | `42G`
-| F12 | `gd`
-| Ctrl-- | `Ctrl-o`
-| Ctrl-Tab | `Ctrl-6`
-| Shift-Option-arrastar | `Ctrl-v`
-| duplo clique e digitar | `ciw`
 
 ## Mover
 
@@ -107,6 +80,33 @@ Resumo dos comandos do curso. Esta página é um buffer: para achar um comando, 
 | `y p` | copia e cola arquivos
 | `c` | copia com outro nome
 | `Tab m` | marca, move os marcados para cá
+
+## Do VS Code para o Vim
+
+| Cmd-S | `:w`
+| Cmd-P | `Espaço Espaço`
+| Cmd-F | `/`
+| Cmd-Shift-F | `Espaço /`
+| Cmd-B | `Espaço e`
+| Cmd-Z | `u`
+| Cmd-Shift-Z | `Ctrl-r`
+| Cmd-D | `*` `N` `cgn` e depois `.`
+| Cmd-Shift-L | `:%s/a/b/g`
+| Cmd-/ | `gcc`
+| Cmd-X sem seleção | `dd`
+| Shift-Option-seta abaixo | `yyp`
+| Option-seta abaixo | `ddp`
+| Option-seta à direita | `w` ou `e`
+| Cmd-setas laterais | `^` e `$`
+| Cmd-seta acima e abaixo | `gg` e `G`
+| Cmd-Enter | `o`
+| Cmd-Shift-Enter | `O`
+| Ctrl-G | `42G`
+| F12 | `gd`
+| Ctrl-- | `Ctrl-o`
+| Ctrl-Tab | `Ctrl-6`
+| Shift-Option-arrastar | `Ctrl-v`
+| duplo clique e digitar | `ciw`
 
 ## Este site
 

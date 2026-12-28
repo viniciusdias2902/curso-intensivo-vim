@@ -16,5 +16,5 @@ export const menu: { key: string; label: string; /** Conta como parte da soluç�
   { key: 'b', label: 'exercício anterior', run: s => s.run('prev') },
   { key: 'p', label: 'prática', run: s => s.go('/pratica') },
   { key: 'i', label: 'índice', run: s => s.go('/') },
-  { key: '?', label: 'cola', run: s => s.go('/cola') },
+  { key: '?', label: 'cheatsheet', run: s => s.cheatsheet() },
 ]

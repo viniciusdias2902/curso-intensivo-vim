@@ -12,7 +12,7 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 const load = path => server.ssrLoadModule(path)
 const [{ days, lessons, freeProject }, { big }, { games, golf, roundOf }, { parse }, { seeded }, edits, { default: cola }] = await Promise.all([
   load('/src/content/course/index.ts'), load('/src/content/course/big.ts'), load('/src/content/practice/index.ts'),
-  load('/src/core/prose.ts'), load('/src/core/random.ts'), load('/src/content/nvim.ts'), load('/src/content/cola.md?raw'),
+  load('/src/core/prose.ts'), load('/src/core/random.ts'), load('/src/content/nvim.ts'), load('/src/content/cheatsheet.md?raw'),
 ])
 await server.close()
 

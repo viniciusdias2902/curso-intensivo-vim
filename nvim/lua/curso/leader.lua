@@ -25,7 +25,7 @@ local menu = {
   { key = 't', label = 'texto da lição', run = function(c) c.toggle_text() end },
   { key = 'p', label = 'prática', run = function(c) c.go('/pratica') end },
   { key = 'i', label = 'índice', run = function(c) c.go('/') end },
-  { key = '?', label = 'cola', run = function(c) c.go('/cola') end },
+  { key = '?', label = 'cheatsheet', run = function(c) c.go('/cola') end },
   { key = 'q', label = 'sair do curso', run = function() vim.cmd('qall!') end },
 }
 

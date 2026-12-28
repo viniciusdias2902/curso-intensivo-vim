@@ -6,8 +6,6 @@ Você pode fazer este curso no próprio Neovim, com as mesmas lições, exercíc
 
 O curso tem uma configuração separada. A sua, se você já tiver uma, não é lida nem alterada.
 
-> O mouse funciona nesta página para você copiar os comandos.
-
 ## 1. Instalar o Neovim
 
 Se já tem, confira a versão com `nvim --version` e pule para o passo 2.
@@ -112,5 +110,3 @@ No Windows sem WSL:
     git -C "$env:LOCALAPPDATA\curso-vim" pull
 
 Para remover, apague a pasta `curso-vim` de `~/.config`, `~/.local/share`, `~/.local/state` e `~/.cache`. No Windows, ela fica só em `%LOCALAPPDATA%`.
-
-=> / Voltar ao índice

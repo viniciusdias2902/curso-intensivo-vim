@@ -24,6 +24,9 @@ export function spans(s: string): [text: string, kind: '' | 'p-key' | 'p-bold'][
   return out
 }
 
+/** "## 1. Instalar o Neovim" → "1-instalar-o-neovim", para o endereço da seção. */
+export const slug = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 const inline = (s: string): Ch[] => spans(s).flatMap(([t, kind]) =>
   [...t].map(c => [kind === 'p-key' && c === ' ' ? '\u00a0' : c, kind] as Ch))
 

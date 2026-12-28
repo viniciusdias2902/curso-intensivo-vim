@@ -49,8 +49,8 @@ await Promise.all([
     await page.goto(url); await page.locator('.welcome').waitFor()
     assert.equal(await at(), '#/inicio', 'o endereço puro abre a página de entrada')
     await h.wait(); await h.shot()
-    await page.locator('.nvim .go').click(); await page.waitForFunction(() => window.curso); await h.wait()
-    assert.equal((await h.st()).name, 'neovim')
+    await page.locator('.nvim .go').click(); await page.locator('.manual').waitFor()
+    assert.equal(await at(), '#/neovim')
     await page.goBack(); await page.locator('.welcome').waitFor()
     await page.locator('.way h3').first().click({ force: true }); await h.page.locator('#reader').waitFor(); await h.wait()
     assert.equal(await at(), '#/', 'o clique vale na janela inteira')
@@ -68,29 +68,54 @@ await Promise.all([
     await h.page.goto(url + '#/inicio'); await h.page.locator('.welcome').waitFor()
     assert.equal(await h.page.locator('body.nomouse').count(), 0)
     await h.page.mouse.move(200, 300); await h.page.mouse.wheel(0, 300)
-    await h.page.waitForFunction(() => document.querySelector('.welcome').scrollTop > 50)
+    await h.page.waitForFunction(() => scrollY > 50)
     for (const width of [320, 390, 800, 1101, 1440]) {
       await h.page.setViewportSize({ width, height: 844 })
-      assert.ok(await h.page.evaluate(() => [...document.querySelectorAll('.welcome, .way')].every(e => e.scrollWidth <= e.clientWidth)), 'sem rolagem lateral em ' + width)
+      assert.ok(await h.page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.way')].every(e => e.scrollWidth <= e.clientWidth)), 'sem rolagem lateral em ' + width)
     }
     await h.page.setViewportSize({ width: 390, height: 844 })
-    assert.equal(await h.page.locator('.resources em').count(), 2); assert.equal(await h.page.locator('.resources a').count(), 0)
-    await h.page.evaluate(() => document.querySelector('.welcome').scrollTo(0, 0)); await h.shot()
+    assert.equal(await h.page.locator('.resources em').count(), 2); assert.equal(await h.page.locator('.resources a').count(), 1)
+    await h.page.evaluate(() => scrollTo(0, 0)); await h.shot()
     await h.page.locator('.go').first().click(); await h.wait()
     assert.match(await h.page.locator('#reader').innerText(), /1\.3/)
   }, { viewport: { width: 390, height: 844 }, saved: { done: all(10) } }),
   scene('neovim', async h => {
-    // Depois das primeiras lições o mouse está desligado, mas nesta página dá para copiar os comandos.
-    await h.open('/neovim')
-    await h.page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-    const line = h.page.locator('#reader .cm-line', { hasText: 'brew install neovim git ripgrep' })
-    await line.scrollIntoViewIfNeeded()
-    await line.dblclick()
-    await line.click({ clickCount: 3 })
-    await h.page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c')
-    assert.match(await h.page.evaluate(() => navigator.clipboard.readText()), /brew install neovim git ripgrep/)
-    await h.shot()
+    // O manual é um site comum: rola com o teclado e o mouse, seleciona, copia e tem links por seção.
+    const { page } = h, ctrl = process.platform === 'darwin' ? 'Meta+' : 'Control+'
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto(url + '#/neovim'); await page.locator('.manual').waitFor(); await h.shot()
+    const clip = () => page.evaluate(() => navigator.clipboard.readText())
+    const code = page.locator('.code', { hasText: 'git clone' }).first()
+    await code.locator('button').click()
+    assert.match(await clip(), /^git clone --depth 1 \\\n  https.*\n  ~\/\.config\/curso-vim$/)
+    const p = page.locator('.article p').first(); await p.click({ clickCount: 3 }); await page.keyboard.press(ctrl + 'c')
+    assert.match(await clip(), /^Você pode fazer este curso/)
+    await page.locator('aside a', { hasText: 'Baixar' }).click()
+    await page.waitForFunction(() => { const y = document.getElementById('2-baixar-o-curso').getBoundingClientRect().top; return y > 0 && y < 120 })
+    const y = await page.evaluate(() => scrollY); await page.keyboard.press('PageUp'); await page.waitForFunction(y => scrollY < y, y)
+    await page.reload(); await page.waitForFunction(() => scrollY > 200)
+    assert.equal(await page.locator('.cm-editor').count(), 0)
   }, { saved: { done: all(20) } }),
+  scene('cheatsheet', async h => {
+    const { page } = h, rows = () => page.locator('.sheets dl > div').count()
+    await page.goto(url + '#/cola'); await page.locator('.cheat').waitFor()
+    assert.equal(await page.evaluate(() => location.hash), '#/cheatsheet', 'o endereço antigo ainda vale')
+    await h.shot(); const total = await rows(); assert.ok(total > 80)
+    await page.emulateMedia({ media: 'print' }); await h.shot('cheatsheet-impresso'); await page.emulateMedia({ media: null })
+    await page.locator('input').fill('paragrafo'); assert.equal(await rows(), 1, 'filtra sem depender de acento')
+    await page.locator('input').fill('zzz'); assert.match(await page.locator('[role=status]').innerText(), /Nenhum/)
+    await page.locator('input').fill(''); assert.equal(await rows(), total)
+    for (const path of ['cheatsheet', 'neovim', 'inicio']) for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 }); await page.goto(url + '#/' + path); await h.wait()
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} em ${width} não rola para o lado`)
+      if (width === 390) await h.shot(path + '-390')
+    }
+    await h.open('/licao/1-3'); await h.keys('Control+w', 'l'); await h.type('x')
+    const [tab] = await Promise.all([page.context().waitForEvent('page'), h.keys('Space', '?')])
+    assert.match(tab.url(), /#\/cheatsheet$/); await tab.close()
+    assert.equal((await h.st()).keys, 1, 'o exercício continua na outra aba')
+    await h.keys('Space', 'i'); await h.keys('Space', '?'); await page.locator('.cheat').waitFor()
+  }, { saved: { done: all(10) } }),
   scene('inicio-progresso', async h => { await h.open('/'); await h.shot() }, { saved: { done: all(20), best: { salto: 31000 } } }),
   scene('licao-mouse', async h => {
     await h.open('/licao/1-1')

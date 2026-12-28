@@ -37,6 +37,8 @@ A configuração do curso é separada e não altera a sua. O [tutorial](https://
 
 ## O curso
 
+O [cheatsheet](https://vim.viniciusdias.tech/#/cheatsheet) reúne todos os comandos em uma página.
+
 | Dia | Assunto | O que se aprende |
 | --- | --- | --- |
 | 1 | Modos e movimento básico | os modos do Vim, `hjkl`, `i` `a` `o`, desfazer |

@@ -46,7 +46,7 @@ export function installCommands(s: Session) {
   const site = (name: string, short: string, run: () => void) => Vim.defineEx(name, short, () => { setTimeout(run) })
   site('indice', 'in', () => s.go('/'))
   site('pratica', 'pra', () => s.go('/pratica'))
-  site('help', 'h', () => s.go('/cola'))
+  site('help', 'h', () => s.cheatsheet())
   site('next', 'n', () => s.run('next'))
   site('previous', 'prev', () => s.run('prev'))
 

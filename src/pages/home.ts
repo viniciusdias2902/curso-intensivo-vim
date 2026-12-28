@@ -34,7 +34,7 @@ ${days.map((d, i) => `## Dia ${i + 1}: ${d}\n\n${lessons.filter(l => l.day === i
 ## Fora das lições
 
 => /pratica/dias Só os exercícios, dia por dia, sem o texto
-=> /cola Cola: todos os comandos e os equivalentes do VS Code
+=> /cheatsheet Cheatsheet: todos os comandos e os equivalentes do VS Code
 => /pratica Prática: jogos, desafio do dia, golfe e editor livre
 => /inicio Página de entrada`,
   }
