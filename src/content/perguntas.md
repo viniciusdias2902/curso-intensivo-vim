@@ -12,11 +12,10 @@ O resto do motivo é tão bobo quanto possível: pareceu que seria divertido. Se
 
 Aí o Vim talvez só entre no caminho. Há coisas mais úteis para aprender primeiro:
 
-- **Uma linguagem de verdade**, até conseguir terminar um projeto pequeno sem copiar tudo.
-- **Ler código dos outros** e explicar o que ele faz, inclusive o que a IA escreveu.
-- **Depurar:** ler a mensagem de erro inteira, reproduzir o problema e achar a causa.
+- **Entregar um software completo, de ponta a ponta:** da ideia ao programa no ar, com testes, esteira de CI/CD, deploy, banco de dados, logs e alguém usando. Vale mais do que dez projetos pela metade.
+- **Testes**, para saber se funciona sem depender de fé. Com a IA escrevendo o código, eles importam ainda mais.
+- **Uma linguagem de verdade**, o bastante para ler o que a IA escreveu e perceber quando não faz sentido.
 - **Git**, para poder errar sem medo.
-- **O básico do terminal:** andar pelas pastas, rodar programas e ler a saída.
-- **Testes**, para saber se funciona sem depender de fé.
+- **O básico do terminal e do Linux**, que é onde quase todo deploy termina.
 
 Enquanto isso, use um editor que não pede um curso de sete dias: o [Zed](https://zed.dev), o [VS Code](https://code.visualstudio.com) ou algum da [JetBrains](https://www.jetbrains.com/ides/). O conselho também vale para quem leu até aqui e não achou nada disso divertido.
