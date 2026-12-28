@@ -2,7 +2,7 @@
 
 1. Leia [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 2. Rode `npm test` antes de abrir o pull request. Precisa do Google Chrome instalado.
-3. Se mudou lições, exercícios ou jogos, rode `npm run nvim:dados` e `npm run test:nvim`, que precisa do Neovim e do ripgrep.
+3. Se mudou lições, exercícios ou jogos, rode `npm run nvim:dados` e `npm run test:nvim`, que precisa do Neovim, do ripgrep e do fd.
 4. Todo exercício ou jogo novo precisa de `sol`, a solução que o teste digita.
 
 ## Texto das lições

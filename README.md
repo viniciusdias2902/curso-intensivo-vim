@@ -26,7 +26,7 @@ O índice, as lições e o explorador também são buffers, então `j`, `k`, `/`
 
 ## No seu Neovim
 
-O curso também roda dentro do Neovim, com as mesmas lições, exercícios e jogos, em arquivos reais e com o snacks explorer. Precisa do Neovim 0.10 ou mais novo, do git e do ripgrep:
+O curso também roda dentro do Neovim, com as mesmas lições, exercícios e jogos, em arquivos reais e com o snacks explorer. Precisa do Neovim 0.10 ou mais novo, do git, do ripgrep e do fd:
 
 ```sh
 git clone --depth 1 https://github.com/viniciusdias2902/curso-intensivo-vim ~/.config/curso-vim

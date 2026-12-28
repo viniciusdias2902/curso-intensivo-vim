@@ -2,7 +2,7 @@
 
 Você pode fazer este curso no próprio Neovim, com as mesmas lições, exercícios e jogos. Os exercícios com arquivos usam arquivos reais e o snacks explorer, o mesmo explorador do LazyVim.
 
-É preciso ter o Neovim **0.10 ou mais novo**, o git e o ripgrep, usado nas buscas. Os comandos abaixo instalam os três.
+É preciso ter o Neovim **0.10 ou mais novo**, o git e dois programas de busca, o ripgrep e o fd. Os comandos abaixo instalam todos.
 
 O curso tem uma configuração separada. A sua, se você já tiver uma, não é lida nem alterada.
 
@@ -16,14 +16,14 @@ Se já tem, confira a versão com `nvim --version` e pule para o passo 2.
 
 Com o Homebrew:
 
-    brew install neovim git ripgrep
+    brew install neovim git ripgrep fd
 
 ### Ubuntu, Debian e derivados
 
     sudo apt update
-    sudo apt install neovim git ripgrep
+    sudo apt install neovim git ripgrep fd-find
 
-O apt do Ubuntu 26.04 e do Debian 13 traz uma versão que serve. O do Ubuntu 24.04 e o do Debian 12 trazem uma antiga demais. Neles, instale só `git` e `ripgrep` pelo apt e baixe o Neovim oficial:
+O apt do Ubuntu 26.04 e do Debian 13 traz uma versão que serve. O do Ubuntu 24.04 e o do Debian 12 trazem uma antiga demais. Neles, instale só `git`, `ripgrep` e `fd-find` pelo apt e baixe o Neovim oficial:
 
     url=https://github.com/neovim/neovim/releases/latest/download
     curl -LO $url/nvim-linux-x86_64.tar.gz
@@ -34,11 +34,11 @@ Em um processador ARM, troque `x86_64` por `arm64` nos três comandos.
 
 ### Arch, Manjaro e derivados
 
-    sudo pacman -S neovim git ripgrep
+    sudo pacman -S neovim git ripgrep fd
 
 ### Fedora e derivados
 
-    sudo dnf install neovim git ripgrep
+    sudo dnf install neovim git ripgrep fd-find
 
 ### Windows com WSL (recomendado)
 
@@ -57,6 +57,7 @@ No PowerShell:
     winget install Neovim.Neovim
     winget install Git.Git
     winget install BurntSushi.ripgrep.MSVC
+    winget install sharkdp.fd
 
 Feche e abra o terminal para ele encontrar os programas. Use o Windows Terminal, que mostra as cores corretamente. Se aparecer um erro sobre um arquivo `VCRUNTIME`, instale o Visual C++ Redistributable, da Microsoft.
 

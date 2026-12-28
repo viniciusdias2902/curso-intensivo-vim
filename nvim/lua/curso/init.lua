@@ -197,7 +197,11 @@ local function events()
   end })
   api.nvim_create_autocmd('VimResized', { group = group, callback = function() if M.activity then arrange() end; M.changed() end })
   -- Uma linha nova depois de um comentário não deve começar comentada.
-  api.nvim_create_autocmd('FileType', { group = group, callback = function() vim.opt_local.formatoptions:remove({ 'r', 'o' }) end })
+  api.nvim_create_autocmd('FileType', { group = group, callback = function(e)
+    vim.opt_local.formatoptions:remove({ 'r', 'o' })
+    -- O Neovim 0.10 comenta sem o espaço.
+    if e.match == 'javascript' then vim.bo[e.buf].commentstring = '// %s' end
+  end })
 end
 
 local function keys()

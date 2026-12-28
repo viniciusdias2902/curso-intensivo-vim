@@ -73,10 +73,10 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then
             gh release download "$VERSAO" --repo neovim/neovim --pattern nvim-win64.zip
             7z x -y nvim-win64.zip > /dev/null
-            choco install ripgrep -y --no-progress
+            choco install ripgrep fd -y --no-progress
             cygpath -w "$PWD/nvim-win64/bin" >> "$GITHUB_PATH"
           else
-            sudo apt-get install -y ripgrep
+            sudo apt-get install -y ripgrep fd-find
             gh release download "$VERSAO" --repo neovim/neovim --pattern nvim-linux-x86_64.tar.gz
             tar xzf nvim-linux-x86_64.tar.gz
             echo "$PWD/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"

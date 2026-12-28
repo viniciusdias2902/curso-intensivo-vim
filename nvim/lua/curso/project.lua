@@ -89,9 +89,12 @@ end
 
 local VERSION = 'v2.32.0'
 
---- Baixa o snacks.nvim na primeira vez. Sem ele ou sem o ripgrep, o curso funciona, menos o explorador e as buscas.
+--- Baixa o snacks.nvim na primeira vez. Sem ele ou sem o ripgrep e o fd, o curso funciona, menos o explorador e as buscas.
 function M.install()
-  if vim.fn.executable('rg') == 0 then return false, 'o ripgrep (comando rg) não está instalado' end
+  local function has(cmd) return vim.fn.executable(cmd) == 1 end
+  if not has('rg') then return false, 'o ripgrep (comando rg) não está instalado' end
+  -- No Debian e no Ubuntu o comando se chama fdfind.
+  if not has('fd') and not has('fdfind') then return false, 'o fd não está instalado' end
   local dir = vim.fs.joinpath(vim.fn.stdpath('data'), 'snacks.nvim-' .. VERSION)
   if vim.fn.isdirectory(dir) == 0 then
     if vim.fn.executable('git') == 0 then return false, 'o git não está instalado' end
@@ -170,7 +173,8 @@ end
 function M.find(p)
   if not need() then return end
   screen.focus('edit')
-  Snacks.picker.files({ cwd = p.dir })
+  -- Com a mesma barra em todos os sistemas, `pedidos/cri` também acha no Windows.
+  Snacks.picker.files({ cwd = p.dir, args = { '--path-separator', '/' } })
 end
 
 function M.grep(p)
