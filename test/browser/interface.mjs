@@ -50,6 +50,8 @@ await Promise.all([
     assert.equal(await at(), '#/inicio', 'o endereço puro abre a página de entrada')
     await h.wait(); await h.shot()
     for (const site of ['zed.dev', 'code.visualstudio.com', 'jetbrains.com']) assert.equal(await page.locator(`.questions a[href*="${site}"]`).count(), 1)
+    const cards = await page.locator('.way').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(b => [b.left, b.right]))
+    assert.ok(cards[1][0] - cards[0][1] >= 16 && cards[2][0] - cards[1][1] >= 16, 'há espaço entre os quadros')
     const secret = page.locator('.secret a'); assert.equal(await secret.isVisible(), false)
     await page.locator('.secret summary').click(); assert.equal(await secret.isVisible(), true)
     await page.locator('.questions').evaluate(e => e.scrollIntoView()); await h.shot('perguntas')

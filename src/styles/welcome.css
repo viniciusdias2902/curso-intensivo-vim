@@ -1,4 +1,4 @@
-/* A página de entrada. As duas formas são duas janelas do Vim: a apontada fica com a barra acesa. */
+/* A página de entrada. As formas de usar são janelas do Vim: a apontada fica com a barra acesa. */
 .welcome { padding: clamp(28px, 7vh, 80px) clamp(16px, 5vw, 64px) 48px; }
 .welcome > * { max-width: 1200px; margin-inline: auto; }
 .welcome h1 { font-size: clamp(27px, 5vw, 48px); line-height: 1.15; margin: 0; text-wrap: balance; }
@@ -7,9 +7,8 @@
 .welcome p { margin: 0; max-width: 72ch; }
 .welcome header p { margin-top: 16px; }
 
-.ways { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; border: 1px solid var(--border); }
-.way { --accent: var(--blue); position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 24px 0; }
-.way + .way { border-left: 1px solid var(--border); }
+.ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 22px; }
+.way { --accent: var(--blue); position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 24px 0; border: 1px solid var(--border); }
 .way.nvim { --accent: var(--green); }
 .way.practice { --accent: var(--magenta-warmer); }
 .way ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
@@ -44,13 +43,12 @@
 
 @media (max-width: 1100px) {
   .ways { grid-template-columns: 1fr 1fr; }
-  .way.practice { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); }
+  .way.practice { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .ways { grid-template-columns: 1fr; }
   .way { padding-inline: 16px; }
   .way footer { margin-inline: -16px; }
-  .way + .way { border-left: 0; border-top: 1px solid var(--border); }
   .resources li { grid-template-columns: 1fr auto; }
   .resources li > :not(.name, em) ~ span, .resources li span:not(.name) { grid-row: 2; grid-column: 1 / -1; }
 }
