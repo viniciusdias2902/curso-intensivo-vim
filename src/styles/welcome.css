@@ -34,7 +34,13 @@
 .resources em { font-style: normal; color: var(--yellow); }
 
 .questions h3 { font-size: 18px; margin: 14px 0 10px; }
-.questions p + p { margin-top: 12px; }
+.questions h3:not(:first-child) { margin-top: 32px; }
+.questions p + p, .questions ul + p { margin-top: 12px; }
+.questions ul { margin: 12px 0 0; padding-left: 2ch; max-width: 72ch; }
+.questions a, .secret a { color: var(--blue-warmer); }
+.secret { margin-top: 56px; }
+.secret summary { width: max-content; padding-right: 2ch; list-style: none; color: var(--border); cursor: text; }
+.secret summary::-webkit-details-marker { display: none; }
 
 @media (max-width: 1100px) {
   .ways { grid-template-columns: 1fr 1fr; }
