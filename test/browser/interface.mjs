@@ -16,12 +16,27 @@ let free = Math.max(2, Math.min(8, availableParallelism()))
 const queue = []
 const enter = () => free > 0 ? void free-- : new Promise(r => queue.push(r))
 const leave = () => { const next = queue.shift(); next ? next() : free++ }
+function fail(name, e) {
+  bad++
+  console.log('✗', name, e.message)
+  // No GitHub, a falha aparece na página da execução, sem abrir o log.
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=${name}::${e.message.replace(/%/g, '%25').replace(/\n/g, '%0A').slice(0, 2000)}`)
+}
+/** Tenta até dar certo: o que depende do navegador pode levar mais de um quadro. */
+async function soon(check, ms = 5000) {
+  for (const end = Date.now() + ms; ;) {
+    try { return await check() } catch (e) { if (Date.now() > end) throw e }
+    await new Promise(r => setTimeout(r, 50))
+  }
+}
 async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved } = {}) {
   await enter()
   const ctx = await browser.newContext({ viewport })
   if (saved) await ctx.addInitScript(s => localStorage.getItem('vim-em-sete-dias') ?? localStorage.setItem('vim-em-sete-dias', s), JSON.stringify(saved))
   const page = await ctx.newPage()
-  page.on('pageerror', e => { bad++; console.log('✗', name, e.message) })
+  // LENTO=6 deixa o navegador seis vezes mais lento, para achar testes que dependem de sorte.
+  if (process.env.LENTO) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.LENTO })
+  page.on('pageerror', e => { fail(name, e) })
   const h = {
     page,
     open: async to => { await page.goto(url + '#' + to); await page.waitForFunction(() => window.curso); await h.wait() },
@@ -32,7 +47,7 @@ async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved 
     st: () => page.evaluate(() => curso.state()),
     shot: (file = name) => page.screenshot({ path: `test/shots/${file}.png` }),
   }
-  try { await fn(h) } catch (e) { bad++; console.log('✗', name, e.message); await h.shot() }
+  try { await fn(h) } catch (e) { fail(name, e); await h.shot() }
   await ctx.close()
   leave()
 }
@@ -93,9 +108,9 @@ await Promise.all([
     const clip = () => page.evaluate(() => navigator.clipboard.readText())
     const code = page.locator('.code', { hasText: 'git clone' }).first()
     await code.locator('button').click()
-    assert.match(await clip(), /^git clone --depth 1 \\\n  https.*\n  ~\/\.config\/curso-vim$/)
+    await soon(async () => assert.match(await clip(), /^git clone --depth 1 \\\n  https.*\n  ~\/\.config\/curso-vim$/))
     const p = page.locator('.article p').first(); await p.click({ clickCount: 3 }); await page.keyboard.press(ctrl + 'c')
-    assert.match(await clip(), /^Há três formas de usar/)
+    await soon(async () => assert.match(await clip(), /^Há três formas de usar/))
     await page.locator('aside a', { hasText: 'Baixar' }).click()
     await page.waitForFunction(() => { const y = document.getElementById('2-baixar-o-curso').getBoundingClientRect().top; return y > 0 && y < 120 })
     const y = await page.evaluate(() => scrollY); await page.keyboard.press('PageUp'); await page.waitForFunction(y => scrollY < y, y)
@@ -118,7 +133,7 @@ await Promise.all([
     }
     await h.open('/licao/1-3'); await h.keys('Control+w', 'l'); await h.type('x')
     const [tab] = await Promise.all([page.context().waitForEvent('page'), h.keys('Space', '?')])
-    assert.match(tab.url(), /#\/cheatsheet$/); await tab.close()
+    await tab.waitForURL(/#\/cheatsheet$/); await tab.close()
     assert.equal((await h.st()).keys, 1, 'o exercício continua na outra aba')
     await h.keys('Space', 'i'); await h.keys('Space', '?'); await page.locator('.cheat').waitFor()
   }, { saved: { done: all(10) } }),
