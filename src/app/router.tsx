@@ -5,6 +5,7 @@ import { cheatPage } from '../pages/cheat'
 import { freePage } from '../pages/free'
 import { homePage } from '../pages/home'
 import { lessonPage } from '../pages/lesson'
+import { neovimPage } from '../pages/neovim'
 import { dailyPage, gamePage, golfPage, minutePage, practicePage, reviewPage, tidePage } from '../pages/practice'
 
 const root = createRootRoute({ component: App, notFoundComponent: () => <Show page={homePage} /> })
@@ -26,6 +27,7 @@ export const router = createRouter({
     page('/pratica/$id/minuto', minutePage),
     page('/livre', freePage),
     page('/cola', cheatPage),
+    page('/neovim', neovimPage),
   ]),
 })
 

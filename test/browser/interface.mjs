@@ -44,6 +44,18 @@ await Promise.all([
     await h.keys('Enter')
     assert.equal((await h.st()).path, '/licao/1-1', 'Enter abre a lição sob o cursor')
   }),
+  scene('neovim', async h => {
+    // Depois das primeiras lições o mouse está desligado, mas nesta página dá para copiar os comandos.
+    await h.open('/neovim')
+    await h.page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    const line = h.page.locator('#reader .cm-line', { hasText: 'brew install neovim git ripgrep' })
+    await line.scrollIntoViewIfNeeded()
+    await line.dblclick()
+    await line.click({ clickCount: 3 })
+    await h.page.keyboard.press(process.platform === 'darwin' ? 'Meta+c' : 'Control+c')
+    assert.match(await h.page.evaluate(() => navigator.clipboard.readText()), /brew install neovim git ripgrep/)
+    await h.shot()
+  }, { saved: { done: all(20) } }),
   scene('inicio-progresso', async h => { await h.open('/'); await h.shot() }, { saved: { done: all(20), best: { salto: 31000 } } }),
   scene('licao-mouse', async h => {
     await h.open('/licao/1-1')

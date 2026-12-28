@@ -5,6 +5,7 @@ import type { Session } from './session'
 
 /** Ligado só até o fim da segunda lição. Toque continua valendo: celular não tem hjkl. */
 export function mouseOn(page: Page | null) {
+  if (page?.mouse) return true
   const { mouse } = progress.state
   if (mouse !== 'auto') return mouse === 'on'
   return !page?.noMouse && !lessonDone(lessons[1])

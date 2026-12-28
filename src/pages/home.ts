@@ -23,6 +23,12 @@ export function homePage(_id: string, from: string): Page {
 
 ${ok ? `${ok} de ${all.length} exercícios feitos. ${status}` : intro}
 
+## No seu Neovim
+
+Se você tem o Neovim instalado, ou quer instalar, pode baixar o curso e fazer tudo dentro dele.
+
+=> /neovim Como instalar no macOS, no Linux e no Windows
+
 ## Praticar
 
 => /pratica Jogos, desafio do dia, golfe e revisão
