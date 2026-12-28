@@ -94,7 +94,7 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 
 .questions { max-width: calc(68ch + 2 * var(--side)); margin-inline: auto; padding: clamp(32px, 5vw, 56px) var(--side) 96px; font-size: 18px; }
 .secret { margin-top: 64px; }
-.secret summary { width: max-content; padding-right: 1em; list-style: none; color: var(--edge); font-family: var(--mono); cursor: text; }
+.secret summary { width: max-content; padding-right: 1em; list-style: none; color: var(--rim); font-family: var(--mono); cursor: text; }
 .secret summary::-webkit-details-marker { display: none; }
 
 .paper { display: none; }
