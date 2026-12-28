@@ -81,6 +81,17 @@ if shard == 0 then
   vim.wait(20000, function() return vim.rpcrequest(direct, 'nvim_exec_lua', 'return vim.g.curso_ready == true', {}) end, 50)
   expect('+Curso abre a página pedida', vim.rpcrequest(direct, 'nvim_exec_lua', "local c = require('curso') return c.path == '/pratica/dias/3' and c.activity ~= nil", {}))
   vim.fn.jobstop(direct)
+  -- Outra janela do curso gravou enquanto esta estava aberta: nada pode se perder.
+  expect('o progresso de duas janelas se soma', lua([[
+    local p = dofile(vim.api.nvim_get_runtime_file('lua/curso/progress.lua', false)[1])
+    local function write(d) vim.fn.mkdir(vim.fs.dirname(p.path), 'p') vim.fn.writefile({ vim.json.encode(d) }, p.path) end
+    local old = vim.fn.filereadable(p.path) == 1 and vim.fn.readfile(p.path) or nil
+    p.state = { done = { a = 5 }, best = {}, best60 = { g = 9 } }
+    write { done = { a = 3, b = 7 }, best = {}, best60 = { g = 4 } }
+    p.exercise('c', 2)
+    local d = vim.json.decode(table.concat(vim.fn.readfile(p.path)))
+    if old then vim.fn.writefile(old, p.path) else vim.fn.delete(p.path) end
+    return d.done.a == 3 and d.done.b == 7 and d.done.c == 2 and d.best60.g == 9]]))
   expect('o índice aparece', screen():find('Curso intensivo de Vim', 1, true))
   rq('nvim_input', '<CR>'); vim.wait(150)
   expect('Enter abre a primeira lição', screen():find('Um editor com modos', 1, true) and screen():find('Entrar, escrever, sair', 1, true))

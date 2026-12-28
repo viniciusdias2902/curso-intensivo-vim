@@ -137,6 +137,19 @@ await Promise.all([
     assert.equal((await h.st()).keys, 1, 'o exercício continua na outra aba')
     await h.keys('Space', 'i'); await h.keys('Space', '?'); await page.locator('.cheat').waitFor()
   }, { saved: { done: all(10) } }),
+  scene('duas-abas', async h => {
+    const solve = async page => { for (const k of ['A', ';', 'Escape', 'j', 'A', ';', 'Escape']) await page.keyboard.press(k); await page.waitForFunction(() => curso.state().over) }
+    await h.open('/licao/1-3')
+    const other = await h.page.context().newPage()
+    await other.goto(url + '#/licao/1-3'); await other.waitForFunction(() => window.curso)
+    await other.evaluate(() => curso.start(0)); await solve(other)
+    const done = async () => Object.keys(await h.page.evaluate(() => JSON.parse(localStorage.getItem('vim-em-sete-dias')).done))
+    assert.ok((await done()).includes('1-3-1')); await h.wait()
+    await h.page.bringToFront(); await h.page.evaluate(() => curso.go('/licao/1-1')); await h.wait(); await h.page.evaluate(() => curso.start(1)); await h.wait()
+    for (const t of await h.page.evaluate(() => curso.tokens(curso.state().sol))) await h.press(t)
+    await h.page.waitForFunction(() => curso.state().over)
+    assert.deepEqual((await done()).sort(), ['1-1-2', '1-3-1'], 'uma aba não apaga o progresso da outra')
+  }),
   scene('inicio-progresso', async h => { await h.open('/'); await h.shot() }, { saved: { done: all(20), best: { salto: 31000 } } }),
   scene('licao-mouse', async h => {
     await h.open('/licao/1-1')

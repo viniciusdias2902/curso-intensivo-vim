@@ -12,6 +12,20 @@ end
 
 local M = { state = load(), path = path }
 
+local less = function(a, b) return a < b end
+local more = function(a, b) return a > b end
+local better = { done = less, best = less, best60 = more }
+
+--- Junta o que outra janela do curso gravou enquanto esta estava aberta. Fica o melhor de cada um.
+function M.sync()
+  for kind, saved in pairs(load()) do
+    for id, value in pairs(saved) do
+      local mine = M.state[kind][id]
+      if not mine or better[kind](value, mine) then M.state[kind][id] = value end
+    end
+  end
+end
+
 local function save()
   -- Grava ao lado e troca, para uma queda no meio não estragar o arquivo.
   local ok = pcall(function()
@@ -23,20 +37,19 @@ local function save()
 end
 
 --- Guarda o melhor valor e devolve o anterior.
-local function best(kind, id, value, better)
+local function best(kind, id, value)
+  M.sync()
   local old = M.state[kind][id]
-  if not old or better(value, old) then
+  if not old or better[kind](value, old) then
     M.state[kind][id] = value
     save()
   end
   return old
 end
-local less = function(a, b) return a < b end
-local more = function(a, b) return a > b end
 
-function M.exercise(id, keys) return best('done', id, keys, less) end
-function M.ten(game, ms) return best('best', game, ms, less) end
-function M.minute(game, rounds) return best('best60', game, rounds, more) end
+function M.exercise(id, keys) return best('done', id, keys) end
+function M.ten(game, ms) return best('best', game, ms) end
+function M.minute(game, rounds) return best('best60', game, rounds) end
 
 function M.is_done(ex) return M.state.done[ex.id] ~= nil end
 function M.count(list)

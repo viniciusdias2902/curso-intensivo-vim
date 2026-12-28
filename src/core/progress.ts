@@ -52,6 +52,11 @@ progress.subscribe(() => {
   try { localStorage.setItem(KEY, JSON.stringify(progress.state)) } catch { /* sem armazenamento, sem progresso */ }
 })
 
+// O curso pode estar aberto em mais de uma aba. Sem isto, a última a gravar apagaria o que a outra fez.
+if (typeof addEventListener === 'function') addEventListener('storage', e => {
+  if (e.key === KEY && e.newValue) try { progress.setState(() => clean(JSON.parse(e.newValue!))) } catch { /* gravação estragada: fica o que há aqui */ }
+})
+
 const patch = (p: Partial<Progress>) => progress.setState(s => ({ ...s, ...p }))
 
 export function recordExercise(id: string, keys: number) {

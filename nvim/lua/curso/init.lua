@@ -77,6 +77,7 @@ function M.go(path)
   if M.activity then M.activity:destroy(); M.activity = nil end
   done_keys(false)
   M.path = path
+  require('curso.progress').sync()
   local page = pages.find(path)
   -- Sem texto, o exercício ocupa a tela. Espaço t ainda o mostra.
   M.text_on = nil
