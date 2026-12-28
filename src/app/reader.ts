@@ -17,7 +17,9 @@ export class Reader {
     this.view = makeView(el, { doc: '', readonly: true, wrap: true, ...o })
     // A quebra depende da largura da letra e da janela: refaz quando elas mudam.
     document.fonts.ready.then(() => setTimeout(() => signal.aborted || this.reflow(), 50))
-    addEventListener('resize', () => { if (Math.abs(this.view.scrollDOM.clientWidth - this.width) > 4) this.reflow() }, { signal })
+    const resized = new ResizeObserver(() => { if (Math.abs(this.view.scrollDOM.clientWidth - this.width) > 4) this.reflow() })
+    resized.observe(this.view.scrollDOM)
+    signal.addEventListener('abort', () => resized.disconnect())
   }
 
   /** Mostra a página. `at` é o destino do link em que o cursor deve parar. */

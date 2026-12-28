@@ -176,6 +176,11 @@ await Promise.all([
     await h.open('/licao/4-1'); await h.page.evaluate(() => curso.start(3)); await h.wait(); await h.type('0ci(z'); await h.keys('Escape')
     assert.equal((await h.st()).text, 'const total = calcular(z);', 'ci( acha o par à frente, como diz a lição')
   }),
+  scene('quebra', async h => {
+    await h.open('/'); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait(); await h.wait()
+    const heights = await h.page.evaluate(() => [...document.querySelector('.cm-content').querySelectorAll('.cm-line')].slice(1).map(l => l.offsetHeight))
+    assert.ok(Math.max(...heights) < 1.6 * Math.min(...heights), 'o texto é refeito quando a janela encolhe ao trocar de página')
+  }, { viewport: { width: 1280, height: 800 } }),
   scene('modos', async h => { await h.open('/licao/1-1'); await h.shot() }, { saved: { done: all(10) } }),
   scene('estreito', async h => { await h.open('/licao/1-1'); await h.shot() }, { viewport: { width: 390, height: 844 } }),
   scene('medio', async h => { await h.open('/licao/3-1'); await h.shot() }, { viewport: { width: 1100, height: 720 } }),
