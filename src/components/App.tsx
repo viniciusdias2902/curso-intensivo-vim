@@ -3,7 +3,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Session } from '../app/session'
 import { expose } from '../app/testing'
 import { useUi } from '../app/ui'
-import { Board } from './Board'
 import { EchoLine } from './EchoLine'
 import { GoalPanel } from './GoalPanel'
 import { Picker } from './Picker'
@@ -51,7 +50,6 @@ export function App() {
           </div>
           <GoalPanel />
         </div>
-        {!split && <Board />}
         <Picker />
         <WhichKey />
       </main>

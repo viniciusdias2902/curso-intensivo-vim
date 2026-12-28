@@ -11,7 +11,7 @@ export type Modal =
 /** Retrato do que a tela mostra. A sessão escreve, os componentes leem. */
 export interface Ui {
   where: string
-  /** Página com exercício (true) ou com o teclado ao lado (false). */
+  /** Há um exercício à direita do texto. */
   split: boolean
   /** A janela do texto está à mostra. */
   text: boolean

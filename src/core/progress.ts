@@ -15,6 +15,8 @@ export interface Progress {
   daily: Record<string, number>
   /** Recorde da Maré, em linhas apagadas. */
   tide: number
+  /** Fichas que a pessoa lembrou → em que momento (ms). */
+  cards: Record<string, number>
   mouse: 'auto' | 'on' | 'off'
   /** Arquivos do editor livre. */
   free: Record<string, string> | null
@@ -40,6 +42,7 @@ export function clean(raw: unknown): Progress {
     recent: only(r.recent, x => Array.isArray(x) && x.every(num)),
     daily: only(r.daily, num),
     tide: num(r.tide) ? r.tide : 0,
+    cards: only(r.cards, num),
     mouse: r.mouse === 'on' || r.mouse === 'off' ? r.mouse : 'auto',
     free: Object.keys(free).length ? free : null,
   }
@@ -94,3 +97,10 @@ export function recordTide(score: number): number {
 
 export const setMouse = (mouse: Progress['mouse']) => patch({ mouse })
 export const saveFree = (free: Record<string, string>) => patch({ free })
+
+/** Marca uma ficha como lembrada ou devolve à pilha. */
+export function recordCard(id: string, known: boolean) {
+  const { [id]: _, ...rest } = progress.state.cards
+  patch({ cards: known ? { ...rest, [id]: Date.now() } : rest })
+}
+export const resetCards = (ids: string[]) => patch({ cards: Object.fromEntries(Object.entries(progress.state.cards).filter(([id]) => !ids.includes(id))) })

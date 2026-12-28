@@ -17,4 +17,9 @@
   --fnname: var(--magenta); --fnname-call: #d09dc0; --variable: var(--cyan); --property: var(--cyan); --type: var(--cyan-cooler); --builtin: var(--magenta-warmer);
   --mode: var(--blue);
   --mono: 'FiraCode Nerd Font Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* As páginas comuns e a moldura do editor. O Modus Vivendi vale do texto da lição para dentro. */
+  --ground: #161b23; --key: #222a35; --key-up: #2b3543; --card: #2a3341; --line: #313c4b; --edge: #56657a; --rim: #8c9ab2; --base: #0c0f14;
+  --ink: #e4e7ef; --soft: #b0b8c7; --accent: #a9b4dc; --accent-ink: #12161e; --picked: #4b5880; --cut: #6b3f4c; --new: #365a4b;
+  --sans: 'Hanken Grotesk', system-ui, sans-serif;
 }

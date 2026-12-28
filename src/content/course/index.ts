@@ -23,3 +23,5 @@ export const lessons: Lesson[] = [day1, day2, day3, day4, day5, day6, day7].flat
 
 export const lessonById = (id: string) => lessons.find(l => l.id === id)
 export const lessonDone = (l: Lesson) => l.exercises.every(e => e.id in progress.state.done)
+/** Os exercícios de um dia, na ordem das lições. */
+export const exercisesOfDay = (day: number) => lessons.filter(l => l.day === day).flatMap(l => l.exercises)

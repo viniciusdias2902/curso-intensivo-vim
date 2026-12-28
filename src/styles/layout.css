@@ -7,13 +7,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 4p
 kbd { font: inherit; color: var(--cyan-cooler); }
 #app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 
-.tabline { display: flex; gap: 2ch; align-items: center; background: var(--bg-tab-bar); padding-right: 1.5ch; white-space: nowrap; }
-.brand { background: var(--bg-main); padding: 3px 2ch; font-weight: 700; }
+/* A moldura segue as páginas comuns. As janelas de dentro são Modus Vivendi. */
+.tabline { display: flex; gap: 20px; align-items: center; background: var(--ground); color: var(--soft); padding: 8px 20px; font: 400 16px/1.5 var(--sans); white-space: nowrap; }
+.brand { color: var(--ink); font-weight: 700; }
 #where { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #dots { display: flex; gap: 6px; }
-#dots i { width: 18px; height: 8px; border: 1px solid var(--border-ml); }
-#dots .ok { background: var(--fg-main); }
-#dots .now { border-color: var(--yellow); outline: 1px solid var(--yellow); }
+#dots i { width: 20px; height: 8px; border-radius: 4px; background: var(--key-up); }
+#dots .ok { background: var(--accent); }
+#dots .now { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .wins { position: relative; display: flex; }
 /* min-height: sem ela, uma janela empilhada cresce até o tamanho do texto. */
@@ -25,12 +26,6 @@ kbd { font: inherit; color: var(--cyan-cooler); }
 .buf, .body .cm-editor { height: 100%; }
 .ed { flex: 1; min-height: 96px; display: flex; }
 #w-tree { flex: 0 0 min(30ch, 34%); border-right: 1px solid var(--border); }
-
-/* O teclado só aparece se couber ao lado do índice com as legendas legíveis. */
-@media (min-width: 1240px) and (min-height: 521px) {
-  .board { display: flex; }
-  #w-reader:has(~ .right[hidden]) { flex: 0 0 min(calc(72ch + 24px), 48vw); border-right: 1px solid var(--border); }
-}
 
 @media (max-width: 1180px), (max-height: 640px) {
   body { font-size: 14px; }
@@ -69,7 +64,8 @@ kbd { font: inherit; color: var(--cyan-cooler); }
 }
 @media (max-width: 600px) {
   .p-h1 { font-size: 24px; } .p-h2 { font-size: 18px; }
-  .brand { flex: none; padding-inline: 1.2ch; }
+  .brand { flex: none; }
+  .tabline { padding-inline: 12px; }
   #mouse { display: none; }
   #dots { gap: 4px; } #dots i { width: 14px; }
   .task { padding-inline: 12px; }
@@ -88,6 +84,6 @@ kbd { font: inherit; color: var(--cyan-cooler); }
 /* toque: os atalhos viram botões */
 @media (pointer: coarse) {
   .task .nav { gap: 8px; }
-  .task .nav button { border: 1px solid var(--border); padding: 6px 1.2ch; }
+  .task .nav button { background: var(--key-up); border-radius: 9px; padding: 7px 14px; }
   .task .nav kbd { display: none; }
 }

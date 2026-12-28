@@ -1,4 +1,4 @@
-### Vale a pena aprender Vim na era da IA?
+## Vale a pena aprender Vim na era da IA?
 
 Por produtividade, provavelmente não.
 
@@ -8,7 +8,7 @@ Existe um motivo prático e foi a primeira coisa que me trouxe até o Vim: usar 
 
 O resto do motivo é tão bobo quanto possível: pareceu que seria divertido. Sempre me identifiquei como um artesão de código, ou algo assim. A IA tirou de mim uma parte divertida e eu quis colocar no setup alguma coisinha para matar a saudade. É só isso.
 
-### E se eu estou começando a programar?
+## E se eu estou começando a programar?
 
 Aí o Vim talvez só entre no caminho. Há coisas mais úteis para aprender primeiro:
 
