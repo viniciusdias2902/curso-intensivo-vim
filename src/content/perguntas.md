@@ -19,3 +19,5 @@ Aí o Vim talvez só entre no caminho. Há coisas mais úteis para aprender prim
 - **O básico do terminal e do Linux**, que é onde quase todo deploy termina.
 
 Enquanto isso, use um editor que não pede um curso de sete dias: o [Zed](https://zed.dev), o [VS Code](https://code.visualstudio.com) ou algum da [JetBrains](https://www.jetbrains.com/ides/). O conselho também vale para quem leu até aqui e não achou nada disso divertido.
+
+É claro, se usar o Vim for divertido para você, como é para mim, gastar sete dias para aprender não vai ser algo ruim.
