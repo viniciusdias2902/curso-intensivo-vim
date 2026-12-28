@@ -16,5 +16,5 @@
   --keyword: var(--magenta-cooler); --string: var(--blue-warmer); --comment: var(--fg-dim); --constant: var(--blue-cooler);
   --fnname: var(--magenta); --fnname-call: #d09dc0; --variable: var(--cyan); --property: var(--cyan); --type: var(--cyan-cooler); --builtin: var(--magenta-warmer);
   --mode: var(--blue);
-  --mono: 'Iosevka', ui-monospace, 'SF Mono', Menlo, monospace;
+  --mono: 'FiraCode Nerd Font Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }

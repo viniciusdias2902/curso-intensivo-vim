@@ -39,7 +39,7 @@ O progresso fica no `localStorage` do navegador. O site não tem servidor de apl
 
 - Editor: [CodeMirror 6](https://codemirror.net) com [codemirror-vim](https://github.com/replit/codemirror-vim).
 - Cores: [Modus Vivendi](https://github.com/protesilaos/modus-themes), de Protesilaos Stavrou.
-- Fonte: [Iosevka](https://github.com/be5invis/Iosevka).
+- Fonte: [Fira Code](https://github.com/tonsky/FiraCode) na versão da [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), licença OFL.
 - Teclas do explorador: [snacks.nvim](https://github.com/folke/snacks.nvim).
 
 Licença [MIT](LICENSE).

@@ -34,7 +34,7 @@ Partidas curtas para manter e aumentar a velocidade. Nada aqui depende de ter fe
 
 ## Hoje
 
-${line('/pratica/dia', 'Desafio do dia', today in daily ? `feito em ${secs(daily[today])} s` : 'dez rodadas, iguais para todo mundo')}
+${line('/pratica/dia', 'Desafio do dia', today in daily ? `feito em ${secs(daily[today])} s` : 'as mesmas dez rodadas para todos')}
 ${line(`/pratica/${pick.id}`, `Sugestão: ${pick.title}`, record(pick))}
 
 ${days ? `Você completou o desafio em ${plural(days, 'dia seguido', 'dias seguidos')}.` : 'O desafio muda à meia-noite. Dias seguidos ficam contados aqui.'}
@@ -45,9 +45,9 @@ ${games.map(g => line(`/pratica/${g.id}`, g.title, record(g))).join('\n')}
 
 ## Outros jogos
 
-${line('/pratica/mare', 'Maré', tide ? `recorde: ${plural(tide, 'linha', 'linhas')}` : 'apague o lixo antes que ele se acumule')}
-${line('/pratica/golfe', 'Golfe', holes.length ? `${holes.length} de ${golf.length} feitos, ${under} na referência` : 'o mesmo resultado com menos teclas')}
-${line('/pratica/revisao', 'Revisão', 'exercícios do curso em que dá para melhorar')}
+${line('/pratica/mare', 'Maré', tide ? `recorde: ${plural(tide, 'linha', 'linhas')}` : 'apagar lixo antes que acumule')}
+${line('/pratica/golfe', 'Golfe', holes.length ? `${holes.length} de ${golf.length} feitos, ${under} na referência` : 'mesmo resultado, menos teclas')}
+${line('/pratica/revisao', 'Revisão', 'refazer com menos teclas')}
 
 => /livre Editor livre
 => / Voltar ao índice`,
