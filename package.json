@@ -11,7 +11,8 @@
     "test:nvim": "nvim --clean -l test/nvim/exercises.lua",
     "nvim:dados": "node scripts/nvim.mjs",
     "test:unit": "vitest run",
-    "test:browser": "node test/browser/all.mjs"
+    "test:browser": "node test/browser/all.mjs",
+    "efeitos": "node scripts/efeitos.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
