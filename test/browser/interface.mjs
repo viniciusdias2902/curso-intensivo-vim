@@ -40,6 +40,9 @@ async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved 
   const h = {
     page,
     open: async to => { await page.goto(url + '#' + to); await page.waitForFunction(() => window.curso); await h.wait() },
+    /** Uma página comum: não tem editor nem window.curso. */
+    visit: async to => { await page.goto(url + '#' + to); await page.locator('.site main').waitFor(); await h.wait() },
+    at: () => page.evaluate(() => location.hash.slice(1)),
     wait: () => page.evaluate(() => document.fonts.ready.then(() => new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 80)))),
     keys: async (...ks) => { for (const k of ks) { await page.keyboard.press(k); await page.evaluate(() => new Promise(r => setTimeout(r))) } await h.wait() },
     press: async t => { const m = /^<(.+)>$/.exec(t); await h.keys(!m ? (t === ' ' ? 'Space' : t) : m[1].startsWith('C-') ? 'Control+' + m[1].slice(2) : { Esc: 'Escape', CR: 'Enter', Space: 'Space' }[m[1]]) },
@@ -54,52 +57,66 @@ async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved 
 const all = n => Object.fromEntries(['1-1-1', '1-1-2', '1-1-3', '1-1-4', '1-1-5', '1-1-6', '1-2-1', '1-2-2', '1-2-3', '1-2-4', '1-3-1', '1-3-2', '1-3-3', '1-3-4', '1-3-5', '2-1-1', '2-1-2', '2-1-3', '2-1-4', '2-1-5'].slice(0, n).map(k => [k, 9]))
 
 await Promise.all([
-  scene('inicio', async h => {
-    await h.open('/'); await h.shot()
-    await h.keys('Enter')
-    assert.equal((await h.st()).path, '/licao/1-1', 'Enter abre a lição sob o cursor')
-  }),
   scene('entrada', async h => {
-    const { page } = h, at = () => page.evaluate(() => location.hash)
+    const { page } = h, command = () => page.locator('.result .command').innerText(), about = () => page.locator('.result').innerText()
     await page.goto(url); await page.locator('.welcome').waitFor()
-    assert.equal(await at(), '#/inicio', 'o endereço puro abre a página de entrada')
+    assert.equal(await h.at(), '/inicio', 'o endereço puro abre a página de entrada')
     await h.wait(); await h.shot()
-    for (const site of ['zed.dev', 'code.visualstudio.com', 'jetbrains.com']) assert.equal(await page.locator(`.questions a[href*="${site}"]`).count(), 1)
-    const cards = await page.locator('.way').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(b => [b.left, b.right]))
-    assert.ok(cards[1][0] - cards[0][1] >= 16 && cards[2][0] - cards[1][1] >= 16, 'há espaço entre os quadros')
-    const secret = page.locator('.secret a'); assert.equal(await secret.isVisible(), false)
-    await page.locator('.secret summary').click(); assert.equal(await secret.isVisible(), true)
-    await page.locator('.questions').evaluate(e => e.scrollIntoView()); await h.shot('perguntas')
-    await page.locator('.nvim .go').click(); await page.locator('.manual').waitFor()
-    assert.equal(await at(), '#/neovim')
+    assert.equal(await command(), 'ci"')
+    await page.locator('.map .key', { hasText: 'apagar' }).click(); await page.locator('.map .key', { hasText: 'parênteses' }).click()
+    assert.equal(await command(), 'di('); assert.match(await about(), /calcular\(preco, taxa\);[^]*calcular\(\);/, 'mostra o antes e o depois')
+    await h.keys('y', 'a', 'w'); assert.equal(await command(), 'yaw', 'também dá para digitar o comando')
+    await page.keyboard.press('Control+c'); assert.equal(await command(), 'yaw', 'atalhos do navegador passam')
+    assert.ok(await page.locator('.browser img').evaluate(async i => { i.loading = 'eager'; await i.decode(); return i.naturalWidth > 1000 }))
+    const key = page.locator('.keyboard .cap', { hasText: 'copia' }); await key.click()
+    assert.match(await page.locator('.meaning').innerText(), /^y copia/, 'o teclado diz o que a tecla faz')
+    await page.keyboard.press('ArrowRight'); assert.match(await page.locator('.meaning').innerText(), /^u desfaz/, 'as setas andam pelo teclado')
+    await page.locator('.nvim a').click(); await page.locator('.manual').waitFor(); assert.equal(await h.at(), '/neovim')
     await page.goBack(); await page.locator('.welcome').waitFor()
-    await page.locator('.way h3').first().click({ force: true }); await h.page.locator('#reader').waitFor(); await h.wait()
-    assert.equal(await at(), '#/', 'o clique vale na janela inteira')
-    assert.equal(await page.locator('.welcome').count(), 0)
-    await h.keys('G', 'Enter'); await page.locator('.welcome').waitFor()
-    await h.keys('Enter'); await h.wait()
-    assert.equal(await at(), '#/', 'Enter começa o curso')
-    await page.evaluate(() => { location.hash = '/inicio' }); await page.locator('.practice .go').click(); await h.wait()
-    assert.equal((await h.st()).name, 'prática')
-    await page.goto(url + '#/nada'); await h.wait(); assert.equal(await at(), '#/', 'caminho errado vai ao índice')
+    await page.locator('.practice a').click(); await page.locator('.practice-page').waitFor()
+    await page.goBack(); await page.locator('.welcome').waitFor()
+    await page.keyboard.press('Enter'); await page.locator('#reader').waitFor()
+    assert.equal(await h.at(), '/licao/1-1', 'Enter começa o curso'); assert.equal(await page.locator('.site').count(), 0)
+    for (const [bad, good] of [['/nada', '/'], ['/licao/9-9', '/'], ['/pratica/nada', '/pratica']]) {
+      await page.goto(url + '#' + bad); await page.locator('.site main').waitFor(); assert.equal(await h.at(), good, bad + ' volta para a lista')
+    }
   }),
   scene('entrada-sem-mouse', async h => {
     // Mesmo com o mouse já desligado no curso, aqui ele aponta, clica e rola.
     await h.open('/licao/1-3'); assert.equal(await h.page.locator('body.nomouse').count(), 1)
-    await h.page.goto(url + '#/inicio'); await h.page.locator('.welcome').waitFor()
+    await h.visit('/inicio')
     assert.equal(await h.page.locator('body.nomouse').count(), 0)
     await h.page.mouse.move(200, 300); await h.page.mouse.wheel(0, 300)
     await h.page.waitForFunction(() => scrollY > 50)
-    for (const width of [320, 390, 800, 1101, 1440]) {
-      await h.page.setViewportSize({ width, height: 844 })
-      assert.ok(await h.page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.way')].every(e => e.scrollWidth <= e.clientWidth)), 'sem rolagem lateral em ' + width)
-    }
-    await h.page.setViewportSize({ width: 390, height: 844 })
-    assert.equal(await h.page.locator('.resources em').count(), 2); assert.equal(await h.page.locator('.resources a').count(), 1)
+    assert.equal(await h.page.locator('.resources em').count(), 2)
     await h.page.evaluate(() => scrollTo(0, 0)); await h.shot()
     await h.page.locator('.go').first().click(); await h.wait()
-    assert.match(await h.page.locator('#reader').innerText(), /1\.3/)
+    assert.match(await h.page.locator('#reader').innerText(), /Entrar no lugar certo/, 'continua na lição seguinte')
   }, { viewport: { width: 390, height: 844 }, saved: { done: all(10) } }),
+  scene('perguntas', async h => {
+    const { page } = h
+    await h.visit('/inicio'); await page.locator('nav a', { hasText: 'Perguntas' }).click(); await page.locator('.questions').waitFor(); await h.shot()
+    for (const site of ['zed.dev', 'code.visualstudio.com', 'jetbrains.com']) assert.equal(await page.locator(`.questions a[href*="${site}"]`).count(), 1)
+    const secret = page.locator('.secret a'); assert.equal(await secret.isVisible(), false)
+    await page.locator('.secret summary').click(); assert.equal(await secret.isVisible(), true)
+  }),
+  scene('curso', async h => {
+    const { page } = h
+    await h.visit('/'); await h.shot()
+    assert.equal(await page.locator('.lesson').count(), 21); assert.equal(await page.locator('.tally.done').count(), 3)
+    assert.match(await page.locator('.lesson.next').innerText(), /2\.1/); assert.match(await page.locator('header p').innerText(), /^20 de 100/)
+    await page.locator('.lesson').nth(5).click(); await h.wait(); assert.equal(await h.at(), '/licao/2-3')
+    await h.keys('Space', 'i'); await page.locator('.course').waitFor()
+    await page.keyboard.press('Enter'); await h.wait(); assert.equal(await h.at(), '/licao/2-1', 'Enter abre a próxima lição')
+  }, { saved: { done: { ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => ['1-1-' + (i + 1), 9])), ...Object.fromEntries(Array.from({ length: 4 }, (_, i) => ['1-2-' + (i + 1), 9])), ...Object.fromEntries(Array.from({ length: 5 }, (_, i) => ['1-3-' + (i + 1), 9])), '2-1-1': 9, '2-2-1': 9, '2-2-2': 9, '2-2-3': 9, '2-2-4': 9 } } }),
+  scene('larguras', async h => {
+    for (const path of ['/inicio', '/', '/pratica', '/pratica/dias', '/cheatsheet', '/cheatsheet/treino', '/neovim', '/perguntas']) for (const width of [320, 390, 768, 1024, 1181, 1440, 2200]) {
+      await h.page.setViewportSize({ width, height: 800 }); await h.visit(path)
+      assert.ok(await h.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} em ${width} não rola para o lado`)
+      const cut = await h.page.evaluate(() => [...document.querySelectorAll('.key, .go, .site > nav > div')].filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.innerText))
+      assert.deepEqual(cut, [], `${path} em ${width} não corta texto`)
+    }
+  }),
   scene('neovim', async h => {
     // O manual é um site comum: rola com o teclado e o mouse, seleciona, copia e tem links por seção.
     const { page } = h, ctrl = process.platform === 'darwin' ? 'Meta+' : 'Control+'
@@ -118,25 +135,57 @@ await Promise.all([
     assert.equal(await page.locator('.cm-editor').count(), 0)
   }, { saved: { done: all(20) } }),
   scene('cheatsheet', async h => {
-    const { page } = h, rows = () => page.locator('.sheets dl > div').count()
+    const { page } = h, group = page.locator('#objetos')
     await page.goto(url + '#/cola'); await page.locator('.cheat').waitFor()
-    assert.equal(await page.evaluate(() => location.hash), '#/cheatsheet', 'o endereço antigo ainda vale')
-    await h.shot(); const total = await rows(); assert.ok(total > 80)
-    await page.emulateMedia({ media: 'print' }); await h.shot('cheatsheet-impresso'); await page.emulateMedia({ media: null })
-    await page.locator('input').fill('paragrafo'); assert.equal(await rows(), 1, 'filtra sem depender de acento')
-    await page.locator('input').fill('zzz'); assert.match(await page.locator('[role=status]').innerText(), /Nenhum/)
-    await page.locator('input').fill(''); assert.equal(await rows(), total)
-    for (const path of ['cheatsheet', 'neovim', 'inicio']) for (const width of [320, 390, 768, 1440]) {
-      await page.setViewportSize({ width, height: 800 }); await page.goto(url + '#/' + path); await h.wait()
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} em ${width} não rola para o lado`)
-      if (width === 390) await h.shot(path + '-390')
-    }
+    assert.equal(await h.at(), '/cheatsheet', 'o endereço antigo ainda vale')
+    await h.wait(); await h.shot(); assert.ok(await page.locator('.keys .key').count() > 80)
+    await group.locator('.key', { hasText: 'dentro dos parênteses' }).click()
+    assert.match(await group.locator('.card').innerText(), /antes\s+calcular\(preco, taxa\);\s+depois\s+calcular\(\);/, 'a ficha mostra o efeito')
+    // Os títulos ficam na mesma margem e as teclas de uma fileira, na mesma altura.
+    const lined = await page.evaluate(() => {
+      const left = [...document.querySelectorAll('.with-aside .group h2')].map(e => Math.round(e.getBoundingClientRect().left))
+      const rows = [...document.querySelectorAll('.keys')].every(k => [...k.children].every((c, i, l) => i % 2 === 0 || Math.abs(c.offsetTop - l[i - 1].offsetTop) < 2))
+      return new Set(left).size === 1 && rows
+    })
+    assert.ok(lined, 'nada desalinhado')
+    await page.emulateMedia({ media: 'print' }); await h.shot('cheatsheet-impresso')
+    assert.ok(await page.locator('.paper').isVisible()); assert.ok(await page.locator('.cheat').isHidden())
+    await page.emulateMedia({ media: null })
+    await page.setViewportSize({ width: 390, height: 844 }); await page.locator('.jump').selectOption('buscar'); await h.wait(); await h.shot('cheatsheet-celular')
+    assert.ok(await page.evaluate(() => { const y = document.getElementById('buscar').getBoundingClientRect().top; return y > 60 && y < 160 }), 'no celular, a lista leva até a parte escolhida')
+    const tall = await page.evaluate(async () => {
+      const out = []
+      for (const b of document.querySelectorAll('.keys .key')) { b.click(); await new Promise(requestAnimationFrame); const c = b.parentElement.nextElementSibling; if (c.offsetHeight > innerHeight * .55) out.push(b.innerText + ' ' + c.offsetHeight) }
+      return out
+    })
+    assert.deepEqual(tall, [], 'a ficha presa no topo deixa espaço para as teclas')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const results = page.locator('.results li'), input = page.locator('input')
+    await input.fill('paragrafo'); assert.equal(await results.count(), 2, 'procura sem depender de acento')
+    await input.fill('cmd-d'); assert.match(await results.first().innerText(), /cgn/)
+    await input.fill('zzz'); assert.match(await page.locator('[role=status]').innerText(), /Nenhum/)
+    await input.fill(''); assert.equal(await results.count(), 0)
+    await page.locator('aside a', { hasText: 'Buscar' }).click()
+    await page.waitForFunction(() => { const y = document.getElementById('buscar').getBoundingClientRect().top; return y > 0 && y < 130 })
     await h.open('/licao/1-3'); await h.keys('Control+w', 'l'); await h.type('x')
     const [tab] = await Promise.all([page.context().waitForEvent('page'), h.keys('Space', '?')])
     await tab.waitForURL(/#\/cheatsheet$/); await tab.close()
     assert.equal((await h.st()).keys, 1, 'o exercício continua na outra aba')
-    await h.keys('Space', 'i'); await h.keys('Space', '?'); await page.locator('.cheat').waitFor()
   }, { saved: { done: all(10) } }),
+  scene('fichas', async h => {
+    const { page } = h, card = () => page.locator('.pile .command').innerText(), count = () => page.locator('.beside > p').last().innerText()
+    await h.visit('/cheatsheet/treino'); await page.locator('select').selectOption('inserir'); await h.shot()
+    assert.equal(await count(), '0 de 8 lembradas'); assert.equal(await card(), 'i')
+    assert.doesNotMatch(await page.locator('.pile').innerText(), /insert/, 'a resposta começa escondida')
+    await page.locator('.pile .go').click(); assert.match(await page.locator('.pile').innerText(), /i de insert/); await h.shot('fichas-resposta')
+    await page.keyboard.press('Enter'); assert.equal(await card(), 'a', 'Enter vale por Lembrei'); assert.equal(await count(), '1 de 8 lembradas')
+    await page.keyboard.press('Enter'); await page.getByText('Não lembrei').click(); assert.equal(await card(), 'I')
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('Enter'); await page.keyboard.press('Enter') }
+    assert.equal(await card(), 'a', 'a que não foi lembrada volta no fim')
+    await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); assert.match(await page.locator('.pile').innerText(), /lembrou de todas/)
+    await page.reload(); await page.locator('.deck').waitFor(); await page.locator('select').selectOption('inserir'); assert.equal(await count(), '8 de 8 lembradas', 'fica guardado')
+    await page.getByText('Recomeçar').click(); assert.equal(await count(), '0 de 8 lembradas')
+  }),
   scene('duas-abas', async h => {
     const solve = async page => { for (const k of ['A', ';', 'Escape', 'j', 'A', ';', 'Escape']) await page.keyboard.press(k); await page.waitForFunction(() => curso.state().over) }
     await h.open('/licao/1-3')
@@ -150,7 +199,6 @@ await Promise.all([
     await h.page.waitForFunction(() => curso.state().over)
     assert.deepEqual((await done()).sort(), ['1-1-2', '1-3-1'], 'uma aba não apaga o progresso da outra')
   }),
-  scene('inicio-progresso', async h => { await h.open('/'); await h.shot() }, { saved: { done: all(20), best: { salto: 31000 } } }),
   scene('licao-mouse', async h => {
     await h.open('/licao/1-1')
     await h.page.mouse.click(1000, 400)
@@ -197,7 +245,7 @@ await Promise.all([
     await h.type('ix'); assert.match(await h.page.locator('#reader').innerText(), /^[^]*Dentro e em volta/)
     await h.type('/aspas'); await h.keys('Enter'); await h.shot()
     await h.keys('G', 'Enter')
-    assert.equal((await h.st()).path, '/')
+    await h.page.locator('.course').waitFor(); assert.equal(await h.at(), '/')
   }),
   scene('alvo', async h => { await h.open('/licao/2-3'); await h.page.evaluate(() => curso.start(4)); await h.wait(); await h.keys('4', 'k'); await h.shot() }),
   scene('explorador', async h => { await h.open('/licao/6-2'); await h.page.evaluate(() => curso.start(2)); await h.keys('Space', 'e'); await h.keys('r'); await h.shot(); await h.keys('Escape'); assert.equal((await h.st()).active, 'tree') }),
@@ -253,11 +301,11 @@ await Promise.all([
     await h.open('/livre'); await h.type('ggOoi'); await h.keys('Escape'); await h.type(':w'); await h.keys('Enter'); await h.shot()
     await h.page.reload(); await h.page.waitForFunction(() => window.curso); await h.wait()
     assert.match((await h.st()).text, /^oi\n/, 'o editor livre guarda o que foi salvo')
-    await h.keys('Space', 'i'); assert.equal((await h.st()).path, '/')
+    await h.keys('Space', 'i'); await h.page.locator('.course').waitFor()
   }, { saved: { done: all(10) } }),
   scene('por-dia', async h => {
-    await h.open('/pratica/dias'); await h.shot()
-    await h.keys('j', 'j', 'Enter'); assert.equal((await h.st()).path, '/pratica/dias/3')
+    await h.visit('/pratica/dias'); await h.shot()
+    await h.page.locator('.list a').nth(2).click(); await h.page.waitForFunction(() => window.curso); await h.wait(); assert.equal((await h.st()).path, '/pratica/dias/3')
     const { page } = h, count = () => page.locator('.count').innerText()
     assert.equal(await page.locator('#w-reader').isVisible(), false, 'sem o texto da lição')
     assert.equal((await h.st()).active, 'edit')
@@ -269,16 +317,17 @@ await Promise.all([
     assert.match(await count(), /^2 de /); await h.keys('Space', 'n'); assert.match(await count(), /^3 de /); await h.shot('por-dia-exercicio')
     await page.evaluate(() => { curso.start(document.querySelectorAll('#dots i').length - 1) }); await h.wait()
     await h.keys('Space', 'n'); await h.wait()
-    assert.equal((await h.st()).path, '/pratica/dias'); assert.equal((await h.st()).active, 'reader')
+    await page.locator('.drills').waitFor()
     await h.keys('Enter'); assert.equal((await h.st()).path, '/pratica/dias/3', 'a lista volta no mesmo dia e com o foco')
-    await h.keys('Space', 'p'); await h.wait(); await h.keys('Enter')
-    assert.equal((await h.st()).path, '/pratica/dias', 'a prática lembra de onde se veio')
   }, { saved: { done: all(100) } }),
   scene('treino', async h => { await h.open('/pratica/salto'); await h.shot() }),
   scene('pratica', async h => {
-    await h.open('/pratica'); await h.shot()
-    await h.keys('Enter'); assert.equal((await h.st()).path, '/pratica/dia', 'o cursor começa no desafio do dia')
-    await h.keys('Space', 'p'); assert.equal((await h.st()).path, '/pratica')
+    await h.visit('/pratica'); await h.shot()
+    await h.keys('Enter'); await h.page.locator('#reader').waitFor(); assert.equal(await h.at(), '/pratica/dia', 'Enter abre o desafio do dia')
+    await h.keys('Space', 'p'); await h.page.locator('.practice-page').waitFor()
+    await h.page.locator('.games a', { hasText: '60 segundos' }).nth(1).click(); await h.page.locator('#reader').waitFor(); assert.equal(await h.at(), '/pratica/mira/minuto')
+    await h.keys('Space', 'p'); await h.page.locator('.practice-page').waitFor()
+    assert.match(await h.page.evaluate(() => document.activeElement.getAttribute('href')), /mira\/minuto$/, 'a prática lembra de onde se veio')
   }, { saved: { done: all(20), best: { salto: 31000 }, recent: { salto: [4100, 3100] } } }),
   scene('desafio', async h => {
     await h.open('/pratica/dia')
@@ -307,7 +356,7 @@ await Promise.all([
   scene('mare', async h => {
     await h.open('/pratica/mare')
     await h.page.evaluate(() => { curso.pace.first = 1e6 })
-    await h.page.evaluate(() => curso.go('/pratica')); await h.wait(); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait()
+    await h.page.evaluate(() => curso.go('/licao/1-1')); await h.wait(); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait()
     await h.type('gg/lixo'); await h.keys('Enter'); await h.type('x')
     assert.match(await h.page.locator('.count').innerText(), /^0 apagadas/, 'estragar o lixo não conta')
     await h.type('dd'); assert.match(await h.page.locator('.count').innerText(), /^1 apagada/)
@@ -315,7 +364,7 @@ await Promise.all([
     const n = (await h.st()).text.split('\n').length
     await h.type('dd'); assert.equal((await h.st()).text.split('\n').length, n + 1, 'linha boa volta com mais lixo'); await h.shot()
     await h.page.evaluate(() => { curso.pace.first = 30; curso.pace.floor = 30 })
-    await h.page.evaluate(() => curso.go('/pratica')); await h.wait(); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait()
+    await h.page.evaluate(() => curso.go('/licao/1-1')); await h.wait(); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait()
     await h.type('j'); await h.page.waitForFunction(() => curso.state().over, null, { timeout: 5000 })
     await h.keys('r'); assert.equal((await h.st()).over, false)
   }),
@@ -324,17 +373,16 @@ await Promise.all([
     assert.equal((await h.st()).text, 'const total = calcular(z);', 'ci( acha o par à frente, como diz a lição')
   }),
   scene('quebra', async h => {
-    await h.open('/'); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait(); await h.wait()
+    await h.open('/licao/1-1'); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait(); await h.wait()
     const heights = await h.page.evaluate(() => [...document.querySelector('.cm-content').querySelectorAll('.cm-line')].slice(1).map(l => l.offsetHeight))
     assert.ok(Math.max(...heights) < 1.6 * Math.min(...heights), 'o texto é refeito quando a janela encolhe ao trocar de página')
   }, { viewport: { width: 1280, height: 800 } }),
   ...[[360, 740], [390, 450], [600, 900], [768, 1024], [844, 390], [1024, 768], [1239, 700], [1240, 700], [1440, 900], [2560, 1300]].map(([width, height]) =>
     scene(`tela-${width}x${height}`, async h => {
-      for (const path of ['/', '/pratica', '/licao/3-1', '/licao/6-3', '/pratica/salto', '/pratica/dias/6']) {
+      for (const path of ['/licao/3-1', '/licao/6-3', '/pratica/salto', '/pratica/dias/6']) {
         await h.open(path); await h.page.reload(); await h.page.waitForFunction(() => window.curso); await h.wait()
-        const split = path !== '/' && path !== '/pratica'
         if (path.startsWith('/licao')) { await h.page.evaluate(() => curso.start(0)); await h.wait() }
-        const bad = await h.page.evaluate(split => {
+        const bad = await h.page.evaluate(() => {
           const out = [], seen = e => e && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0
           const box = s => document.querySelector(s).getBoundingClientRect()
           for (const s of ['html', '.wins']) {
@@ -343,17 +391,11 @@ await Promise.all([
           }
           const tab = [...document.querySelectorAll('.tabline > *')].filter(seen).map(e => e.getBoundingClientRect())
           if (tab.some((b, i) => i && b.left < tab[i - 1].right - 1)) out.push('topo sobreposto')
-          if (split && box('#edit').height < 60) out.push('editor baixo demais: ' + box('#edit').height)
-          if (!split && box('#reader').height < innerHeight * .6) out.push('índice espremido')
-          for (const c of document.querySelectorAll('.cap')) {
-            const s = c.querySelector('span')
-            if (seen(s) && s.getBoundingClientRect().right > c.getBoundingClientRect().right) out.push('legenda cortada: ' + s.textContent)
-          }
-          if (!!seen(document.querySelector('#board')) !== (!split && innerWidth >= 1240 && innerHeight > 520)) out.push('teclado')
-          const cur = document.querySelector((split ? '#edit' : '#reader') + ' .cm-fat-cursor')?.getBoundingClientRect()
+          if (box('#edit').height < 60) out.push('editor baixo demais: ' + box('#edit').height)
+          const cur = document.querySelector('#edit .cm-fat-cursor')?.getBoundingClientRect()
           if (!cur || cur.top < 0 || cur.bottom > innerHeight) out.push('cursor fora da tela')
           return out
-        }, split)
+        })
         assert.deepEqual(bad, [], path)
       }
     }, { viewport: { width, height } })),

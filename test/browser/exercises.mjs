@@ -30,7 +30,7 @@ async function part(work) {
   const state = () => page.evaluate(() => curso.state())
   /** Espera o exercício fechar. Com a máquina ocupada pode levar mais de um quadro. */
   const over = () => page.waitForFunction(() => curso.state().over, null, { timeout: 2000 }).catch(() => {})
-  await page.goto(url + '?teste#/')
+  await page.goto(url + '?teste#/licao/1-1')
   await page.waitForFunction(() => window.curso)
   await work({ page, type, settle, state, over })
   await page.context().close()
