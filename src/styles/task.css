@@ -30,3 +30,16 @@
 .meter { display: flex; gap: 6px; }
 .meter i { width: 3ch; height: 14px; border: 1px solid var(--border-ml); }
 .meter i.on { background: var(--red-cooler); border-color: var(--red-cooler); }
+
+/* a solução da pessoa e a de referência */
+.solutions { display: grid; grid-template-columns: max-content 1fr; gap: 6px 2ch; margin: 8px 0 0; }
+.solutions dt { color: var(--fg-dim); }
+.solutions dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.cmd { display: inline-flex; gap: 2px; align-items: baseline; }
+.cmd kbd { background: var(--bg-inactive); padding: 0 .5ch; }
+.cmd small { font-size: inherit; color: var(--fg-dim); margin-left: .5ch; }
+.solutions .mine .only kbd { background: var(--bg-removed-faint); color: var(--red-cooler); }
+.solutions .ref .only kbd { background: var(--bg-added-refine); color: var(--fg-added); }
+.notes { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.task.done .notes li { color: var(--fg-main); padding: 0; text-indent: 0; display: flex; flex-wrap: wrap; gap: 4px 1ch; }
+.task.done .notes li::before { content: none; }

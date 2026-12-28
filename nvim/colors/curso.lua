@@ -86,6 +86,9 @@ hl('CursoHint', '#d2b580')
 hl('CursoGoal', '#ffffff', '#7a6100', bold)
 hl('CursoOff', nil, '#380a0f')
 hl('CursoAdd', '#a0e0a0', '#002910')
+hl('CursoCmd', '#6ae4b9', '#303030')
+hl('CursoMine', '#ff7f86', '#380a0f')
+hl('CursoRef', '#a0e0a0', '#034f2f')
 hl('CursoPanel', '#ffffff', '#0c0c0c')
 
 -- O modo na barra

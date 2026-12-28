@@ -31,7 +31,7 @@ end
 local function idle() return api.nvim_get_mode().mode == 'n' end
 
 function M.new(ex, on_done)
-  local r = setmetatable({ ex = ex, on_done = on_done, keys = 0, step = 0, done = false, par = M.count(ex.sol or '') }, Round)
+  local r = setmetatable({ ex = ex, on_done = on_done, keys = 0, typed = {}, step = 0, done = false, par = M.count(ex.sol or '') }, Round)
   if ex.project then
     r.project = project.open(ex.project, data.files(ex))
     r.checks = ex.id:match('^projeto%-') and { function(p) return p.current() == ex.tasks[1]:match('`(.-)`') end } or tasks[ex.id] or {}

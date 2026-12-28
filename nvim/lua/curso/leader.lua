@@ -53,7 +53,7 @@ end
 
 return function(course)
   local round = course.activity and course.activity.round
-  local before = round and round.keys
+  local before = round and vim.list_slice(round.typed)
   local hide = show()
   vim.cmd.redraw()
   local ok, key = pcall(vim.fn.getcharstr)
@@ -62,7 +62,10 @@ return function(course)
   for _, m in ipairs(menu) do
     if m.key == key then
       -- O Espaço já foi contado. A tecla do menu é contada aqui, porque nem todo Neovim a informa.
-      if round then round.keys = math.max(0, before + (m.count and 1 or -1)) end
+      if round then
+        if m.count then before[#before + 1] = key else before[#before] = nil end
+        round.typed, round.keys = before, #before
+      end
       return m.run(course)
     end
   end

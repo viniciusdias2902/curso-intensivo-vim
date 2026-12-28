@@ -20,7 +20,7 @@ A tela tem duas janelas. À esquerda fica a lição e à direita um editor com o
 
 ![Lição sobre blocos à esquerda e exercício em andamento no modo Insert à direita](docs/imagens/licao.png)
 
-Cada exercício mostra quantas teclas você usou e quantas a solução de referência usa. `Espaço d` mostra uma dica e `Espaço s` mostra a solução.
+Cada exercício mostra quantas teclas você usou e quantas a solução de referência usa. `Espaço d` mostra uma dica e `Espaço s` mostra a solução. No fim, a sua solução aparece ao lado da de referência, com os trechos em que elas diferem.
 
 O índice, as lições e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam em todos. O mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo.
 

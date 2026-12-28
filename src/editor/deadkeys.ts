@@ -5,12 +5,13 @@ import { getCM } from '@replit/codemirror-vim'
 /** Tecla morta (^, ~ e aspas no ABNT2 e no US Internacional) fora do Insert.
  *  O caractere só chega como texto composto, às vezes junto com a letra seguinte.
  *  Cada um vira uma tecla do Vim, na ordem. */
-export const dead = { pending: false, handled: false }
+export const dead = { pending: false, handled: false, onKeys: (_text: string) => {} }
 function feed(view: EditorView, text: string): boolean {
   const cm: any = getCM(view)
   if (!dead.pending || !cm?.state.vim || cm.state.vim.insertMode) return false
   dead.pending = false
   dead.handled = true
+  dead.onKeys(text)
   for (const key of text) {
     if (cm.state.vim.insertMode) view.dispatch(view.state.replaceSelection(key))
     else cm.state.vimPlugin.handleKey({ key, preventDefault() {}, stopPropagation() {} }, view)

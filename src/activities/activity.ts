@@ -1,4 +1,5 @@
 import type { Goal } from '../core/goal'
+import type { Comparison } from '../core/solution'
 import type { Host } from '../workspace/host'
 import type { Workspace } from '../workspace/workspace'
 
@@ -10,6 +11,8 @@ export interface Panel {
   title: string
   count?: string
   lines?: { text: string; tone?: 'hint' | 'won'; keys?: string }[]
+  /** A solução da pessoa ao lado da de referência. */
+  solutions?: Comparison
   tasks?: { text: string; state: 'ok' | 'now' | 'todo' }[]
   goal?: Goal
   /** Barra de nível: quantos de quantos. */
@@ -29,8 +32,10 @@ export interface Activity {
   /** Terminou: o editor congela, só Enter e r respondem. */
   readonly over: boolean
   panel(): Panel | null
-  /** Uma tecla foi apertada na janela da direita. */
-  key(): void
+  /** Uma tecla foi apertada na janela da direita, em notação Vim. */
+  key(k: string): void
+  /** As últimas `n` teclas eram do menu do curso e não da solução. */
+  forget?(n: number): void
   /** Depois de cada mudança: já acabou? */
   check(): void
   next(): void

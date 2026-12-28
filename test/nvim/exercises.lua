@@ -99,6 +99,12 @@ if shard == 0 then
   expect('o exercício continua valendo depois do :q', lua(state).over)
   rq('nvim_input', '<C-w>k'); vim.wait(50)
   expect('o painel não recebe o cursor', lua([[return vim.api.nvim_get_current_win() ~= require('curso.screen').panel]]))
+  lua([[require('curso').go('/licao/1-3')]]); vim.wait(200)
+  rq('nvim_input', '<C-w>l'); vim.wait(50)
+  type_keys('$a;<Esc>jA;<Esc>'); over(500); vim.wait(100)
+  expect('mostra a solução da pessoa', screen():find('Sua solução  $ a;<Esc> j A;<Esc>', 1, true))
+  expect('e a de referência', screen():find('Referência   A;<Esc> j A;<Esc>', 1, true))
+  expect('e o que muda', screen():find('No lugar de $ a;<Esc>', 1, true) and screen():find('1 tecla a menos', 1, true))
   lua([[require('curso').go('/licao/6-1')]]); vim.wait(300)
   expect('em projeto o texto dá lugar', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]))
   rq('nvim_input', ' t'); vim.wait(200)
@@ -153,7 +159,9 @@ for i, job in ipairs(jobs) do
         else
           local got, par = lua(state).keys, lua([[return require('curso').activity.round.par]])
           -- Teclas usadas na janela do texto não contam: a 1-2-4 passa por ela.
-          if got > par or got < par and job.id ~= '1-2-4' then fail(job.id, ('contou %d teclas, a solução tem %d'):format(got, par)) end
+          if got > par or got < par and job.id ~= '1-2-4' then fail(job.id, ('contou %d teclas, a solução tem %d'):format(got, par))
+          elseif got == par and not lua([[local s, r = require('curso.solution'), require('curso').activity.round
+            return s.compare(r.typed, s.tokens(r.ex.sol)).same]]) then fail(job.id, 'as teclas registradas não são as digitadas') end
         end
       end
     end

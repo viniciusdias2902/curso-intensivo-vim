@@ -55,15 +55,17 @@ export class Sprint implements Activity {
     this.stage.host.changed()
   }
 
-  key() {
+  key(k: string) {
     if (this.over || this.round.done) return
-    this.round.keys++
+    this.round.typed.push(k)
     if (this.started) return
     this.started = performance.now()
     if (!('ms' in this.o.limit)) return
     const { ms } = this.o.limit
     this.tick = window.setInterval(() => (performance.now() - this.started >= ms ? this.end() : this.stage.host.changed()), 200)
   }
+
+  forget(n: number) { if (!this.round.done) this.round.typed.splice(-n) }
 
   check() { if (!this.over) this.round.check() }
 

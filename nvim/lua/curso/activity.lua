@@ -1,12 +1,14 @@
 --- O que ocupa o lado direito: exercícios em sequência ou rodadas contra o relógio.
-local progress, round, text = require('curso.progress'), require('curso.round'), require('curso.text')
+local progress, round = require('curso.progress'), require('curso.round')
+local solution, text = require('curso.solution'), require('curso.text')
 local M = {}
 
 local Base = {}
 Base.__index = Base
-function Base:key(n)
+function Base:key(keys)
   if self.over or self.round.done then return end
-  self.round.keys = self.round.keys + n
+  vim.list_extend(self.round.typed, keys)
+  self.round.keys = #self.round.typed
   if self.on_key then self:on_key() end
 end
 function Base:check() if not self.over then self.round:check() end end
@@ -68,6 +70,47 @@ local function actions(doc, list)
   doc:add():add(row)
 end
 
+--- Os comandos de uma solução em pedaços { texto, estilo }.
+local function chunks(list, style, most)
+  local out = {}
+  for i, p in ipairs(list) do
+    if i > most then out[#out + 1] = { '…', 'CursoDim' }; break end
+    local keys = table.concat(vim.tbl_map(function(k) return k == '<Space>' and #p.keys > 1 and p.keys[1] ~= '<Space>' and ' ' or k end, p.keys))
+    out[#out + 1] = { keys, p.only and style or 'CursoCmd' }
+    if p.times > 1 then out[#out + 1] = { '×' .. p.times, 'CursoDim', glue = true } end
+  end
+  return out
+end
+
+--- A solução da pessoa e a de referência, com o que muda de uma para a outra.
+local function solutions(doc, r, width)
+  local c = solution.compare(r.typed, solution.tokens(r.ex.sol))
+  doc:add()
+  doc:flow('Sua solução  ', chunks(c.mine, 'CursoMine', 40), width)
+  if c.same then return end
+  doc:flow('Referência   ', chunks(c.ref, 'CursoRef', 40), width)
+  local function all(l) for _, p in ipairs(l) do if not p.only then return false end end return true end
+  if #c.changes == 1 and all(c.mine) and all(c.ref) or #c.changes == 0 then return end
+  if #c.changes > 3 then
+    table.sort(c.changes, function(a, b) return math.abs(a.saved) > math.abs(b.saved) end)
+  end
+  doc:add()
+  for i = 1, math.min(3, #c.changes) do
+    local ch = c.changes[i]
+    local n = text.plural(math.abs(ch.saved), 'tecla', 'teclas')
+    local mine, ref = chunks(ch.mine, 'CursoMine', 8), chunks(ch.ref, 'CursoRef', 8)
+    if #ref == 0 then doc:flow('A referência não usa ', mine, width)
+    elseif #mine == 0 then doc:flow('A referência também usa ', ref, width)
+    else
+      local row = mine
+      row[#row + 1] = { 'a referência usa' }
+      vim.list_extend(row, ref)
+      row[#row + 1] = { '(' .. (ch.saved > 0 and n .. ' a menos' or ch.saved < 0 and n .. ' a mais' or 'mesmo número de teclas') .. ')' }
+      doc:flow('No lugar de ', row, width)
+    end
+  end
+end
+
 function Exercises:panel(width)
   local r, doc, last = self.round, text.new(), self.at == #self.list
   local ex = r.ex
@@ -79,9 +122,11 @@ function Exercises:panel(width)
   end
   doc:add({ { ex.title, 'CursoH1' }, { '  ' .. table.concat(count, ' · '), 'CursoDim' } }):add()
   if r.done then
-    local verdict = r.keys < r.par and 'Menos que a solução de referência:' or r.keys == r.par and 'Igual à solução de referência:' or 'Solução de referência:'
-    doc:wrap(('Feito em %s.'):format(text.plural(r.keys, 'tecla', 'teclas')), width, 'CursoWon')
-    doc:add({ { verdict .. ' ' }, { ex.sol, 'CursoKey' } })
+    local verdict = r.keys == r.par and 'A referência usa o mesmo número de teclas.'
+      or ('A referência usa %d, %s a %s.'):format(r.par, text.plural(math.abs(r.keys - r.par), 'tecla', 'teclas'), r.keys > r.par and 'menos' or 'mais')
+    if solution.compare(r.typed, solution.tokens(ex.sol)).same then verdict = 'Você usou a mesma solução da referência.' end
+    doc:wrap(('Feito em %s. %s'):format(text.plural(r.keys, 'tecla', 'teclas'), verdict), width, 'CursoWon')
+    solutions(doc, r, width)
     actions(doc, { { 'Enter', last and self.after.label or 'próximo exercício' }, { 'r', 'repetir' } })
     return doc
   end

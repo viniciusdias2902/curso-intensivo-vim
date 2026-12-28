@@ -11,7 +11,8 @@ export class Round {
   readonly workspace: Workspace
   readonly par: number
   readonly project: boolean
-  keys = 0
+  /** O que a pessoa digitou, em notação Vim. */
+  typed: string[] = []
   done = false
   goal?: Goal
   private step = 0
@@ -32,6 +33,8 @@ export class Round {
     this.marks = (ex.targets ?? []).map(t => locate(ex.text!, t))
     this.paint()
   }
+
+  get keys() { return this.typed.length }
 
   get tasks(): Panel['tasks'] {
     return this.ex.tasks?.map((t, i) => ({ text: t.label, state: i < this.step ? 'ok' : i === this.step ? 'now' : 'todo' }))

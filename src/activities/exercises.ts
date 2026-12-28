@@ -1,5 +1,7 @@
 import { plural } from '../core/format'
+import { tokens } from '../core/keys'
 import { progress, recordExercise } from '../core/progress'
+import { compareSolutions } from '../core/solution'
 import type { Exercise } from '../core/types'
 import type { Activity, Panel, Stage } from './activity'
 import { Round } from './round'
@@ -39,7 +41,8 @@ export class Exercises implements Activity {
   restart() { this.go(this.at) }
   hint() { this.help = Math.max(1, this.help); this.stage.host.changed() }
   solution() { this.help = 2; this.stage.host.changed() }
-  key() { if (!this.round.done) this.round.keys++ }
+  key(k: string) { if (!this.round.done) this.round.typed.push(k) }
+  forget(n: number) { if (!this.round.done) this.round.typed.splice(-n) }
   check() { this.round.check() }
   destroy() { this.round.destroy() }
 
@@ -51,10 +54,14 @@ export class Exercises implements Activity {
       dots: this.o.list.map((e, i) => ({ now: i === this.at, ok: e.id in progress.state.done })),
     }
     if (done) {
-      const verdict = keys < par ? 'Menos que a solução de referência:' : keys === par ? 'Igual à solução de referência:' : 'Solução de referência:'
+      const solutions = compareSolutions(this.round.typed, tokens(ex.sol))
+      const verdict = solutions.same ? 'Você usou a mesma solução da referência.'
+        : keys === par ? 'A referência usa o mesmo número de teclas.'
+        : `A referência usa ${par}, ${plural(Math.abs(keys - par), 'tecla', 'teclas')} a ${keys > par ? 'menos' : 'mais'}.`
       return {
         ...base,
-        lines: [{ text: `**Feito em ${plural(keys, 'tecla', 'teclas')}.** ${verdict}`, tone: 'won', keys: ex.sol }],
+        lines: [{ text: `**Feito em ${plural(keys, 'tecla', 'teclas')}.** ${verdict}`, tone: 'won' }],
+        solutions,
         actions: [{ do: 'next', keys: ['Enter'], label: last ? this.o.after.label : 'próximo exercício' }, { do: 'restart', keys: ['r'], label: 'repetir' }],
       }
     }

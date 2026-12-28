@@ -1,4 +1,5 @@
 import { bracketObject, dead, idle, mode, sealChange } from '../editor'
+import { keyName } from '../core/keys'
 import { menu } from './leader'
 import { mouseOn } from './mouse'
 import type { Session } from './session'
@@ -11,6 +12,10 @@ const ARROWS: Record<string, string> = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp
  *  líder, atividade encerrada, janela ativa. O que sobra segue para a biblioteca. */
 export function installKeyboard(s: Session, signal: AbortSignal) {
   let ctrlW = false
+  const log = (...keys: string[]) => { if (s.active !== 'reader') keys.forEach(k => s.activity?.key(k)) }
+  // Uma tecla morta só diz qual é o caractere depois de composta: fora do Insert, por editor/deadkeys; no Insert, aqui.
+  dead.onKeys = text => log(...text)
+  addEventListener('compositionend', e => { if (e.data) log(...e.data) }, { capture: true, signal })
 
   addEventListener('keydown', e => {
     if (MODIFIERS.has(e.key) || e.metaKey) return
@@ -19,7 +24,7 @@ export function installKeyboard(s: Session, signal: AbortSignal) {
     const v = s.viewOf(s.active)
     if (!v) return
 
-    if (s.active !== 'reader') s.activity?.key()
+    if (!(e.key === 'Dead' || e.isComposing || dead.pending || (dead.handled && e.key === ' '))) log(keyName(e))
     setTimeout(() => { s.activity?.check(); s.changed() })
 
     // Tecla morta: editor/deadkeys recebe o caractere composto. A tecla que fecha a composição não é um comando.
@@ -41,7 +46,10 @@ export function installKeyboard(s: Session, signal: AbortSignal) {
     if (leader) {
       eat()
       setUi({ leader: false })
-      menu.find(m => m.key === e.key.toLowerCase())?.run(s)
+      const item = menu.find(m => m.key === e.key.toLowerCase())
+      // Pedir a dica não faz parte da solução.
+      if (item && !item.counts && s.active !== 'reader') s.activity?.forget?.(2)
+      item?.run(s)
       return
     }
     if (ctrlW) {

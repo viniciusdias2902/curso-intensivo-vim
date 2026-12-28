@@ -30,7 +30,7 @@ async function part(work) {
   const state = () => page.evaluate(() => curso.state())
   /** Espera o exercício fechar. Com a máquina ocupada pode levar mais de um quadro. */
   const over = () => page.waitForFunction(() => curso.state().over, null, { timeout: 2000 }).catch(() => {})
-  await page.goto(url + '?teste')
+  await page.goto(url + '?teste#/')
   await page.waitForFunction(() => window.curso)
   await work({ page, type, settle, state, over })
   await page.context().close()
@@ -53,6 +53,8 @@ const day = d => part(async ({ page, type, settle, state, over }) => {
       const s = await state()
       if (!s.over) fail(e.id, `não fechou com ${e.sol}\n    texto: ${JSON.stringify(s.text.slice(0, 300))}\n    alvo:  ${JSON.stringify(e.target?.slice(0, 300))}\n    ${(await page.locator('#tasks li').allTextContents()).join(' | ')} [${await page.locator('#tasks li.ok').count()} ok] ${await page.locator('#echo').innerText()} ${await page.locator('.count').innerText()}`)
       // insertText não gera keydown, então acentos contam a menos aqui.
+      // Acentos entram por insertText, sem tecla, então só as soluções sem eles são comparadas.
+      else if (/^[\x20-\x7e]*$/.test(e.sol) && e.id !== '1-2-4' && !await page.locator('text=Você usou a mesma solução da referência').waitFor({ timeout: 2000 }).then(() => true, () => false)) fail(e.id, 'as teclas registradas não são as digitadas: ' + await page.locator('.mine').innerText({ timeout: 500 }).catch(() => ''))
       else if (s.keys > (await page.evaluate(s => curso.tokens(s).length, e.sol))) fail(e.id, `contou ${s.keys} teclas`)
     }
   }

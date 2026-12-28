@@ -167,12 +167,12 @@ local function events()
 
   vim.on_key(function(_, typed)
     if not typed or typed == '' or not M.activity or api.nvim_get_current_win() == screen.reader then return end
-    local n = 0
-    for name in vim.fn.keytrans(typed):gmatch('<[^<>]+>') do
-      if not name:match('Mouse') and not name:match('Scroll') and not name:match('Release') and not name:match('Drag') then n = n + 1 end
+    local solution = require('curso.solution')
+    local keys = {}
+    for _, k in ipairs(solution.tokens(vim.fn.keytrans(typed))) do
+      if not (#k > 1 and (k:match('Mouse') or k:match('Scroll') or k:match('Release') or k:match('Drag'))) then keys[#keys + 1] = solution.plain(k) end
     end
-    n = n + vim.fn.strchars((vim.fn.keytrans(typed):gsub('<[^<>]+>', '')))
-    M.activity:key(n)
+    if #keys > 0 then M.activity:key(keys) end
   end)
 
   -- O Neovim esconde um buffer mudado em vez de recusar o :q. Aqui ele recusa, como a lição explica.

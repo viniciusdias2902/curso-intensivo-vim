@@ -80,6 +80,23 @@ function Doc:wrap(s, max, base, first)
   return self
 end
 
+--- Pedaços { texto, estilo } separados por espaço, quebrados na largura e alinhados depois do rótulo.
+function Doc:flow(label, chunks, max)
+  local start = width(label)
+  local row, size = { { label, 'CursoDim' } }, start
+  for _, c in ipairs(chunks) do
+    local gap = size > start and not c.glue and 1 or 0
+    if size > start and not c.glue and size + 1 + width(c[1]) > max then
+      self:add(row)
+      row, size, gap = { { (' '):rep(start) } }, start, 0
+    end
+    if gap == 1 then row[#row + 1] = { ' ' } end
+    row[#row + 1] = c
+    size = size + gap + width(c[1])
+  end
+  return self:add(row)
+end
+
 --- Uma página que já veio pronta do site.
 function M.ready(page)
   local doc = M.new()
