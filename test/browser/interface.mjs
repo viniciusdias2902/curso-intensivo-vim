@@ -1,0 +1,185 @@
+// Comportamento do site fora dos exercícios, e capturas em test/shots.
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+import { mkdirSync } from 'node:fs'
+import assert from 'node:assert/strict'
+
+mkdirSync('test/shots', { recursive: true })
+const server = await createServer({ server: { port: 5198 }, logLevel: 'error' })
+await server.listen()
+const url = server.resolvedUrls.local[0] + '?teste'
+const browser = await chromium.launch({ channel: 'chrome' })
+let bad = 0
+async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved } = {}) {
+  const ctx = await browser.newContext({ viewport })
+  if (saved) await ctx.addInitScript(s => localStorage.getItem('vim-em-sete-dias') ?? localStorage.setItem('vim-em-sete-dias', s), JSON.stringify(saved))
+  const page = await ctx.newPage()
+  page.on('pageerror', e => { bad++; console.log('✗', name, e.message) })
+  const h = {
+    page,
+    open: async to => { await page.goto(url + '#' + to); await page.waitForFunction(() => window.curso); await h.wait() },
+    wait: () => page.evaluate(() => document.fonts.ready.then(() => new Promise(r => setTimeout(r, 80)))),
+    keys: async (...ks) => { for (const k of ks) { await page.keyboard.press(k); await page.evaluate(() => new Promise(r => setTimeout(r))) } await h.wait() },
+    press: async t => { const m = /^<(.+)>$/.exec(t); await h.keys(!m ? (t === ' ' ? 'Space' : t) : m[1].startsWith('C-') ? 'Control+' + m[1].slice(2) : { Esc: 'Escape', CR: 'Enter', Space: 'Space' }[m[1]]) },
+    type: async t => { for (const c of t) await h.keys(c) },
+    st: () => page.evaluate(() => curso.state()),
+    shot: () => page.screenshot({ path: `test/shots/${name}.png` }),
+  }
+  try { await fn(h) } catch (e) { bad++; console.log('✗', name, e.message); await h.shot() }
+  await ctx.close()
+}
+const all = n => Object.fromEntries(['1-1-1', '1-1-2', '1-1-3', '1-1-4', '1-1-5', '1-1-6', '1-2-1', '1-2-2', '1-2-3', '1-2-4', '1-3-1', '1-3-2', '1-3-3', '1-3-4', '1-3-5', '2-1-1', '2-1-2', '2-1-3', '2-1-4', '2-1-5'].slice(0, n).map(k => [k, 9]))
+
+await Promise.all([
+  scene('inicio', async h => {
+    await h.open('/'); await h.shot()
+    await h.keys('Enter')
+    assert.equal((await h.st()).path, '/licao/1-1', 'Enter abre a lição sob o cursor')
+  }),
+  scene('inicio-progresso', async h => { await h.open('/'); await h.shot() }, { saved: { done: all(20), best: { salto: 31000 } } }),
+  scene('licao-mouse', async h => {
+    await h.open('/licao/1-1')
+    await h.page.mouse.click(1000, 400)
+    assert.equal((await h.st()).active, 'edit', 'nas primeiras lições o clique foca')
+    await h.type('iOi'); await h.shot()
+  }),
+  scene('licao-sem-mouse', async h => {
+    await h.open('/licao/1-3')
+    await h.page.mouse.click(1000, 400); await h.wait()
+    assert.equal((await h.st()).active, 'reader', 'depois, não')
+    await h.keys('Control+w', 'l')
+    assert.equal((await h.st()).active, 'edit')
+    await h.type('A;'); await h.keys('Escape', 'j'); await h.type('A;'); await h.keys('Escape')
+    assert.equal((await h.st()).over, true)
+    await h.shot()
+    await h.keys('Enter')
+    assert.equal((await h.st()).at, 1, 'Enter passa ao próximo')
+  }, { saved: { done: all(10) } }),
+  scene('mouse-desliga', async h => {
+    await h.open('/licao/1-2'); await h.page.evaluate(() => curso.start(3))
+    await h.keys('Control+w', 'h', 'Control+w', 'l', 'x', 'x', 'x')
+    assert.match(await h.page.locator('#msg').innerText(), /Mouse desligado/)
+    await h.keys('Control+w', 'h'); await h.type(':set mouse=a'); await h.keys('Enter')
+    assert.equal(await h.page.locator('body.nomouse').count(), 0, ':set mouse=a religa')
+    await h.type(':set nornu'); await h.keys('Enter')
+    assert.match(await h.page.locator('#reader .cm-gutterElement').nth(3).innerText(), /3/)
+  }, { saved: { done: all(9) } }),
+  scene('leitor', async h => {
+    await h.open('/licao/4-1')
+    assert.match(await h.page.locator('#reader .cm-line').nth(2).innerText(), /.{55}/, 'o texto usa a largura da janela')
+    await h.type('ix'); assert.match(await h.page.locator('#reader').innerText(), /^[^]*Dentro e em volta/)
+    await h.type('/aspas'); await h.keys('Enter'); await h.shot()
+    await h.keys('G', 'Enter')
+    assert.equal((await h.st()).path, '/')
+  }),
+  scene('alvo', async h => { await h.open('/licao/2-3'); await h.page.evaluate(() => curso.start(4)); await h.wait(); await h.keys('4', 'k'); await h.shot() }),
+  scene('explorador', async h => { await h.open('/licao/6-2'); await h.page.evaluate(() => curso.start(2)); await h.keys('Space', 'e'); await h.keys('r'); await h.shot(); await h.keys('Escape'); assert.equal((await h.st()).active, 'tree') }),
+  scene('grande', async h => { await h.open('/licao/6-3'); await h.page.evaluate(() => curso.start(4)); await h.keys('Space', 'e'); await h.type('ggl'); await h.keys('j', 'Tab', 'Tab'); await h.shot() }),
+  scene('menu', async h => { await h.open('/licao/7-3'); await h.page.evaluate(() => curso.start(1)); await h.keys('Space'); await h.shot() }),
+  scene('busca', async h => { await h.open('/licao/6-3'); await h.page.evaluate(() => curso.start(2)); await h.keys('Space', '/'); await h.type('total'); await h.keys('Control+j'); await h.shot() }),
+  scene('bloco', async h => {
+    await h.open('/licao/4-2'); await h.page.evaluate(() => curso.start(0)); await h.wait()
+    const t = (await h.st()).text
+    await h.type('di{'); assert.equal((await h.st()).text, 'function calcular() {\n}')
+    await h.keys('u'); assert.equal((await h.st()).text, t, 'um u desfaz di{ inteiro')
+  }),
+  scene('desfazer', async h => {
+    await h.open('/licao/1-3'); await h.page.evaluate(() => curso.start(0)); await h.wait()
+    const t = (await h.st()).text
+    await h.type('Aum'); await h.page.waitForTimeout(700); await h.type(' dois'); await h.keys('Escape'); await h.type('x')
+    await h.keys('u', 'u'); assert.equal((await h.st()).text, t, 'u desfaz a inserção inteira, mesmo com pausa')
+    await h.keys('Control+r'); assert.match((await h.st()).text, /um dois\n/)
+  }),
+  scene('comandos', async h => {
+    await h.open('/livre')
+    const run = async c => { await h.type(':' + c); await h.keys('Enter') }
+    await run('5'); assert.match(await h.page.locator('#w-edit .pos').innerText(), /^5:/, ':5 vai para a linha 5')
+    await run('%s/(const) (\\w+)/$1 _$2/'); assert.match((await h.st()).text, /const _carrinho/, '$1 vale no lado novo: ' + (await h.st()).text.slice(0, 200))
+    await run('q'); assert.match(await h.page.locator('#msg').innerText(), /E37/)
+    await run('e!'); assert.doesNotMatch((await h.st()).text, /_carrinho/)
+    await run('e src/util.js'); await run('ls'); assert.match(await h.page.locator('#msg').innerText(), /1# src\/app.js +2% src\/util.js/)
+    await run('b app'); await h.type('yy'); await run('reg'); assert.match(await h.page.locator('#cmd').innerText(), /import/)
+    await h.type('gg'); assert.equal((await h.st()).active, 'edit')
+  }),
+  scene('tecla-morta', async h => {
+    await h.open('/licao/2-1'); await h.page.evaluate(() => curso.start(2)); await h.wait()
+    const cdp = await h.page.context().newCDPSession(h.page)
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Dead', code: 'BracketLeft', windowsVirtualKeyCode: 229 })
+    await cdp.send('Input.imeSetComposition', { text: '^', selectionStart: 1, selectionEnd: 1 })
+    await h.wait()
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 229 })
+    await cdp.send('Input.insertText', { text: '^' }); await h.wait()
+    assert.equal(await h.page.locator('#which').count(), 0, 'o espaço que fecha o acento não abre o menu')
+    assert.match(await h.page.locator('#w-edit .pos').innerText(), /^1:5$/, '^ composto: ' + await h.page.locator('#w-edit .pos').innerText() + (await h.st()).text)
+    assert.match((await h.st()).text, /^    const total = preco \* quantidade;$/, 'e não suja o texto')
+    await h.page.evaluate(() => curso.go('/licao/4-1')); await h.wait(); await h.page.evaluate(() => curso.start(1)); await h.wait()
+    await h.type('ci')
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Dead', code: 'Quote', windowsVirtualKeyCode: 229 })
+    await cdp.send('Input.imeSetComposition', { text: '"', selectionStart: 1, selectionEnd: 1 })
+    await h.wait()
+    await h.keys('Space'); await h.type('P')
+    await h.type('ronto'); await h.keys('Escape')
+    assert.equal((await h.st()).text, 'avisar("Pronto");', 'ci" com aspas mortas e o espaço de costume')
+  }, { saved: { done: all(10) } }),
+  scene('livre', async h => {
+    await h.open('/livre'); await h.type('ggOoi'); await h.keys('Escape'); await h.type(':w'); await h.keys('Enter'); await h.shot()
+    await h.page.reload(); await h.page.waitForFunction(() => window.curso); await h.wait()
+    assert.match((await h.st()).text, /^oi\n/, 'o editor livre guarda o que foi salvo')
+    await h.keys('Space', 'i'); assert.equal((await h.st()).path, '/')
+  }, { saved: { done: all(10) } }),
+  scene('treino', async h => { await h.open('/pratica/salto'); await h.shot() }),
+  scene('pratica', async h => {
+    await h.open('/pratica'); await h.shot()
+    await h.keys('Enter'); assert.equal((await h.st()).path, '/pratica/dia', 'o cursor começa no desafio do dia')
+    await h.keys('Space', 'p'); assert.equal((await h.st()).path, '/pratica')
+  }, { saved: { done: all(20), best: { salto: 31000 }, recent: { salto: [4100, 3100] } } }),
+  scene('desafio', async h => {
+    await h.open('/pratica/dia')
+    for (let r = 0; r < 10; r++) {
+      for (const t of await h.page.evaluate(() => curso.tokens(curso.state().sol))) await h.press(t)
+      await h.page.waitForFunction(r => (r === 9 ? curso.state().over : curso.state().at > r), r)
+      await h.page.waitForTimeout(150)
+    }
+    assert.match(await h.page.locator('#task').innerText(), /1 dia seguido/); await h.shot()
+    const saved = await h.page.evaluate(() => JSON.parse(localStorage.getItem('vim-em-sete-dias')))
+    assert.equal(Object.keys(saved.daily).length, 1, 'o tempo do dia fica guardado')
+    await h.keys('Enter'); assert.equal((await h.st()).over, false, 'Enter joga de novo')
+  }),
+  scene('minuto', async h => {
+    await h.page.clock.install()
+    await h.page.goto(url + '#/pratica/salto/minuto'); await h.page.clock.runFor(500)
+    await h.page.waitForFunction(() => window.curso)
+    for (const t of await h.page.evaluate(() => curso.tokens(curso.state().sol))) { await h.page.keyboard.press(t); await h.page.clock.runFor(20) }
+    await h.page.clock.runFor(400)
+    assert.equal((await h.st()).at, 1, 'uma rodada feita')
+    await h.page.clock.runFor(61000)
+    assert.equal((await h.st()).over, true, 'o tempo acaba')
+    assert.match(await h.page.locator('#task h1').innerText(), /^1 rodada$/)
+  }),
+  scene('golfe', async h => { await h.open('/pratica/golfe'); await h.shot() }),
+  scene('mare', async h => {
+    await h.open('/pratica/mare')
+    await h.page.evaluate(() => { curso.pace.first = 1e6 })
+    await h.page.evaluate(() => curso.go('/pratica')); await h.wait(); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait()
+    await h.type('gg/lixo'); await h.keys('Enter'); await h.type('x')
+    assert.match(await h.page.locator('.count').innerText(), /^0 apagadas/, 'estragar o lixo não conta')
+    await h.type('dd'); assert.match(await h.page.locator('.count').innerText(), /^1 apagada/)
+    await h.type('gg'); if (/lixo/.test((await h.st()).text.split('\n')[0])) await h.type('j')
+    const n = (await h.st()).text.split('\n').length
+    await h.type('dd'); assert.equal((await h.st()).text.split('\n').length, n + 1, 'linha boa volta com mais lixo'); await h.shot()
+    await h.page.evaluate(() => { curso.pace.first = 30; curso.pace.floor = 30 })
+    await h.page.evaluate(() => curso.go('/pratica')); await h.wait(); await h.page.evaluate(() => curso.go('/pratica/mare')); await h.wait()
+    await h.type('j'); await h.page.waitForFunction(() => curso.state().over, null, { timeout: 5000 })
+    await h.keys('r'); assert.equal((await h.st()).over, false)
+  }),
+  scene('par-a-frente', async h => {
+    await h.open('/licao/4-1'); await h.page.evaluate(() => curso.start(3)); await h.wait(); await h.type('0ci(z'); await h.keys('Escape')
+    assert.equal((await h.st()).text, 'const total = calcular(z);', 'ci( acha o par à frente, como diz a lição')
+  }),
+  scene('modos', async h => { await h.open('/licao/1-1'); await h.shot() }, { saved: { done: all(10) } }),
+  scene('estreito', async h => { await h.open('/licao/1-1'); await h.shot() }, { viewport: { width: 390, height: 844 } }),
+  scene('medio', async h => { await h.open('/licao/3-1'); await h.shot() }, { viewport: { width: 1100, height: 720 } }),
+])
+await browser.close(); await server.close()
+console.log(bad ? `${bad} falhas` : '✓ interface')
+process.exit(bad ? 1 : 0)

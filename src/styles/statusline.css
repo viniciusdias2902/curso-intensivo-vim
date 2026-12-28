@@ -1,0 +1,27 @@
+/* modeline: só a janela ativa mostra o modo aceso */
+.ml { display: flex; gap: 2ch; align-items: center; padding-right: 1ch; white-space: nowrap; overflow: hidden; background: var(--bg-ml-off); color: var(--fg-ml-off); border-block: 1px solid var(--border-ml-off); }
+.ml .mode { padding: 0 1ch; font-weight: 700; display: none; }
+.ml .name { flex: 1; overflow: hidden; text-overflow: ellipsis; padding-left: 1ch; }
+.active .ml { background: var(--bg-ml); color: var(--fg-main); border-color: var(--border-ml); }
+.active .ml .mode { display: block; background: var(--mode); color: #000; }
+.active .ml .name { padding-left: 0; font-weight: 700; }
+[data-mode=insert] { --mode: var(--green); }
+[data-mode=replace] { --mode: var(--red-cooler); }
+[data-mode^=v] { --mode: var(--magenta-warmer); }
+[data-mode=comando] { --mode: var(--yellow); }
+#w-tree .pos, #w-tree .pct { display: none; }
+
+/* linha de comando */
+.echo { min-height: 32px; display: flex; gap: 2ch; align-items: center; padding: 2px 1.5ch; white-space: pre; overflow: hidden; }
+#msg.err { color: var(--red-cooler); }
+#msg.ok { color: var(--fg-added); }
+#msg:empty { display: none; }
+#cmd { flex: 1; }
+#cmd > div { display: flex; justify-content: flex-end; }
+#cmd > div > span:not(:last-child) { display: none; }
+#cmd input, #ask input { font: inherit; color: var(--fg-main); background: none; border: 0; outline: 0; padding: 0; caret-color: var(--fg-main); }
+#cmd > div > div { text-align: left; }
+#cmd > div > div > span { font-family: inherit !important; }
+#ask { flex: 1; display: flex; }
+#ask input { flex: 1; }
+#ask label { color: var(--cyan-cooler); }

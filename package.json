@@ -1,0 +1,45 @@
+{
+  "name": "curso-intensivo-de-vim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "tsc --noEmit && vite build && node scripts/precompress.mjs",
+    "preview": "vite preview",
+    "test": "vitest run && node test/browser/all.mjs",
+    "test:unit": "vitest run",
+    "test:browser": "node test/browser/all.mjs"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource/iosevka": "^6.0.0",
+    "@lezer/highlight": "^1.2.5",
+    "@replit/codemirror-vim": "^6.4.0",
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-store": "^0.11.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "description": "Curso intensivo e interativo de Vim em português, com jogos para praticar",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  }
+}

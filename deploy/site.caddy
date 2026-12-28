@@ -1,0 +1,17 @@
+# Bloco do Caddy para o site. Só entrega arquivos: não há processo próprio, banco nem API.
+vim.viniciusdias.tech {
+	root * /srv/sites/curso-vim/www
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	# O nome destes arquivos muda junto com o conteúdo: o navegador guarda por um ano.
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	# O resto (index.html) é conferido a cada visita, para uma versão nova aparecer na hora.
+	@page not path /assets/*
+	header @page Cache-Control no-cache
+	file_server {
+		precompressed br gzip
+	}
+}

@@ -1,0 +1,20 @@
+/* Modus Vivendi, de Protesilaos Stavrou. Valores e papéis de modus-themes.el:
+   https://github.com/protesilaos/modus-themes */
+:root {
+  color-scheme: dark;
+  --bg-main: #000000; --bg-dim: #1e1e1e; --fg-main: #ffffff; --fg-dim: #989898; --fg-alt: #c6daff;
+  --bg-active: #535353; --bg-inactive: #303030; --border: #646464;
+  --red-cooler: #ff7f86; --green: #44bc44; --green-cooler: #00c06f; --yellow: #d0bc00; --yellow-faint: #d2b580;
+  --blue: #2fafff; --blue-warmer: #79a8ff; --blue-cooler: #00bcff; --blue-faint: #82b0ec;
+  --magenta: #feacd0; --magenta-warmer: #f78fe7; --magenta-cooler: #b6a0ff; --cyan: #00d3d0; --cyan-cooler: #6ae4b9;
+  --bg-hl-line: #2f3849; --bg-region: #5a5a5a; --bg-completion: #2f447f; --bg-popup: #0c0c0c;
+  --bg-ml: #505050; --border-ml: #959595; --bg-ml-off: #2d2d2d; --fg-ml-off: #969696; --border-ml-off: #606060;
+  --bg-tab-bar: #313131; --bg-yellow-intense: #7a6100; --bg-cyan-intense: #2266ae;
+  --bg-added-faint: #002910; --bg-added-refine: #034f2f; --fg-added: #a0e0a0;
+  --bg-removed-faint: #380a0f; --bg-cyan-nuanced: #042837; --bg-paren-match: #2f7f9f;
+  /* papéis de código */
+  --keyword: var(--magenta-cooler); --string: var(--blue-warmer); --comment: var(--fg-dim); --constant: var(--blue-cooler);
+  --fnname: var(--magenta); --fnname-call: #d09dc0; --variable: var(--cyan); --property: var(--cyan); --type: var(--cyan-cooler); --builtin: var(--magenta-warmer);
+  --mode: var(--blue);
+  --mono: 'Iosevka', ui-monospace, 'SF Mono', Menlo, monospace;
+}

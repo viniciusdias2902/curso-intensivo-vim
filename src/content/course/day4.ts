@@ -1,0 +1,40 @@
+import type { Part } from '.'
+
+export const day4: Part[] = [
+  ['Dentro e em volta', [
+    { title: 'Trocar a palavra', brief: 'O cursor está no meio de `data`. Troque a palavra inteira por `pedido` com `ciw`.', lang: 'js', start: 'ta =',
+      text: 'const data = buscar(id);', target: 'const pedido = buscar(id);', hint: 'Não precisa ir ao começo da palavra.', sol: 'ciwpedido<Esc>' },
+    { title: 'Dentro das aspas', brief: 'Troque a mensagem inteira por `Pronto`. O cursor está no começo da linha. Não é preciso movê-lo.', lang: 'js',
+      text: 'avisar("Algo deu errado, tente de novo");', target: 'avisar("Pronto");', hint: '`ci"` acha as aspas à frente.', sol: 'ci"Pronto<Esc>' },
+    { title: 'Apagar com o espaço', brief: 'Apague a palavra `realmente` sem deixar dois espaços.', start: 'mente',
+      text: 'isto é realmente simples', target: 'isto é simples', hint: '`daw`: em volta da palavra, o espaço vai junto.', sol: 'daw' },
+    { title: 'Os argumentos', brief: 'Esvazie os parênteses e escreva `pedido`.', lang: 'js', start: 'b, c',
+      text: 'const total = calcular(a, b, c, { frete: true });', target: 'const total = calcular(pedido);', hint: '`ci(` funciona de qualquer lugar lá dentro.', sol: 'ci(pedido<Esc>' },
+    { title: 'Aspas por ponto', brief: 'Esvazie os três textos. Faça um e repita com `.`.', lang: 'js',
+      text: 'const nome = "fulano";\nconst email = "x@x.com";\nconst cidade = "lugar";', target: 'const nome = "";\nconst email = "";\nconst cidade = "";', hint: '`di"` e depois `j.` nas outras.', sol: 'di"j.j.' },
+  ]],
+  ['Blocos, tags e parágrafos', [
+    { title: 'Esvaziar a função', brief: 'Troque o corpo todo por `return 1;`. O cursor está no meio dele.', lang: 'js', start: 'b = 2',
+      text: 'function calcular() {\n  const a = 1;\n  const b = 2;\n  const c = a * b;\n  return a + b + c;\n}', target: 'function calcular() {\n  return 1;\n}', hint: '`ci{` apaga o miolo e deixa você numa linha dentro do bloco.', sol: 'ci{return 1;<Esc>' },
+    { title: 'O texto da tag', brief: 'Troque o texto do botão por `Salvar`.', lang: 'html', start: 'aqui',
+      text: '<div>\n  <button class="ok">Clique aqui para enviar</button>\n</div>', target: '<div>\n  <button class="ok">Salvar</button>\n</div>', hint: '`cit`: dentro da tag.', sol: 'citSalvar<Esc>' },
+    { title: 'A tag inteira', brief: 'Apague o `<span>` inteiro, com o conteúdo.', lang: 'html', start: 'novo',
+      text: '<h1>Loja<span class="selo">novo</span></h1>', target: '<h1>Loja</h1>', hint: '`dat`: em volta da tag.', sol: 'dat' },
+    { title: 'Apagar um parágrafo', brief: 'Apague o bloco de depuração e a linha em branco que sobra.', lang: 'js', start: 'dir(dados)',
+      text: 'const dados = ler();\nconst n = dados.length;\n\nconsole.log("aqui");\nconsole.dir(dados);\nconsole.log(n);\n\nsalvar(dados);', target: 'const dados = ler();\nconst n = dados.length;\n\nsalvar(dados);', hint: '`dap` funciona de qualquer linha do parágrafo.', sol: 'dap' },
+    { title: 'Mover um parágrafo', brief: 'O bloco de cima devia vir por último. Recorte com `dap` e cole no fim.',
+      text: 'Terceiro: revise.\nSem pressa.\n\nPrimeiro: leia.\nInteiro.\n\nSegundo: escreva.\nRápido.\n', target: 'Primeiro: leia.\nInteiro.\n\nSegundo: escreva.\nRápido.\n\nTerceiro: revise.\nSem pressa.\n', hint: '`dap`, `G` e `p`.', sol: 'dapGp' },
+  ]],
+  ['Modo Visual', [
+    { title: 'Marcar linhas', brief: 'Marque as três linhas do meio com `V` e apague.', start: 'dois',
+      text: 'um\ndois\ntrês\nquatro\ncinco', target: 'um\ncinco', hint: '`V`, desça duas com `2j`, `d`.', sol: 'V2jd' },
+    { title: 'Indentar', brief: 'Indente o corpo da função um nível, com `>`.', lang: 'js', start: 'const a',
+      text: 'function f() {\nconst a = 1;\nconst b = 2;\nreturn a + b;\n}', target: 'function f() {\n  const a = 1;\n  const b = 2;\n  return a + b;\n}', hint: '`V2j` e `>`. Sem Visual: `>2j`.', sol: '>2j' },
+    { title: 'Em coluna', brief: 'Comente as quatro linhas ao mesmo tempo: `Ctrl-v`, desça, `I`, escreva `// ` e `Esc`.', lang: 'js',
+      text: 'abrir();\nler();\nfechar();\navisar();', target: '// abrir();\n// ler();\n// fechar();\n// avisar();', hint: '`Ctrl-v`, `3j`, `I`. O `I` maiúsculo é o que insere em todas.', sol: '<C-v>3jI// <Esc>' },
+    { title: 'Trocar em coluna', brief: 'Troque `var` por `let` nas três linhas, com um bloco.', lang: 'js',
+      text: 'var a = 1;\nvar b = 2;\nvar c = 3;', target: 'let a = 1;\nlet b = 2;\nlet c = 3;', hint: '`Ctrl-v`, `2j`, `e` alarga até o fim da palavra, `c` troca.', sol: '<C-v>2jeclet<Esc>' },
+    { title: 'Colar por cima', brief: 'Copie `total` e cole **sobre** `valor`, selecionando antes com `viw`.', lang: 'js', start: 'total',
+      text: 'const total = somar();\nmostrar(valor);', target: 'const total = somar();\nmostrar(total);', hint: '`yiw`, vá até `valor`, `viwp`.', sol: 'yiwjf(lviwp' },
+  ]],
+]

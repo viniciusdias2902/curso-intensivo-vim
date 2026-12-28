@@ -1,0 +1,12 @@
+/* texto das lições */
+#reader .cm-content { padding: 18px 0 40vh !important; }
+#reader .cm-line { line-height: 1.6; }
+.p-h1 { font-size: 34px; font-weight: 700; line-height: 1.25 !important; }
+.p-h2 { font-size: 21px; font-weight: 700; color: var(--yellow-faint); }
+.p-h3 { font-weight: 700; color: var(--blue-faint); }
+.p-key { color: var(--cyan-cooler); }
+.p-bold { font-weight: 700; }
+.p-dim, .p-arrow { color: var(--fg-dim); }
+.p-code { background: var(--bg-dim); color: var(--fg-alt); }
+.p-note { background: var(--bg-cyan-nuanced); }
+.p-link { color: var(--blue-warmer); }

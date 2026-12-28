@@ -1,0 +1,70 @@
+name: Release
+
+# npm version patch|minor|major && git push --follow-tags
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: producao
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: https://vim.viniciusdias.tech
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - name: Configurar o SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          for v in SSH_KEY KNOWN_HOSTS HOST; do
+            test -n "${!v}" || { echo "::error::Falta um segredo do repositório. Veja docs/HOSPEDAGEM.md"; exit 1; }
+          done
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/id; printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts)
+      - name: Publicar
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          RSYNC_RSH: ssh -i ~/.ssh/id -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          # Primeiro os arquivos novos, depois o index.html que aponta para eles e a limpeza dos antigos.
+          rsync -rtz dist/assets "curso-vim@$HOST:"
+          rsync -rtz --delete-after dist/ "curso-vim@$HOST:"
+      - name: Conferir que a versão nova está no ar
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors https://vim.viniciusdias.tech/ -o online.html
+          cmp online.html dist/index.html
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - name: Criar a release com o site pronto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          tar czf "curso-intensivo-de-vim-$TAG.tar.gz" -C dist .
+          gh release create "$TAG" "curso-intensivo-de-vim-$TAG.tar.gz" --repo "$GITHUB_REPOSITORY" --generate-notes

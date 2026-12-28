@@ -1,0 +1,75 @@
+import { plural } from '../core/format'
+import { progress, recordExercise } from '../core/progress'
+import type { Exercise } from '../core/types'
+import type { Activity, Panel, Stage } from './activity'
+import { Round } from './round'
+
+export interface ExercisesOptions {
+  list: Exercise[]
+  start?: number
+  /** Para onde ir depois do último. */
+  after: { path: string; label: string }
+}
+
+/** Exercícios em sequência, no ritmo da pessoa: lições, revisão e golfe. */
+export class Exercises implements Activity {
+  private round!: Round
+  private at = 0
+  private help = 0
+
+  constructor(private stage: Stage, private o: ExercisesOptions) { this.open(o.start ?? 0) }
+
+  get workspace() { return this.round.workspace }
+  get project() { return this.round.project }
+  get over() { return this.round.done }
+  /** Para os testes. */
+  get current() { return { at: this.at, keys: this.round.keys, ex: this.round.ex } }
+
+  open(i: number) {
+    this.round?.destroy()
+    this.at = i
+    this.help = 0
+    this.round = new Round(this.o.list[i], this.stage, () => recordExercise(this.round.ex.id, this.round.keys))
+    this.stage.host.changed()
+  }
+
+  private go(i: number) { this.open(i); this.stage.host.focus('edit') }
+  next() { this.at + 1 < this.o.list.length ? this.go(this.at + 1) : this.stage.go(this.o.after.path) }
+  prev() { this.at ? this.go(this.at - 1) : this.stage.host.echo('Este é o primeiro exercício', 'err') }
+  restart() { this.go(this.at) }
+  hint() { this.help = Math.max(1, this.help); this.stage.host.changed() }
+  solution() { this.help = 2; this.stage.host.changed() }
+  key() { if (!this.round.done) this.round.keys++ }
+  check() { this.round.check() }
+  destroy() { this.round.destroy() }
+
+  panel(): Panel {
+    const { ex, keys, par, done, tasks, goal } = this.round, last = this.at + 1 === this.o.list.length
+    const base = {
+      title: ex.title, tasks, goal, done,
+      count: [this.round.progress, plural(keys, 'tecla', 'teclas'), `referência ${par}`].filter(Boolean).join(' · '),
+      dots: this.o.list.map((e, i) => ({ now: i === this.at, ok: e.id in progress.state.done })),
+    }
+    if (done) {
+      const verdict = keys < par ? 'Menos que a solução de referência:' : keys === par ? 'Igual à solução de referência:' : 'Solução de referência:'
+      return {
+        ...base,
+        lines: [{ text: `**Feito em ${plural(keys, 'tecla', 'teclas')}.** ${verdict}`, tone: 'won', keys: ex.sol }],
+        actions: [{ do: 'next', keys: ['Enter'], label: last ? this.o.after.label : 'próximo exercício' }, { do: 'restart', keys: ['r'], label: 'repetir' }],
+      }
+    }
+    return {
+      ...base,
+      lines: [
+        { text: ex.brief },
+        ...(this.help > 0 ? [{ text: ex.hint, tone: 'hint' as const }] : []),
+        ...(this.help > 1 ? [{ text: 'Uma solução:', tone: 'hint' as const, keys: ex.sol }] : []),
+      ],
+      actions: [
+        { do: 'hint', keys: ['Espaço', 'd'], label: 'dica' },
+        { do: 'solution', keys: ['Espaço', 's'], label: 'solução' },
+        { do: 'restart', keys: ['Espaço', 'r'], label: 'recomeçar' },
+      ],
+    }
+  }
+}

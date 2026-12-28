@@ -1,0 +1,32 @@
+/* enunciado */
+.task { padding: 14px 20px 10px; border-bottom: 1px solid var(--border); }
+.task:empty { display: none; }
+.task h1 { font-size: 24px; line-height: 1.25; margin: 0; }
+.task p { margin: 6px 0 0; max-width: 84ch; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 2ch; flex-wrap: wrap; }
+.count { color: var(--fg-dim); }
+.task .nav { display: flex; flex-wrap: wrap; gap: 0 3ch; color: var(--fg-dim); }
+.task .hint { color: var(--yellow-faint); }
+.won kbd { background: var(--bg-added-refine); padding: 0 .6ch; margin-right: 3px; }
+.hint kbd { margin-right: .5ch; }
+.task.done { background: var(--bg-added-faint); }
+.task ol { list-style: none; margin: 8px 0 0; padding: 0; }
+.task li { color: var(--fg-dim); padding-left: 3ch; text-indent: -3ch; }
+.task li::before { content: '○  '; }
+.task li.now { color: var(--fg-main); }
+.task li.now::before { content: '→  '; color: var(--yellow); }
+.task li.ok::before { content: '✓  '; color: var(--fg-added); }
+
+.target { flex: 0 1 auto; max-height: 46%; overflow: auto; background: var(--bg-dim); padding: 8px 0 10px; scrollbar-width: none; }
+.target h2 { font-size: 17px; margin: 0 0 4px 20px; color: var(--yellow-faint); }
+.target div > div { display: flex; }
+.target i { flex: 0 0 5ch; text-align: right; padding-right: 8px; margin-right: 14px; color: var(--fg-dim); font-style: normal; }
+.target code { font: inherit; white-space: pre; }
+.target .diff { background: var(--bg-added-faint); }
+.target mark { background: var(--bg-added-refine); color: var(--fg-added); font-weight: 700; }
+.target .gap { color: var(--fg-dim); padding-left: 4ch; }
+
+/* barra de nível da Maré */
+.meter { display: flex; gap: 6px; }
+.meter i { width: 3ch; height: 14px; border: 1px solid var(--border-ml); }
+.meter i.on { background: var(--red-cooler); border-color: var(--red-cooler); }

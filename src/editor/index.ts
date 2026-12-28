@@ -1,0 +1,8 @@
+export { Vim, getCM } from '@replit/codemirror-vim'
+export { makeView, setDoc, edit, gotoLine, decorate, type Deco, type ViewOpts } from './view'
+export { curLine, idle, locate, mode } from './state'
+export { opts, refreshNumbers } from './numbers'
+export { sealChange } from './changes'
+export { dead } from './deadkeys'
+export { bracketObject } from './brackets'
+export { hooks as jumpHooks, mark as markJump, resetVim } from './jumps'

@@ -1,0 +1,42 @@
+import type { Part } from '.'
+
+export const day3: Part[] = [
+  ['Operador e movimento', [
+    { title: 'Apagar palavra', brief: 'Apague a palavra repetida com `dw`: operador d, movimento w.', start: 'uma#2',
+      text: 'isto é uma uma frase', target: 'isto é uma frase', hint: 'O cursor já está nela. São duas teclas.', sol: 'dw' },
+    { title: 'Apagar até o fim', brief: 'Apague o comentário inteiro, com o espaço antes dele.', lang: 'js', start: ' // t',
+      text: 'const limite = 10; // tirar isto depois', target: 'const limite = 10;', hint: '`d$`, ou só `D`.', sol: 'D' },
+    { title: 'Apagar linhas', brief: 'Apague as três linhas de log. Um comando resolve.', lang: 'js', start: 'console',
+      text: 'const dados = ler();\nconsole.log(1);\nconsole.log(2);\nconsole.log(3);\nsalvar(dados);', target: 'const dados = ler();\nsalvar(dados);', hint: '`dd` apaga uma linha. Com número na frente, apaga várias.', sol: '3dd' },
+    { title: 'Até antes de', brief: 'Apague os argumentos e deixe os parênteses. O cursor está no primeiro.', lang: 'js', start: 'a, b',
+      text: 'iniciar(a, b, { modo: 1 });', target: 'iniciar();', hint: 'Operador `d`, movimento `t)`.', sol: 'dt)' },
+    { title: 'Trocar', brief: 'Troque `var` por `const` com `cw`. Depois troque o valor até antes do `;`.', lang: 'js',
+      text: 'var porta = 3000 + 80;', target: 'const porta = 8080;', hint: '`cwconst`, `Esc`, vá ao valor com `f3` e use `ct;`.', sol: 'cwconst<Esc>f3ct;8080<Esc>' },
+    { title: 'Trocar a linha', brief: 'Reescreva o corpo da função com `cc`. A indentação fica.', lang: 'js', start: 'fazer',
+      text: 'function nome() {\n  // fazer: devolver o nome completo\n}', target: 'function nome() {\n  return "Ana";\n}', hint: '`cc` apaga o texto da linha e já entra no Insert.', sol: 'ccreturn "Ana";<Esc>' },
+  ]],
+  ['Copiar e colar', [
+    { title: 'Mover uma linha', brief: 'A linha 1 devia ser a última. Recorte com `dd` e cole com `p`.',
+      text: '3. servir\n1. ferver a água\n2. passar o café', target: '1. ferver a água\n2. passar o café\n3. servir', hint: '`dd`, vá para a última linha, `p` cola abaixo.', sol: 'ddGp' },
+    { title: 'Duplicar', brief: 'Duplique a linha com `yyp` e mude a cópia.', lang: 'js',
+      text: 'const altura = 10;', target: 'const altura = 10;\nconst largura = 10;', hint: 'Depois de `yyp`, o cursor está na cópia. `w` e `cw`.', sol: 'yypwcwlargura<Esc>' },
+    { title: 'Copiar um trecho', brief: 'Copie `config.porta` e cole no lugar vazio da segunda linha.', lang: 'js', start: 'config',
+      text: 'abrir(config.porta);\navisar();', target: 'abrir(config.porta);\navisar(config.porta);', hint: '`yt)` copia até o parêntese. Na outra linha, ponha o cursor no `(` e use `p`.', sol: 'yt)jf(p' },
+    { title: 'O registrador zero', brief: 'Copie `usuario` da primeira linha e ponha no lugar de `xxx` nas outras duas. Apagar não estraga o registrador `0`.', lang: 'js', start: 'usuario',
+      text: 'const usuario = ler();\nsalvar(xxx);\navisar(xxx);', target: 'const usuario = ler();\nsalvar(usuario);\navisar(usuario);', hint: '`yw` levaria o espaço junto; `ye` não. Apague com `dw` e cole com `"0P`.', sol: 'yejldw"0PjF(ldw"0P' },
+    { title: 'Reordenar', brief: 'Ponha os imports em ordem alfabética, só com `dd`, `p` e `P`.', lang: 'js',
+      text: 'import c from "c";\nimport a from "a";\nimport b from "b";', target: 'import a from "a";\nimport b from "b";\nimport c from "c";', hint: 'Só uma linha está fora do lugar.', sol: 'ddjp' },
+  ]],
+  ['O ponto', [
+    { title: 'Fazer uma vez, repetir', brief: 'Ponha `;` no fim das quatro linhas. Digite `A;` uma vez só.', lang: 'js',
+      text: 'abrir()\nler()\nfechar()\navisar()', target: 'abrir();\nler();\nfechar();\navisar();', hint: 'Depois do `Esc`, `j.` em cada linha.', sol: 'A;<Esc>j.j.j.' },
+    { title: 'Apagar aos poucos', brief: 'Apague as três palavras sobrando com `dw` e pontos.', start: 'muito',
+      text: 'isto é muito muito muito claro', target: 'isto é claro', hint: '`dw..` faz o mesmo que `3dw`, sem contar.', sol: 'dw..' },
+    { title: 'Mira e ponto', brief: 'Troque as vírgulas por ponto e vírgula. `f,` acha, `r;` troca, `;` acha a próxima e `.` repete.',
+      text: 'nome,email,cidade,idade', target: 'nome;email;cidade;idade', hint: '`f,r;` e depois `;.` até o fim.', sol: 'f,r;;.;.' },
+    { title: 'A mesma palavra', brief: 'Troque `let` por `const` nas três linhas em que ele aparece.', lang: 'js',
+      text: 'let a = 1;\nlet b = 2;\n\nlet c = 3;', target: 'const a = 1;\nconst b = 2;\n\nconst c = 3;', hint: '`cwconst`, `Esc`, desça, volte ao começo com `0` e `.`.', sol: 'cwconst<Esc>j0.2j0.' },
+    { title: 'Uma lista em Markdown', brief: 'Transforme as linhas em lista, com `- ` no começo de cada uma.',
+      text: 'arroz\nfeijão\ncafé\nleite\npão', target: '- arroz\n- feijão\n- café\n- leite\n- pão', hint: '`I- `, `Esc` e depois `j.`.', sol: 'I- <Esc>j.j.j.j.' },
+  ]],
+]

@@ -1,0 +1,11 @@
+# Como contribuir
+
+1. Leia [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+2. Rode `npm test` antes de abrir o pull request. Precisa do Google Chrome instalado.
+3. Todo exercício ou jogo novo precisa de `sol`, a solução que o teste digita.
+
+## Texto das lições
+
+- Técnico e direto, com cada termo explicado na primeira vez que aparece.
+- Sem frases de efeito. Travessão só quando fizer falta. Sem vírgula antes de "e", a não ser que a frase precise.
+- Se o comportamento aqui for diferente do Vim original, diga isso no texto. Confira no `:help`.

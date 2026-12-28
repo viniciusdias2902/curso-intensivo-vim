@@ -1,0 +1,40 @@
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { font-variant-ligatures: none; background: var(--bg-main); color: var(--fg-main); font: 17px/1.5 var(--mono); overflow: hidden; }
+.nomouse, .nomouse * { cursor: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+kbd { font: inherit; color: var(--cyan-cooler); }
+#app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+.tabline { display: flex; gap: 2ch; align-items: center; background: var(--bg-tab-bar); padding-right: 1.5ch; white-space: nowrap; }
+.brand { background: var(--bg-main); padding: 3px 2ch; font-weight: 700; }
+#where { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#dots { display: flex; gap: 6px; }
+#dots i { width: 18px; height: 8px; border: 1px solid var(--border-ml); }
+#dots .ok { background: var(--fg-main); }
+#dots .now { border-color: var(--yellow); outline: 1px solid var(--yellow); }
+
+.wins { position: relative; display: flex; }
+.win { display: flex; flex-direction: column; flex: 1; }
+#w-reader { flex: 0 0 min(calc(74ch + 24px), 50vw); border-right: 1px solid var(--border); }
+#w-reader:has(~ .right[hidden]) { flex-basis: min(calc(78ch + 24px), 60vw); }
+.right, .board { flex: 1; display: flex; flex-direction: column; }
+.body { flex: 1; min-height: 0; position: relative; }
+.buf, .body .cm-editor { height: 100%; }
+.ed { flex: 1; min-height: 120px; display: flex; }
+#w-tree { flex: 0 0 min(30ch, 34%); border-right: 1px solid var(--border); }
+
+@media (max-width: 1180px) { body { font-size: 15px; } .task:empty { display: none; }
+.task h1 { font-size: 20px; } .p-h1 { font-size: 28px; } }
+@media (max-width: 860px) {
+  .wins { flex-direction: column; overflow-y: auto; }
+  #w-reader, #w-reader:has(~ .right[hidden]) { flex: 0 0 46%; border-right: 0; }
+  .right { flex: 1 0 auto; }
+  .ed { min-height: 240px; }
+  .board { flex: 0 0 auto; order: -1; padding-block: 14px; }
+  #w-reader:has(~ .right[hidden]) { flex: 1 0 50%; }
+  .cap span { display: none; }
+  .legend { font-size: 13px; margin-top: 10px; }
+  #where { display: none; } .tabline { justify-content: space-between; }
+}

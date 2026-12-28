@@ -1,0 +1,56 @@
+# Arquitetura
+
+O site é estático. O motor (editor Vim, arquivos, exercícios) é TypeScript sem framework e o React só desenha a tela a partir de um retrato do estado.
+
+## Camadas
+
+Cada camada importa apenas as que estão acima dela.
+
+| Pasta | Responsabilidade |
+|---|---|
+| `src/core` | Funções puras e tipos: teclas, texto das lições, comparação com o alvo, sorteio com semente, dias seguidos. Também o progresso salvo, em um TanStack Store. |
+| `src/editor` | Tudo o que depende do CodeMirror e da biblioteca de Vim: numeração relativa, desfazer, lista de saltos, teclas mortas, tema. As correções na biblioteca ficam aqui. |
+| `src/workspace` | Projeto em memória: `files` (sistema de arquivos), `search` (busca e definição), `explorer` (barra lateral) e `workspace` (buffers). Fala com a tela pela interface `Host`. |
+| `src/activities` | O que ocupa a janela da direita. `Round` é um exercício. `Exercises`, `Sprint`, `Tide` e `Free` implementam `Activity`. |
+| `src/content` | Lições em Markdown, exercícios e jogos. Não tem lógica de tela. |
+| `src/pages` | Funções que devolvem uma `Page`: um texto para a esquerda e, se houver, uma atividade para a direita. |
+| `src/app` | `Session` liga motor e tela. Também o teclado, o mouse, os comandos `:`, o menu do Espaço e as rotas (TanStack Router). |
+| `src/components` | Componentes React. Leem o retrato com `useUi`. |
+
+Uma exceção: `core/progress` usa `createStore`, do TanStack Store, que não depende de componentes.
+
+## Caminho de uma tecla
+
+1. `app/keyboard` recebe a tecla antes de todos e decide se ela é do site (Espaço, Ctrl-w, explorador, atividade encerrada). Se não for, segue para a biblioteca de Vim.
+2. O editor muda e chama `host.changed()`.
+3. No próximo quadro, a `Session` chama `activity.check()`, que decide se o exercício terminou.
+4. A `Session` publica um novo retrato em `app/ui`.
+5. Só os componentes cuja parte do retrato mudou são redesenhados.
+
+O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
+
+## Criar uma lição ou um exercício
+
+O texto fica em `src/content/lessons/<dia>-<lição>.md` e os exercícios em `src/content/course/day<dia>.ts`. O formato do exercício depende dos campos:
+
+- `target`: o texto precisa ficar igual ao alvo.
+- `targets`: o cursor precisa passar pelas marcas, em ordem.
+- `tasks`: um projeto com arquivos e uma lista de tarefas.
+
+`sol` é obrigatório. É a solução de referência, em notação Vim (`ciwnovo<Esc>`). O teste no navegador a digita e o número de teclas dela vira a referência mostrada na tela.
+
+O id de um exercício vem da posição (`4-1-3`) e é a chave do progresso salvo. Acrescente exercícios no fim da lista para não trocar os ids dos outros.
+
+## Criar um jogo
+
+**De rodadas:** acrescente um item em `src/content/practice/games.ts`. A função `make(i, rng)` devolve um exercício. Sorteie só com `rng`, porque o desafio do dia depende disso. O jogo aparece sozinho na página de prática, nos dois modos de tempo e no desafio.
+
+**De outro tipo:** implemente `Activity` (veja `activities/tide.ts`), crie a página em `src/pages/practice.ts` e a rota em `src/app/router.tsx`.
+
+## Testes
+
+- `test/unit`: funções puras, sistema de arquivos e geradores dos jogos (Vitest).
+- `test/browser/exercises.mjs`: digita a solução de cada exercício e jogo no Chrome. Aceita um filtro: `node test/browser/exercises.mjs 4-1`.
+- `test/browser/interface.mjs`: comportamento do site. Grava capturas em `test/shots`.
+
+Com `?teste` na URL, a página expõe `window.curso` para os testes.
