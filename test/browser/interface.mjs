@@ -2,6 +2,7 @@
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 import { mkdirSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import assert from 'node:assert/strict'
 
 mkdirSync('test/shots', { recursive: true })
@@ -10,7 +11,13 @@ await server.listen()
 const url = server.resolvedUrls.local[0] + '?teste'
 const browser = await chromium.launch({ channel: 'chrome' })
 let bad = 0
+// Todas as cenas de uma vez travam uma máquina de poucos núcleos até o carregamento estourar o tempo.
+let free = Math.max(2, Math.min(8, availableParallelism()))
+const queue = []
+const enter = () => free > 0 ? void free-- : new Promise(r => queue.push(r))
+const leave = () => { const next = queue.shift(); next ? next() : free++ }
 async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved } = {}) {
+  await enter()
   const ctx = await browser.newContext({ viewport })
   if (saved) await ctx.addInitScript(s => localStorage.getItem('vim-em-sete-dias') ?? localStorage.setItem('vim-em-sete-dias', s), JSON.stringify(saved))
   const page = await ctx.newPage()
@@ -18,7 +25,7 @@ async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved 
   const h = {
     page,
     open: async to => { await page.goto(url + '#' + to); await page.waitForFunction(() => window.curso); await h.wait() },
-    wait: () => page.evaluate(() => document.fonts.ready.then(() => new Promise(r => setTimeout(r, 80)))),
+    wait: () => page.evaluate(() => document.fonts.ready.then(() => new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 80)))),
     keys: async (...ks) => { for (const k of ks) { await page.keyboard.press(k); await page.evaluate(() => new Promise(r => setTimeout(r))) } await h.wait() },
     press: async t => { const m = /^<(.+)>$/.exec(t); await h.keys(!m ? (t === ' ' ? 'Space' : t) : m[1].startsWith('C-') ? 'Control+' + m[1].slice(2) : { Esc: 'Escape', CR: 'Enter', Space: 'Space' }[m[1]]) },
     type: async t => { for (const c of t) await h.keys(c) },
@@ -27,6 +34,7 @@ async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved 
   }
   try { await fn(h) } catch (e) { bad++; console.log('✗', name, e.message); await h.shot() }
   await ctx.close()
+  leave()
 }
 const all = n => Object.fromEntries(['1-1-1', '1-1-2', '1-1-3', '1-1-4', '1-1-5', '1-1-6', '1-2-1', '1-2-2', '1-2-3', '1-2-4', '1-3-1', '1-3-2', '1-3-3', '1-3-4', '1-3-5', '2-1-1', '2-1-2', '2-1-3', '2-1-4', '2-1-5'].slice(0, n).map(k => [k, 9]))
 
