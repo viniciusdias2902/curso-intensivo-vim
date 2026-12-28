@@ -16,25 +16,76 @@ kbd { font: inherit; color: var(--cyan-cooler); }
 #dots .now { border-color: var(--yellow); outline: 1px solid var(--yellow); }
 
 .wins { position: relative; display: flex; }
-.win { display: flex; flex-direction: column; flex: 1; }
+/* min-height: sem ela, uma janela empilhada cresce até o tamanho do texto. */
+.win { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #w-reader { flex: 0 0 min(calc(74ch + 24px), 50vw); border-right: 1px solid var(--border); }
-#w-reader:has(~ .right[hidden]) { flex-basis: min(calc(72ch + 24px), 60vw); }
-.right, .board { flex: 1; display: flex; flex-direction: column; }
+#w-reader:has(~ .right[hidden]) { flex: 1; border-right: 0; }
+.right { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .body { flex: 1; min-height: 0; position: relative; }
 .buf, .body .cm-editor { height: 100%; }
-.ed { flex: 1; min-height: 120px; display: flex; }
+.ed { flex: 1; min-height: 96px; display: flex; }
 #w-tree { flex: 0 0 min(30ch, 34%); border-right: 1px solid var(--border); }
 
-@media (max-width: 1180px) { body { font-size: 14px; } .task:empty { display: none; }
-.task h1 { font-size: 20px; } .p-h1 { font-size: 28px; } }
+/* O teclado só aparece se couber ao lado do índice com as legendas legíveis. */
+@media (min-width: 1240px) and (min-height: 521px) {
+  .board { display: flex; }
+  #w-reader:has(~ .right[hidden]) { flex: 0 0 min(calc(72ch + 24px), 48vw); border-right: 1px solid var(--border); }
+}
+
+@media (max-width: 1180px), (max-height: 640px) {
+  body { font-size: 14px; }
+  .task { padding: 10px 16px 8px; }
+  .task h1 { font-size: 20px; }
+  .p-h1 { font-size: 28px; }
+}
+
+/* baixa: celular deitado ou janela achatada */
+@media (max-height: 520px) {
+  body { font-size: 13px; }
+  .task { padding: 6px 12px; max-height: 50%; overflow-y: auto; flex: none; }
+  .task h1 { font-size: 16px; }
+  .task p, .task ol { margin-top: 2px; }
+  .target { padding: 2px 0 4px; }
+  .target h2 { font-size: 13px; margin-bottom: 0; }
+  .p-h1 { font-size: 22px; } .p-h2 { font-size: 17px; }
+  .echo { min-height: 26px; }
+  #reader .cm-content { padding-top: 8px !important; }
+}
+
+/* estreita: uma janela sobre a outra */
+@media (max-width: 860px) and (min-height: 521px), (max-width: 600px) {
+  .wins { flex-direction: column; }
+  #w-reader { flex: 0 0 40%; border-right: 0; }
+  .task { max-height: 55%; overflow-y: auto; flex: none; }
+  .target { max-height: 34%; }
+}
+
 @media (max-width: 860px) {
-  .wins { flex-direction: column; overflow-y: auto; }
-  #w-reader, #w-reader:has(~ .right[hidden]) { flex: 0 0 46%; border-right: 0; }
-  .right { flex: 1 0 auto; }
-  .ed { min-height: 240px; }
-  .board { flex: 0 0 auto; order: -1; padding-block: 14px; }
-  #w-reader:has(~ .right[hidden]) { flex: 1 0 50%; }
-  .cap span { display: none; }
-  .legend { font-size: 13px; margin-top: 10px; }
-  #where { display: none; } .tabline { justify-content: space-between; }
+  #where { display: none; }
+  .tabline { justify-content: space-between; }
+  .cm-nums .cm-gutterElement { min-width: 4ch; padding: 0 6px 0 4px; }
+}
+@media (max-width: 600px) {
+  .p-h1 { font-size: 24px; } .p-h2 { font-size: 18px; }
+  .brand { flex: none; padding-inline: 1.2ch; }
+  #mouse { display: none; }
+  #dots { gap: 4px; } #dots i { width: 14px; }
+  .task { padding-inline: 12px; }
+  .target h2 { font-size: 14px; margin-left: 12px; }
+  #w-reader { flex-basis: 34%; }
+  #w-tree { flex-basis: 40%; }
+  #w-tree .cm-gutters { display: none; }
+  .echo { white-space: pre-wrap; }
+}
+/* estreita e baixa: teclado virtual aberto. Só cabe a janela ativa, e a outra continua aceitando foco. */
+@media (max-width: 600px) and (max-height: 520px) {
+  .wins:has(> .right:not([hidden])) #w-reader:not(.active) { flex: 0 0 0; overflow: hidden; }
+  .wins:has(> #w-reader.active) .right { flex: 0 0 0; overflow: hidden; }
+  #w-reader.active { flex: 1; }
+}
+/* toque: os atalhos viram botões */
+@media (pointer: coarse) {
+  .task .nav { gap: 8px; }
+  .task .nav button { border: 1px solid var(--border); padding: 6px 1.2ch; }
+  .task .nav kbd { display: none; }
 }

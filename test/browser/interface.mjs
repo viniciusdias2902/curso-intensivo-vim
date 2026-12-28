@@ -181,6 +181,35 @@ await Promise.all([
     const heights = await h.page.evaluate(() => [...document.querySelector('.cm-content').querySelectorAll('.cm-line')].slice(1).map(l => l.offsetHeight))
     assert.ok(Math.max(...heights) < 1.6 * Math.min(...heights), 'o texto é refeito quando a janela encolhe ao trocar de página')
   }, { viewport: { width: 1280, height: 800 } }),
+  ...[[360, 740], [390, 450], [600, 900], [768, 1024], [844, 390], [1024, 768], [1239, 700], [1240, 700], [1440, 900], [2560, 1300]].map(([width, height]) =>
+    scene(`tela-${width}x${height}`, async h => {
+      for (const path of ['/', '/pratica', '/licao/3-1', '/licao/6-3', '/pratica/salto']) {
+        await h.open(path); await h.page.reload(); await h.page.waitForFunction(() => window.curso); await h.wait()
+        const split = path !== '/' && path !== '/pratica'
+        if (path.startsWith('/licao')) { await h.page.evaluate(() => curso.start(0)); await h.wait() }
+        const bad = await h.page.evaluate(split => {
+          const out = [], seen = e => e && getComputedStyle(e).display !== 'none' && e.offsetWidth > 0
+          const box = s => document.querySelector(s).getBoundingClientRect()
+          for (const s of ['html', '.wins']) {
+            const e = document.querySelector(s)
+            if (e.scrollTop || e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push(s + ' rola')
+          }
+          const tab = [...document.querySelectorAll('.tabline > *')].filter(seen).map(e => e.getBoundingClientRect())
+          if (tab.some((b, i) => i && b.left < tab[i - 1].right - 1)) out.push('topo sobreposto')
+          if (split && box('#edit').height < 60) out.push('editor baixo demais: ' + box('#edit').height)
+          if (!split && box('#reader').height < innerHeight * .6) out.push('índice espremido')
+          for (const c of document.querySelectorAll('.cap')) {
+            const s = c.querySelector('span')
+            if (seen(s) && s.getBoundingClientRect().right > c.getBoundingClientRect().right) out.push('legenda cortada: ' + s.textContent)
+          }
+          if (!!seen(document.querySelector('#board')) !== (!split && innerWidth >= 1240 && innerHeight > 520)) out.push('teclado')
+          const cur = document.querySelector((split ? '#edit' : '#reader') + ' .cm-fat-cursor')?.getBoundingClientRect()
+          if (!cur || cur.top < 0 || cur.bottom > innerHeight) out.push('cursor fora da tela')
+          return out
+        }, split)
+        assert.deepEqual(bad, [], path)
+      }
+    }, { viewport: { width, height } })),
   scene('modos', async h => { await h.open('/licao/1-1'); await h.shot() }, { saved: { done: all(10) } }),
   scene('estreito', async h => { await h.open('/licao/1-1'); await h.shot() }, { viewport: { width: 390, height: 844 } }),
   scene('medio', async h => { await h.open('/licao/3-1'); await h.shot() }, { viewport: { width: 1100, height: 720 } }),
