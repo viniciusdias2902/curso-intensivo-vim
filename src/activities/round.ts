@@ -59,7 +59,7 @@ export class Round {
     if (!this.dead) this.paint()
   }
 
-  private finish() { this.done = true; this.onDone() }
+  private finish() { this.done = true; this.stage.host.echo(''); this.onDone() }
 
   /** Destaca no editor o que falta. */
   private paint() {
