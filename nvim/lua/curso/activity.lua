@@ -1,0 +1,177 @@
+--- O que ocupa o lado direito: exercícios em sequência ou rodadas contra o relógio.
+local progress, round, text = require('curso.progress'), require('curso.round'), require('curso.text')
+local M = {}
+
+local Base = {}
+Base.__index = Base
+function Base:key(n)
+  if self.over or self.round.done then return end
+  self.round.keys = self.round.keys + n
+  if self.on_key then self:on_key() end
+end
+function Base:check() if not self.over then self.round:check() end end
+function Base:destroy()
+  self.dead = true
+  if self.timer then self.timer:stop(); self.timer:close(); self.timer = nil end
+  if self.round then self.round:destroy() end
+end
+function Base:swap(ex, on_done)
+  if self.round then self.round:destroy(); self.round = nil end
+  self.round = round.new(ex, on_done)
+  self.ui.changed(true)
+end
+local function class() local c = setmetatable({}, Base); c.__index = c; return c end
+
+-- ── Exercícios em sequência ─────────────────────────────────────────────────
+
+local Exercises = class()
+
+--- o = { list, start, after = { path, label } }
+function M.exercises(ui, o)
+  local a = setmetatable({ ui = ui, list = o.list, after = o.after }, Exercises)
+  a:open(o.start or 1)
+  return a
+end
+
+function Exercises:open(i)
+  self.at, self.help = i, 0
+  local ex = self.list[i]
+  self:swap(ex, function() if ex.sol then progress.exercise(ex.id, self.round.keys) end end)
+end
+function Exercises:go(i) self:open(i); self.ui.focus('edit') end
+function Exercises:next()
+  if self.list[self.at + 1] then self:go(self.at + 1) else self.ui.go(self.after.path) end
+end
+function Exercises:prev()
+  if self.at > 1 then self:go(self.at - 1) else vim.notify('Este é o primeiro exercício') end
+end
+function Exercises:restart() self:go(self.at) end
+function Exercises:hint() self.help = math.max(1, self.help) end
+function Exercises:solution() self.help = 2 end
+
+local function goal(doc, r)
+  if not r.goal then return end
+  doc:add():add({ { 'Deixe assim:', 'CursoDim' } })
+  for _, g in ipairs(r.goal) do
+    if g == 'corte' then doc:add({ { '   ⋮', 'CursoDim' } })
+    else doc:add({ { ('%3d '):format(g.n), 'CursoDim' }, { g.text == '' and ' ' or g.text, g.new and 'CursoAdd' or nil } }) end
+  end
+end
+
+local function actions(doc, list)
+  local row = {}
+  for i, a in ipairs(list) do
+    if i > 1 then row[#row + 1] = { '   ' } end
+    row[#row + 1] = { a[1], 'CursoKey' }
+    row[#row + 1] = { ' ' .. a[2], 'CursoDim' }
+  end
+  doc:add():add(row)
+end
+
+function Exercises:panel(width)
+  local r, doc, last = self.round, text.new(), self.at == #self.list
+  local ex = r.ex
+  local count = { ('%d de %d'):format(self.at, #self.list) }
+  if #(r.marks or {}) > 1 then count[#count + 1] = ('alvo %d de %d'):format(math.min(r.step + 1, #r.marks), #r.marks) end
+  if ex.sol then
+    count[#count + 1] = text.plural(r.keys, 'tecla', 'teclas')
+    count[#count + 1] = 'referência ' .. r.par
+  end
+  doc:add({ { ex.title, 'CursoH1' }, { '  ' .. table.concat(count, ' · '), 'CursoDim' } }):add()
+  if r.done then
+    local verdict = r.keys < r.par and 'Menos que a solução de referência:' or r.keys == r.par and 'Igual à solução de referência:' or 'Solução de referência:'
+    doc:wrap(('Feito em %s.'):format(text.plural(r.keys, 'tecla', 'teclas')), width, 'CursoWon')
+    doc:add({ { verdict .. ' ' }, { ex.sol, 'CursoKey' } })
+    actions(doc, { { 'Enter', last and self.after.label or 'próximo exercício' }, { 'r', 'repetir' } })
+    return doc
+  end
+  doc:wrap(ex.brief, width)
+  for i, label in ipairs(ex.tasks or {}) do
+    local ok, now = i <= r.step, i == r.step + 1
+    doc:wrap(label, width, ok and 'CursoOk' or not now and 'CursoDim' or nil, ok and '✓ ' or now and '› ' or '  ')
+  end
+  if r.right then doc:add({ { 'Texto certo. Falta voltar ao modo Normal: Esc', 'CursoOk' } }) end
+  if self.help > 0 then doc:add():wrap(ex.hint, width, 'CursoHint') end
+  if self.help > 1 then doc:add({ { 'Uma solução: ', 'CursoHint' }, { ex.sol, 'CursoKey' } }) end
+  goal(doc, r)
+  if ex.sol then actions(doc, { { 'Espaço d', 'dica' }, { 'Espaço s', 'solução' }, { 'Espaço r', 'recomeçar' } }) end
+  return doc
+end
+
+-- ── Rodadas contra o relógio ────────────────────────────────────────────────
+
+local Sprint = class()
+
+--- o = { rounds, limit = quantas rodadas, ms = ou quanto tempo, on_end(resultado) → comentário }
+function M.sprint(ui, o)
+  local a = setmetatable({ ui = ui, o = o }, Sprint)
+  a:reset()
+  return a
+end
+
+function Sprint:reset()
+  self.over, self.started, self.rounds, self.keys, self.par = false, nil, 0, 0, 0
+  -- Sorteia os grupos de quatro, para manter a alternância dos jogos que têm quatro tipos de rodada.
+  self.order = {}
+  for g = 0, math.floor(#self.o.rounds / 4) - 1 do table.insert(self.order, math.random(#self.order + 1), g) end
+  self:open()
+end
+
+function Sprint:open()
+  local i = self.rounds
+  local group = self.order[math.floor(i / 4) % #self.order + 1]
+  self:swap(self.o.rounds[group * 4 + i % 4 + 1], function() self:finished() end)
+end
+
+function Sprint:on_key()
+  if self.started then return end
+  self.started = vim.uv.hrtime()
+  if not self.o.ms then return end
+  self.timer = self.timer or vim.uv.new_timer()
+  self.timer:start(200, 200, vim.schedule_wrap(function()
+    if self.dead or self.over or not self.started then return end
+    if self:elapsed() >= self.o.ms then self:finish() else self.ui.changed() end
+  end))
+end
+
+function Sprint:elapsed() return self.started and (vim.uv.hrtime() - self.started) / 1e6 or 0 end
+
+function Sprint:finished()
+  self.rounds, self.keys, self.par = self.rounds + 1, self.keys + self.round.keys, self.par + self.round.par
+  if self.o.limit and self.rounds >= self.o.limit then return self:finish() end
+  local r = self.round
+  -- Um instante para ver que acertou.
+  vim.defer_fn(function()
+    if self.round == r and not self.over and not self.dead then self:open(); self.ui.focus('edit') end
+  end, 120)
+end
+
+function Sprint:finish()
+  self.over = true
+  if self.timer then self.timer:stop() end
+  self.ms = self.o.ms or self:elapsed()
+  self.comment = self.o.on_end({ ms = self.ms, rounds = self.rounds })
+  self.ui.changed()
+end
+
+function Sprint:restart() self:reset(); self.ui.focus('edit') end
+function Sprint:next() if self.over then self:restart() end end
+
+function Sprint:panel(width)
+  local doc, o = text.new(), self.o
+  if self.over then
+    doc:add({ { o.ms and text.plural(self.rounds, 'rodada', 'rodadas') or text.secs(self.ms) .. ' s', 'CursoWon' } }):add()
+    local pace = self.rounds > 0 and ('%s s por rodada. '):format(text.secs(self.ms / self.rounds)) or ''
+    doc:wrap(('%s%s, com referência de %d.'):format(pace, text.plural(self.keys, 'tecla', 'teclas'), self.par), width)
+    doc:wrap(self.comment, width)
+    actions(doc, { { 'Enter', 'jogar de novo' }, { 'Espaço p', 'outros jogos' } })
+    return doc
+  end
+  local left = o.ms and ('%d s · %s'):format(math.max(0, math.ceil((o.ms - self:elapsed()) / 1000)), text.plural(self.rounds, 'feita', 'feitas'))
+    or ('rodada %d de %d'):format(math.min(self.rounds + 1, o.limit), o.limit)
+  doc:add({ { left, 'CursoDim' } }):wrap(self.round.ex.brief, width, nil)
+  goal(doc, self.round)
+  return doc
+end
+
+return M
