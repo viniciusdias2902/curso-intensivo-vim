@@ -20,6 +20,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
+      - name: Conferir o conteúdo da versão para Neovim
+        run: npm run nvim:dados -- --conferir
       - run: npm run build
       - name: Conferir a configuração do Caddy
         run: docker run --rm -v "$PWD/deploy/site.caddy:/etc/caddy/Caddyfile:ro" caddy:2.11-alpine caddy validate --config /etc/caddy/Caddyfile
@@ -45,3 +47,39 @@ jobs:
         with:
           name: capturas
           path: test/shots
+
+  # Digita a solução de cada exercício no Neovim: a versão mínima e a atual, no Linux e no Windows.
+  neovim:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, versao: v0.10.4 }
+          - { os: ubuntu-latest, versao: stable }
+          - { os: windows-latest, versao: stable }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Instalar o Neovim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ matrix.versao }}
+        run: |
+          cd "$RUNNER_TEMP"
+          if [ "$RUNNER_OS" = Windows ]; then
+            gh release download "$VERSAO" --repo neovim/neovim --pattern nvim-win64.zip
+            unzip -q nvim-win64.zip
+            choco install ripgrep -y --no-progress
+            cygpath -w "$PWD/nvim-win64/bin" >> "$GITHUB_PATH"
+          else
+            sudo apt-get install -y ripgrep
+            gh release download "$VERSAO" --repo neovim/neovim --pattern nvim-linux-x86_64.tar.gz
+            tar xzf nvim-linux-x86_64.tar.gz
+            echo "$PWD/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+          fi
+      - run: nvim --version
+      - run: nvim --clean -l test/nvim/exercises.lua
+        timeout-minutes: 10

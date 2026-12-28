@@ -1,0 +1,158 @@
+-- Digita a solução de referência de cada exercício e de cada jogo no curso aberto em um Neovim de verdade.
+-- Uso: nvim --clean -l test/nvim/exercises.lua [4-1 | golfe | jogos | interface]
+local root = vim.fs.normalize(vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p:h:h:h'))
+local shard, shards = tonumber(vim.env.SHARD), 6
+
+-- Sem SHARD, este processo só divide o trabalho.
+if not shard then
+  local temp, procs, bad = vim.fn.tempname(), {}, false
+  local env = { XDG_CONFIG_HOME = root, NVIM_APPNAME = 'nvim', XDG_DATA_HOME = root .. '/node_modules/.cache/curso-nvim', XDG_STATE_HOME = temp, XDG_CACHE_HOME = temp }
+  -- A primeira abertura baixa o snacks. Depois disso as outras podem correr juntas.
+  local function run(i) return vim.system({ vim.v.progpath, '--clean', '-l', root .. '/test/nvim/exercises.lua', arg[1] or '' },
+    { text = true, env = vim.tbl_extend('force', env, { SHARD = tostring(i) }) }) end
+  local first = run(0):wait()
+  io.write(first.stdout, first.stderr)
+  bad = first.code ~= 0
+  for i = 1, shards do procs[i] = run(i) end
+  for _, p in ipairs(procs) do
+    local r = p:wait()
+    io.write(r.stdout, r.stderr)
+    bad = bad or r.code ~= 0
+  end
+  print(bad and '\n✗ há falhas' or '\n✓ tudo certo no Neovim ' .. tostring(vim.version()))
+  os.exit(bad and 1 or 0)
+end
+
+local only = arg[1] ~= '' and arg[1] or nil
+-- O progresso de cada processo fica separado: só o snacks baixado é compartilhado.
+local data = vim.env.XDG_DATA_HOME
+local child = vim.fn.jobstart({ vim.v.progpath, '--embed' }, { rpc = true, env = { NVIM_LOG_FILE = vim.fn.tempname() } })
+local rq = function(...) return vim.rpcrequest(child, ...) end
+rq('nvim_ui_attach', 150, 44, { rgb = true })
+local lua = function(code, ...) return rq('nvim_exec_lua', code, { ... }) end
+assert(vim.wait(70000, function() return lua('return vim.g.curso_ready == true') end, 50), 'o curso não abriu')
+lua([[require('curso.progress').exercise = function() end; require('curso.progress').ten = function() end]])
+
+local n, bad = 0, 0
+local function fail(id, msg) bad = bad + 1; io.write('✗ ', id, '  ', msg, '\n') end
+local function screen()
+  return lua([[vim.cmd.redraw() local o = {} for y = 1, vim.o.lines do local s = '' for x = 1, vim.o.columns do s = s .. vim.fn.screenstring(y, x) end o[y] = (s:gsub('%s+$', '')) end return table.concat(o, '\n')]])
+end
+local state = [[local a = require('curso').activity local r = a and a.round
+  return { over = a ~= nil and (a.over or r and r.done) or false, keys = r and r.keys or 0, rounds = a and a.rounds, step = r and r.step }]]
+--- `slow`: exercícios com arquivos esperam o explorador e as buscas, que são assíncronos.
+local function type_keys(sol, slow)
+  for _, k in ipairs(vim.fn.split(sol, [[\(<C-.>\|<\a\+>\|.\)\zs]])) do
+    -- A busca atualiza a lista enquanto se digita: espera o resultado antes de abrir.
+    if slow and k == '<CR>' then vim.wait(250) end
+    rq('nvim_input', k == '<' and '<lt>' or k)
+    vim.wait(slow and (k:match('^<') and 260 or 70) or 10)
+    if not slow and k:match('^<') then vim.wait(12) end
+  end
+end
+local function over(ms) return vim.wait(ms, function() return lua(state).over end, 20) end
+local function messages(id)
+  local m = lua([[local m = vim.fn.execute('messages') vim.cmd('messages clear') return m]])
+  if m:find('Error') or m:find('stack traceback') then fail(id, 'mensagem de erro:\n' .. m) end
+end
+
+if shard == 0 then
+  -- Conteúdo e interface.
+  local wrong = lua([[
+    local data, tasks, out = require('curso.data'), require('curso.tasks'), {}
+    for _, l in ipairs(data.lessons) do for _, ex in ipairs(l.exercises) do
+      if ex.tasks and #ex.tasks ~= #(tasks[ex.id] or {}) then out[#out + 1] = ex.id end
+    end end
+    return out]])
+  for _, id in ipairs(wrong) do fail(id, 'número de tarefas diferente em tasks.lua') end
+  if only and only ~= 'interface' then io.stdout:flush() os.exit(bad > 0 and 1 or 0) end
+  local function expect(what, ok) n = n + 1; if not ok then fail('interface', what .. '\n' .. screen()) end end
+  expect('o índice aparece', screen():find('Curso intensivo de Vim', 1, true))
+  rq('nvim_input', '<CR>'); vim.wait(150)
+  expect('Enter abre a primeira lição', screen():find('Um editor com modos', 1, true) and screen():find('Entrar, escrever, sair', 1, true))
+  rq('nvim_input', '<C-w>l'); vim.wait(50)
+  rq('nvim_input', ' '); vim.wait(100)
+  expect('Espaço abre o menu', screen():find('explorador', 1, true))
+  rq('nvim_input', 'd'); vim.wait(100)
+  expect('Espaço d mostra a dica', screen():find('A cor da barra muda', 1, true))
+  expect('o menu não conta como tecla', lua(state).keys == 0)
+  type_keys('iOlá, '); vim.wait(60)
+  expect('a barra mostra INSERT', screen():find('INSERT', 1, true))
+  expect('avisa que falta o Esc', screen():find('Falta voltar ao modo Normal', 1, true))
+  type_keys('<Esc>'); over(500)
+  expect('termina com o Esc', screen():find('Feito em 7 teclas', 1, true))
+  rq('nvim_input', '<CR>'); vim.wait(150)
+  expect('Enter vai ao próximo', screen():find('Apagar sem entrar no Insert', 1, true))
+  rq('nvim_input', ':q<CR>'); vim.wait(150)
+  expect(':q não fecha o curso', screen():find('vvim', 1, true))
+  expect('a linha de comando não cresce', lua('return vim.o.cmdheight') == 1)
+  rq('nvim_input', ':w<CR>'); vim.wait(100)
+  type_keys('x'); over(500)
+  expect('o exercício continua valendo depois do :q', lua(state).over)
+  rq('nvim_input', '<C-w>k'); vim.wait(50)
+  expect('o painel não recebe o cursor', lua([[return vim.api.nvim_get_current_win() ~= require('curso.screen').panel]]))
+  lua([[require('curso').go('/licao/6-1')]]); vim.wait(300)
+  expect('em projeto o texto dá lugar', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]))
+  rq('nvim_input', ' t'); vim.wait(200)
+  expect('Espaço t traz o texto', screen():find('Abrir, salvar, sair', 1, true))
+  rq('nvim_input', ' t'); vim.wait(200)
+  rq('nvim_input', 'dd:q<CR>'); vim.wait(200)
+  expect(':q recusa perder mudanças', lua([[local s = require('curso.screen') return s.valid(s.edit) and vim.fn.execute('messages'):find('E37') ~= nil]]))
+  for _, path in ipairs { '/pratica', '/cola', '/livre', '/pratica/revisao', '/pratica/golfe', '/pratica/projeto', '/licao/7-3', '/' } do
+    local ok, e = pcall(lua, [[require('curso').go(...)]], path); vim.wait(250); if not ok then fail(path, e .. screen()) end
+  end
+  expect('voltar ao índice fecha as outras janelas', lua([[return #vim.api.nvim_tabpage_list_wins(0)]]) == 1)
+  messages('interface')
+  rq('nvim_ui_try_resize', 90, 28); lua([[require('curso').go('/licao/4-1')]]); vim.wait(200)
+  messages('tela pequena')
+  io.write(('interface: %d conferências\n'):format(n))
+  io.stdout:flush() os.exit(bad > 0 and 1 or 0)
+end
+
+-- Cada processo faz uma parte dos exercícios.
+local jobs = lua([[
+  local data, out = require('curso.data'), {}
+  for _, l in ipairs(data.lessons) do for i, ex in ipairs(l.exercises) do
+    out[#out + 1] = { path = '/licao/' .. l.id, at = i, id = ex.id, sol = ex.sol, slow = ex.project ~= nil }
+  end end
+  for i, ex in ipairs(data.golf) do out[#out + 1] = { path = '/pratica/golfe', at = i, id = 'golfe ' .. i, sol = ex.sol } end
+  for _, g in ipairs(data.games) do out[#out + 1] = { path = '/pratica/' .. g.id, id = 'jogos ' .. g.id, game = true, slow = g.id == 'projeto' } end
+  table.sort(out, function(a, b) return (a.slow and 1 or 0) > (b.slow and 1 or 0) end)
+  return out]])
+local path
+for i, job in ipairs(jobs) do
+  if i % shards == shard - 1 and (not only or vim.startswith(job.id, only)) then
+    if path ~= job.path or job.game then lua([[require('curso').go(...)]], job.path); path = job.path end
+    if job.game then
+      for r = 1, 10 do
+        n = n + 1
+        vim.wait(2000, function() return lua([[local a = require('curso').activity return a ~= nil and a.round ~= nil and not a.round.done]]) end, 10)
+        local sol = lua([[return require('curso').activity.round.ex.sol]])
+        if job.slow then vim.wait(120) end
+        type_keys(sol, job.slow)
+        local ok = vim.wait(3000, function() local s = lua(state) return s.over and r == 10 and s.rounds == 10 or r < 10 and s.rounds == r and not s.over end, 20)
+        vim.wait(150)
+        if not ok then fail(job.id .. ' rodada ' .. r, sol .. '\n' .. screen()); break end
+      end
+    else
+      n = n + 1
+      lua([[require('curso').activity:go(...)]], job.at)
+      vim.wait(job.slow and 500 or 20)
+      if lua(state).over then fail(job.id, 'já começa pronto')
+      else
+        type_keys(job.sol, job.slow)
+        if not over(job.slow and 4000 or 1000) then fail(job.id, 'não fechou com ' .. job.sol .. '\n' .. screen())
+        else
+          local got, par = lua(state).keys, lua([[return require('curso').activity.round.par]])
+          -- Teclas usadas na janela do texto não contam: a 1-2-4 passa por ela.
+          if got > par or got < par and job.id ~= '1-2-4' then fail(job.id, ('contou %d teclas, a solução tem %d'):format(got, par)) end
+        end
+      end
+    end
+    messages(job.id)
+  end
+end
+io.write(('parte %d: %d conferidos\n'):format(shard, n))
+rq('nvim_ui_detach')
+vim.fn.jobstop(child)
+io.stdout:flush() os.exit(bad > 0 and 1 or 0)
