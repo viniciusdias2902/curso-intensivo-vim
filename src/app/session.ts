@@ -47,7 +47,7 @@ export class Session implements Host {
     this.close()
     this.page = page
     this.wasMouse = mouseOn(page)
-    setUi({ where: page.where ?? '', split: !!page.activity, active: 'reader', message: { text: '', kind: '' }, mouse: this.wasMouse })
+    setUi({ where: page.where ?? '', split: !!page.activity, text: !page.noText, active: 'reader', message: { text: '', kind: '' }, mouse: this.wasMouse })
     this.reader.show(page.text, page.at)
     this.activity = page.activity?.({ edit: this.slots.edit, tree: this.slots.tree, host: this, go: p => this.go(p) }) ?? null
     this.focus(page.focus ?? 'reader')
@@ -77,7 +77,7 @@ export class Session implements Host {
   get project() { return this.activity?.project ? this.activity.workspace : null }
 
   viewOf(w: Win): EditorView | null {
-    return w === 'reader' ? this.reader.view : w === 'tree' ? this.workspace?.explorer?.view ?? null : this.workspace?.cur?.view ?? null
+    return w === 'reader' ? (this.page?.noText ? null : this.reader.view) : w === 'tree' ? this.workspace?.explorer?.view ?? null : this.workspace?.cur?.view ?? null
   }
 
   focus(w: Win) {

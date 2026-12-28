@@ -53,6 +53,7 @@ export function Welcome() {
             <ul>
               <li>{games.length} jogos contra o relógio, em partidas curtas.</li>
               <li>Um desafio por dia, o mesmo para todos.</li>
+              <li>Os exercícios do curso, dia por dia, sem o texto das lições.</li>
               <li>Golfe, Maré, revisão e um editor livre.</li>
             </ul>
             <Link className="go" to="/pratica">Abrir a prática</Link>

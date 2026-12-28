@@ -30,7 +30,7 @@ async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved 
     press: async t => { const m = /^<(.+)>$/.exec(t); await h.keys(!m ? (t === ' ' ? 'Space' : t) : m[1].startsWith('C-') ? 'Control+' + m[1].slice(2) : { Esc: 'Escape', CR: 'Enter', Space: 'Space' }[m[1]]) },
     type: async t => { for (const c of t) await h.keys(c) },
     st: () => page.evaluate(() => curso.state()),
-    shot: () => page.screenshot({ path: `test/shots/${name}.png` }),
+    shot: (file = name) => page.screenshot({ path: `test/shots/${file}.png` }),
   }
   try { await fn(h) } catch (e) { bad++; console.log('✗', name, e.message); await h.shot() }
   await ctx.close()
@@ -196,6 +196,25 @@ await Promise.all([
     assert.match((await h.st()).text, /^oi\n/, 'o editor livre guarda o que foi salvo')
     await h.keys('Space', 'i'); assert.equal((await h.st()).path, '/')
   }, { saved: { done: all(10) } }),
+  scene('por-dia', async h => {
+    await h.open('/pratica/dias'); await h.shot()
+    await h.keys('j', 'j', 'Enter'); assert.equal((await h.st()).path, '/pratica/dias/3')
+    const { page } = h, count = () => page.locator('.count').innerText()
+    assert.equal(await page.locator('#w-reader').isVisible(), false, 'sem o texto da lição')
+    assert.equal((await h.st()).active, 'edit')
+    assert.match(await count(), /^1 de \d+ · lição 3\.1 · 0 teclas/)
+    await h.keys('Control+w', 'h'); assert.equal((await h.st()).active, 'edit', 'não há janela à esquerda')
+    assert.equal(await page.locator('#dots .ok').count(), 0, 'as marcas são desta vez')
+    for (const t of await page.evaluate(() => curso.tokens(curso.state().sol))) await h.press(t)
+    await h.wait(); assert.equal(await page.locator('#dots .ok').count(), 1); await h.keys('Enter')
+    assert.match(await count(), /^2 de /); await h.keys('Space', 'n'); assert.match(await count(), /^3 de /); await h.shot('por-dia-exercicio')
+    await page.evaluate(() => { curso.start(document.querySelectorAll('#dots i').length - 1) }); await h.wait()
+    await h.keys('Space', 'n'); await h.wait()
+    assert.equal((await h.st()).path, '/pratica/dias'); assert.equal((await h.st()).active, 'reader')
+    await h.keys('Enter'); assert.equal((await h.st()).path, '/pratica/dias/3', 'a lista volta no mesmo dia e com o foco')
+    await h.keys('Space', 'p'); await h.wait(); await h.keys('Enter')
+    assert.equal((await h.st()).path, '/pratica/dias', 'a prática lembra de onde se veio')
+  }, { saved: { done: all(100) } }),
   scene('treino', async h => { await h.open('/pratica/salto'); await h.shot() }),
   scene('pratica', async h => {
     await h.open('/pratica'); await h.shot()
@@ -252,7 +271,7 @@ await Promise.all([
   }, { viewport: { width: 1280, height: 800 } }),
   ...[[360, 740], [390, 450], [600, 900], [768, 1024], [844, 390], [1024, 768], [1239, 700], [1240, 700], [1440, 900], [2560, 1300]].map(([width, height]) =>
     scene(`tela-${width}x${height}`, async h => {
-      for (const path of ['/', '/pratica', '/licao/3-1', '/licao/6-3', '/pratica/salto']) {
+      for (const path of ['/', '/pratica', '/licao/3-1', '/licao/6-3', '/pratica/salto', '/pratica/dias/6']) {
         await h.open(path); await h.page.reload(); await h.page.waitForFunction(() => window.curso); await h.wait()
         const split = path !== '/' && path !== '/pratica'
         if (path.startsWith('/licao')) { await h.page.evaluate(() => curso.start(0)); await h.wait() }

@@ -63,6 +63,8 @@ kbd { font: inherit; color: var(--cyan-cooler); }
 @media (max-width: 860px) {
   #where { display: none; }
   .tabline { justify-content: space-between; }
+  /* Muitos exercícios: a contagem no painel basta. */
+  #dots:has(> :nth-child(9)) { display: none; }
   .cm-nums .cm-gutterElement { min-width: 4ch; padding: 0 6px 0 4px; }
 }
 @media (max-width: 600px) {

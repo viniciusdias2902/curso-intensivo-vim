@@ -22,6 +22,7 @@ function M.home()
   end
   doc:add():add({ { 'Praticar', 'CursoH2' } }):add()
   link(doc, '/pratica', { { 'Jogos, golfe e revisão', 'CursoLink' } })
+  link(doc, '/pratica/dias', { { 'Só os exercícios, dia por dia, sem o texto', 'CursoLink' } })
   link(doc, '/livre', { { 'Editor livre: um projeto inteiro para mexer', 'CursoLink' } })
   link(doc, '/cola', { { 'Cola: todos os comandos', 'CursoLink' } })
   for d, name in ipairs(data.days) do
@@ -73,6 +74,7 @@ function M.practice()
   doc:add():add({ { 'Sem relógio', 'CursoH2' } }):add()
   local holes = progress.count(data.golf)
   row('/pratica/golfe', 'Golfe', holes > 0 and ('%d de %d feitos'):format(holes, #data.golf) or 'mesmo resultado, menos teclas')
+  row('/pratica/dias', 'Exercícios por dia', 'um dia inteiro, sem o texto')
   row('/pratica/revisao', 'Revisão', 'refazer com menos teclas')
   row('/livre', 'Editor livre', 'um projeto inteiro para mexer')
   doc:add():wrap('O desafio do dia e a Maré ficam só no site: vim.viniciusdias.tech', WIDTH, 'CursoDim'):add()
@@ -140,6 +142,41 @@ function M.review()
   end }
 end
 
+local function of_day(d)
+  local list = {}
+  for _, l in ipairs(data.lessons) do if l.day == d then vim.list_extend(list, l.exercises) end end
+  return list
+end
+
+--- A lista de dias, para refazer os exercícios sem passar pelo texto das lições.
+function M.drills()
+  local doc = text.new():add({ { 'Exercícios por dia', 'CursoH1' } }):add()
+  doc:wrap('Todos os exercícios de um dia em sequência, sem o texto das lições. Serve para relembrar os comandos depois de ter feito o curso.', WIDTH):add()
+  doc:wrap('Começa sempre do primeiro. `Espaço n` pula um exercício, `Espaço d` mostra a dica e `Espaço p` sai.', WIDTH):add()
+  for d, name in ipairs(data.days) do
+    local list = of_day(d)
+    local n = progress.count(list)
+    link(doc, '/pratica/dias/' .. d, { { text.pad(('Dia %d: %s'):format(d, name), 42), 'CursoLink' },
+      { n == #list and 'feito' or ('%d/%d'):format(n, #list), n == #list and 'CursoOk' or 'CursoDim' } })
+  end
+  return { name = 'exercícios por dia', doc = back(doc), at = '/pratica/dias/1' }
+end
+
+function M.drill(d)
+  local list = of_day(d)
+  if #list == 0 then return M.drills() end
+  local doc = text.new():add({ { ('Dia %d: %s'):format(d, data.days[d]), 'CursoH1' } }):add()
+  doc:wrap('As lições destes exercícios:', WIDTH):add()
+  for _, l in ipairs(data.lessons) do
+    if l.day == d then link(doc, '/licao/' .. l.id, { { dotted(l.id) .. '  ' .. l.title, 'CursoLink' } }) end
+  end
+  doc:add()
+  link(doc, '/pratica/dias', { { 'Escolher outro dia', 'CursoLink' } })
+  return { name = 'exercícios do dia ' .. d, doc = doc, focus = 'edit', no_text = true, no_mouse = d > 1, activity = function(ui)
+    return activity.exercises(ui, { list = list, drill = true, after = { path = '/pratica/dias', label = 'escolher outro dia' } })
+  end }
+end
+
 function M.cheat() return { name = 'cola', doc = text.ready(data.cheat) } end
 
 function M.free()
@@ -154,8 +191,10 @@ end
 function M.find(path)
   local id = path:match('^/licao/(.+)$')
   if id then return M.lesson(id) end
-  local fixed = { ['/pratica'] = M.practice, ['/pratica/golfe'] = M.golf, ['/pratica/revisao'] = M.review, ['/cola'] = M.cheat, ['/livre'] = M.free }
+  local fixed = { ['/pratica'] = M.practice, ['/pratica/golfe'] = M.golf, ['/pratica/revisao'] = M.review, ['/pratica/dias'] = M.drills, ['/cola'] = M.cheat, ['/livre'] = M.free }
   if fixed[path] then return fixed[path]() end
+  local day = path:match('^/pratica/dias/(%d+)$')
+  if day then return M.drill(tonumber(day)) end
   local game, minute = path:match('^/pratica/(%w+)(.*)$')
   if game then return M.game(game, minute == '/minuto') end
   return M.home()

@@ -13,6 +13,8 @@ export interface Ui {
   where: string
   /** Página com exercício (true) ou com o teclado ao lado (false). */
   split: boolean
+  /** A janela do texto está à mostra. */
+  text: boolean
   tree: boolean
   active: Win
   windows: Partial<Record<Win, WindowInfo>>
@@ -24,7 +26,7 @@ export interface Ui {
 }
 
 export const ui = createStore<Ui>({
-  where: '', split: false, tree: false, active: 'reader', windows: {}, panel: null,
+  where: '', split: false, text: true, tree: false, active: 'reader', windows: {}, panel: null,
   message: { text: '', kind: '' }, mouse: true, leader: false, modal: null,
 })
 export const setUi = (p: Partial<Ui>) => ui.setState(s => ({ ...s, ...p }))

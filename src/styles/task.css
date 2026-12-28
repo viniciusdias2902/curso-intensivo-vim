@@ -5,7 +5,7 @@
 .task p { margin: 6px 0 0; max-width: 84ch; }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 2ch; flex-wrap: wrap; }
 .count { color: var(--fg-dim); }
-.task .nav { display: flex; flex-wrap: wrap; gap: 0 3ch; color: var(--fg-dim); }
+.task .nav { max-width: none; display: flex; flex-wrap: wrap; gap: 0 3ch; color: var(--fg-dim); }
 .task .hint { color: var(--yellow-faint); }
 .won kbd { background: var(--bg-added-refine); padding: 0 .6ch; margin-right: 3px; }
 .hint kbd { margin-right: .5ch; }

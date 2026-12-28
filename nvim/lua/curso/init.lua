@@ -76,8 +76,11 @@ function M.go(path)
   local from = M.path
   if M.activity then M.activity:destroy(); M.activity = nil end
   done_keys(false)
-  M.path, M.text_on = path, nil
+  M.path = path
   local page = pages.find(path)
+  -- Sem texto, o exercício ocupa a tela. Espaço t ainda o mostra.
+  M.text_on = nil
+  if page.no_text then M.text_on = false end
   screen.title = page.name
   M.mouse(page)
   screen.arrange({ work = false })
@@ -86,7 +89,7 @@ function M.go(path)
   api.nvim_win_set_cursor(screen.reader, { 1, 0 })
   -- O cursor começa na linha de onde a pessoa veio ou na próxima lição.
   local at = page.at
-  if path == '/pratica' and vim.tbl_contains(vim.tbl_values(M.links), from) then at = from end
+  if vim.startswith(path, '/pratica') and vim.tbl_contains(vim.tbl_values(M.links), from) then at = from end
   for row, link in pairs(M.links) do
     if at and link == at then
       api.nvim_win_set_cursor(screen.reader, { row, 0 })

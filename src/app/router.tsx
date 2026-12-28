@@ -3,6 +3,7 @@ import { App } from '../components/App'
 import { Show } from '../components/Show'
 import { Welcome } from '../components/Welcome'
 import { cheatPage } from '../pages/cheat'
+import { drillPage, drillsPage } from '../pages/drill'
 import { freePage } from '../pages/free'
 import { homePage } from '../pages/home'
 import { lessonPage } from '../pages/lesson'
@@ -29,6 +30,8 @@ export const router = createRouter({
     page('/pratica/revisao', reviewPage),
     page('/pratica/golfe', golfPage),
     page('/pratica/mare', tidePage),
+    page('/pratica/dias', drillsPage),
+    page('/pratica/dias/$id', drillPage),
     page('/pratica/$id', gamePage),
     page('/pratica/$id/minuto', minutePage),
     page('/livre', freePage),

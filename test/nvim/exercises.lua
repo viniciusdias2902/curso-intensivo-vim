@@ -105,6 +105,14 @@ if shard == 0 then
   expect('mostra a solução da pessoa', screen():find('Sua solução  $ a;<Esc> j A;<Esc>', 1, true))
   expect('e a de referência', screen():find('Referência   A;<Esc> j A;<Esc>', 1, true))
   expect('e o que muda', screen():find('No lugar de $ a;<Esc>', 1, true) and screen():find('1 tecla a menos', 1, true))
+  lua([[require('curso').go('/pratica/dias/3')]]); vim.wait(250)
+  expect('o dia abre sem o texto', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]) and screen():find('1 de %d+ · lição 3%.1'))
+  rq('nvim_input', ' n'); vim.wait(200)
+  expect('Espaço n pula', screen():find('2 de %d+ · lição 3%.1'))
+  rq('nvim_input', ' t'); vim.wait(200)
+  expect('Espaço t mostra as lições do dia', screen():find('Escolher outro dia', 1, true))
+  lua([[local c = require('curso') c.activity:go(#c.activity.list) c.activity:next()]]); vim.wait(250)
+  expect('depois do último volta à lista, no mesmo dia', vim.trim(lua('return vim.api.nvim_get_current_line()')):find('Dia 3', 1, true))
   lua([[require('curso').go('/licao/6-1')]]); vim.wait(300)
   expect('em projeto o texto dá lugar', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]))
   rq('nvim_input', ' t'); vim.wait(200)
@@ -112,7 +120,7 @@ if shard == 0 then
   rq('nvim_input', ' t'); vim.wait(200)
   rq('nvim_input', 'dd:q<CR>'); vim.wait(200)
   expect(':q recusa perder mudanças', lua([[local s = require('curso.screen') return s.valid(s.edit) and vim.fn.execute('messages'):find('E37') ~= nil]]))
-  for _, path in ipairs { '/pratica', '/cola', '/livre', '/pratica/revisao', '/pratica/golfe', '/pratica/projeto', '/licao/7-3', '/' } do
+  for _, path in ipairs { '/pratica', '/cola', '/livre', '/pratica/revisao', '/pratica/dias', '/pratica/dias/6', '/pratica/golfe', '/pratica/projeto', '/licao/7-3', '/' } do
     local ok, e = pcall(lua, [[require('curso').go(...)]], path); vim.wait(250); if not ok then fail(path, e .. screen()) end
   end
   expect('voltar ao índice fecha as outras janelas', lua([[return #vim.api.nvim_tabpage_list_wins(0)]]) == 1)

@@ -27,7 +27,7 @@ export function practicePage(_id: string, from: string): Page {
   const holes = golf.filter(e => e.id in done), under = holes.filter(e => done[e.id] <= par(e.sol)).length
   return {
     name: 'prática',
-    at: from.startsWith('/pratica/') ? from.replace('/minuto', '') : today in daily ? `/pratica/${pick.id}` : '/pratica/dia',
+    at: from.startsWith('/pratica/') ? from.replace(/\/(minuto|\d+)$/, '') : today in daily ? `/pratica/${pick.id}` : '/pratica/dia',
     text: `# Prática
 
 Partidas curtas para manter e aumentar a velocidade. Nada aqui depende de ter feito o curso. Se um jogo pedir um comando que você não conhece, a lição que o ensina aparece ao lado do nome.
@@ -43,11 +43,15 @@ ${days ? `Você completou o desafio em ${plural(days, 'dia seguido', 'dias segui
 
 ${games.map(g => line(`/pratica/${g.id}`, g.title, record(g))).join('\n')}
 
+## Relembrar o curso
+
+${line('/pratica/dias', 'Exercícios por dia', 'um dia inteiro, sem o texto')}
+${line('/pratica/revisao', 'Revisão', 'refazer com menos teclas')}
+
 ## Outros jogos
 
 ${line('/pratica/mare', 'Maré', tide ? `recorde: ${plural(tide, 'linha', 'linhas')}` : 'apagar lixo antes que acumule')}
 ${line('/pratica/golfe', 'Golfe', holes.length ? `${holes.length} de ${golf.length} feitos, ${under} na referência` : 'mesmo resultado, menos teclas')}
-${line('/pratica/revisao', 'Revisão', 'refazer com menos teclas')}
 
 => /livre Editor livre: um projeto inteiro para mexer
 => /cola Cola: todos os comandos

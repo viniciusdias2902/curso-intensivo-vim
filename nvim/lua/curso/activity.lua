@@ -30,7 +30,7 @@ local Exercises = class()
 
 --- o = { list, start, after = { path, label } }
 function M.exercises(ui, o)
-  local a = setmetatable({ ui = ui, list = o.list, after = o.after }, Exercises)
+  local a = setmetatable({ ui = ui, list = o.list, after = o.after, drill = o.drill }, Exercises)
   a:open(o.start or 1)
   return a
 end
@@ -115,6 +115,7 @@ function Exercises:panel(width)
   local r, doc, last = self.round, text.new(), self.at == #self.list
   local ex = r.ex
   local count = { ('%d de %d'):format(self.at, #self.list) }
+  if self.drill then count[#count + 1] = 'lição ' .. ex.id:sub(1, 3):gsub('%-', '.') end
   if #(r.marks or {}) > 1 then count[#count + 1] = ('alvo %d de %d'):format(math.min(r.step + 1, #r.marks), #r.marks) end
   if ex.sol then
     count[#count + 1] = text.plural(r.keys, 'tecla', 'teclas')
@@ -139,7 +140,11 @@ function Exercises:panel(width)
   if self.help > 0 then doc:add():wrap(ex.hint, width, 'CursoHint') end
   if self.help > 1 then doc:add({ { 'Uma solução: ', 'CursoHint' }, { ex.sol, 'CursoKey' } }) end
   goal(doc, r)
-  if ex.sol then actions(doc, { { 'Espaço d', 'dica' }, { 'Espaço s', 'solução' }, { 'Espaço r', 'recomeçar' } }) end
+  if ex.sol then
+    local list = { { 'Espaço d', 'dica' }, { 'Espaço s', 'solução' }, { 'Espaço r', 'recomeçar' } }
+    if self.drill then vim.list_extend(list, { { 'Espaço n', last and self.after.label or 'pular' }, { 'Espaço p', 'sair' } }) end
+    actions(doc, list)
+  end
   return doc
 end
 

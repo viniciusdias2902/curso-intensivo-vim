@@ -3,7 +3,7 @@ import { useContext, useLayoutEffect } from 'react'
 import type { Page } from '../app/page'
 import { SessionContext } from './SessionContext'
 
-let previous = '/'
+let previous = '/', current = '/'
 
 /** Abre uma página na sessão. Não desenha nada: as janelas já estão na tela. */
 export function Show({ page }: { page: (id: string, from: string) => Page }) {
@@ -11,8 +11,9 @@ export function Show({ page }: { page: (id: string, from: string) => Page }) {
   const { id = '' } = useParams({ strict: false }) as { id?: string }
   const { pathname } = useRouter().state.location
   useLayoutEffect(() => {
+    // Na limpeza do efeito não serviria: o StrictMode a executa também sem troca de página.
+    if (pathname !== current) { previous = current; current = pathname }
     session.open(page(id, previous))
-    return () => { previous = pathname }
   }, [session, page, id, pathname])
   return null
 }

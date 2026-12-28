@@ -67,6 +67,7 @@ A área de prática não depende de ter feito o curso.
 - **Desafio do dia:** as mesmas dez rodadas para todo mundo, com contagem de dias seguidos.
 - **Maré:** linhas de lixo entram no arquivo cada vez mais rápido e você precisa apagá-las.
 - **Golfe:** chegar ao mesmo resultado com menos teclas.
+- **Exercícios por dia:** todos os exercícios de um dia em sequência, sem o texto das lições.
 - **Revisão:** volta aos exercícios em que você gastou mais teclas do que a referência.
 - **Editor livre:** um projeto com vários arquivos para mexer.
 

@@ -11,6 +11,8 @@ export interface Page {
   text: string
   /** Link em que o cursor começa. */
   at?: string
+  /** Esconde a janela do texto: a atividade ocupa a tela. */
+  noText?: boolean
   activity?: (stage: Stage) => Activity
   focus?: Win
   /** Força o mouse a ficar desligado, se a pessoa não escolheu. */

@@ -11,6 +11,8 @@ export interface ExercisesOptions {
   start?: number
   /** Para onde ir depois do último. */
   after: { path: string; label: string }
+  /** Só os exercícios, sem texto ao lado: diz de que lição cada um é e marca os feitos nesta vez. */
+  drill?: boolean
 }
 
 /** Exercícios em sequência, no ritmo da pessoa: lições, revisão e golfe. */
@@ -18,6 +20,7 @@ export class Exercises implements Activity {
   private round!: Round
   private at = 0
   private help = 0
+  private now = new Set<string>()
 
   constructor(private stage: Stage, private o: ExercisesOptions) { this.open(o.start ?? 0) }
 
@@ -31,7 +34,10 @@ export class Exercises implements Activity {
     this.round?.destroy()
     this.at = i
     this.help = 0
-    this.round = new Round(this.o.list[i], this.stage, () => recordExercise(this.round.ex.id, this.round.keys))
+    this.round = new Round(this.o.list[i], this.stage, () => {
+      this.now.add(this.round.ex.id)
+      recordExercise(this.round.ex.id, this.round.keys)
+    })
     this.stage.host.changed()
   }
 
@@ -47,11 +53,11 @@ export class Exercises implements Activity {
   destroy() { this.round.destroy() }
 
   panel(): Panel {
-    const { ex, keys, par, done, tasks, goal } = this.round, last = this.at + 1 === this.o.list.length
+    const { ex, keys, par, done, tasks, goal } = this.round, last = this.at + 1 === this.o.list.length, { drill } = this.o
     const base = {
       title: ex.title, tasks, goal, done,
-      count: [this.round.progress, plural(keys, 'tecla', 'teclas'), `referência ${par}`].filter(Boolean).join(' · '),
-      dots: this.o.list.map((e, i) => ({ now: i === this.at, ok: e.id in progress.state.done })),
+      count: [drill && `${this.at + 1} de ${this.o.list.length} · lição ${ex.id.slice(0, 3).replace('-', '.')}`, this.round.progress, plural(keys, 'tecla', 'teclas'), `referência ${par}`].filter(Boolean).join(' · '),
+      dots: this.o.list.map((e, i) => ({ now: i === this.at, ok: drill ? this.now.has(e.id) : e.id in progress.state.done })),
     }
     if (done) {
       const solutions = compareSolutions(this.round.typed, tokens(ex.sol))
@@ -76,6 +82,7 @@ export class Exercises implements Activity {
         { do: 'hint', keys: ['Espaço', 'd'], label: 'dica' },
         { do: 'solution', keys: ['Espaço', 's'], label: 'solução' },
         { do: 'restart', keys: ['Espaço', 'r'], label: 'recomeçar' },
+        ...(drill ? [{ do: 'next' as const, keys: ['Espaço', 'n'], label: last ? this.o.after.label : 'pular' }, { do: 'practice' as const, keys: ['Espaço', 'p'], label: 'sair' }] : []),
       ],
     }
   }
