@@ -127,7 +127,7 @@ Com o curso já aberto, `Espaço p` leva à prática, onde fica a mesma lista.
 
 A pasta `config` do repositório é uma configuração comum do Neovim, sem lições nem exercícios. Ela traz o tema e o explorador do curso, com os mesmos atalhos de Espaço, e acrescenta o que falta para programar: autocomplete, erros no código, ir para a definição e renomear em Python, TypeScript, HTML e CSS.
 
-Ela pede o Neovim **0.13 ou mais novo**, mais recente do que o curso exige. Os passos abaixo foram testados no macOS.
+Ela pede o Neovim **0.13 ou mais novo**, mais recente do que o curso exige. Até agora ela foi testada só no macOS.
 
 ### Instalar os programas
 
