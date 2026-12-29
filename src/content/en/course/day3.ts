@@ -1,0 +1,42 @@
+import type { Part } from '../../course'
+
+export const day3: Part[] = [
+  ['Operator and motion', [
+    { title: 'Delete a word', brief: 'Delete the repeated word with `dw`: operator d, motion w.', start: 'one#2',
+      text: 'write one one sentence', target: 'write one sentence', hint: 'The cursor is already on it. It takes two keys.', sol: 'dw' },
+    { title: 'Delete to the end', brief: 'Delete the whole comment, with the space before it.', lang: 'js', start: ' // r',
+      text: 'const limit = 10; // remove this later', target: 'const limit = 10;', hint: '`d$`, or just `D`.', sol: 'D' },
+    { title: 'Delete lines', brief: 'Delete the three log lines. One command does it.', lang: 'js', start: 'console',
+      text: 'const data = read();\nconsole.log(1);\nconsole.log(2);\nconsole.log(3);\nsave(data);', target: 'const data = read();\nsave(data);', hint: '`dd` deletes one line. With a number in front, it deletes several.', sol: '3dd' },
+    { title: 'Up to, not including', brief: 'Delete the arguments and leave the parentheses. The cursor is on the first one.', lang: 'js', start: 'a, b',
+      text: 'start(a, b, { mode: 1 });', target: 'start();', hint: 'Operator `d`, motion `t)`.', sol: 'dt)' },
+    { title: 'Change', brief: 'Change `var` to `const` with `cw`. Then change the value up to the `;`.', lang: 'js',
+      text: 'var port = 3000 + 80;', target: 'const port = 8080;', hint: '`cwconst`, `Esc`, go to the value with `f3` and use `ct;`.', sol: 'cwconst<Esc>f3ct;8080<Esc>' },
+    { title: 'Change the line', brief: 'Rewrite the body of the function with `cc`. The indentation stays.', lang: 'js', start: 'todo',
+      text: 'function name() {\n  // todo: return the full name\n}', target: 'function name() {\n  return "Ana";\n}', hint: '`cc` deletes the text of the line and puts you in Insert.', sol: 'ccreturn "Ana";<Esc>' },
+  ]],
+  ['Copy and paste', [
+    { title: 'Move a line', brief: 'Line 1 should be the last one. Cut it with `dd` and paste it with `p`.',
+      text: '3. serve\n1. boil the water\n2. brew the coffee', target: '1. boil the water\n2. brew the coffee\n3. serve', hint: '`dd`, go to the last line, `p` pastes below.', sol: 'ddGp' },
+    { title: 'Duplicate', brief: 'Duplicate the line with `yyp` and change the copy.', lang: 'js',
+      text: 'const height = 10;', target: 'const height = 10;\nconst width = 10;', hint: 'After `yyp`, the cursor is on the copy. `w` and `cw`.', sol: 'yypwcwwidth<Esc>' },
+    { title: 'Copy a piece', brief: 'Copy `config.port` and paste it in the empty spot on the second line.', lang: 'js', start: 'config',
+      text: 'open(config.port);\nnotify();', target: 'open(config.port);\nnotify(config.port);', hint: '`yt)` copies up to the parenthesis. On the other line, put the cursor on the `(` and use `p`.', sol: 'yt)jf(p' },
+    { title: 'Register zero', brief: 'Copy `user` from the first line and put it in place of `xxx` in the other two. Deleting does not touch register `0`.', lang: 'js', start: 'user',
+      text: 'const user = read();\ninsert(xxx);\nnotify(xxx);', target: 'const user = read();\ninsert(user);\nnotify(user);', hint: '`yw` would take the space too; `ye` does not. Delete with `dw` and paste with `"0P`.', sol: 'yejldw"0PjF(ldw"0P' },
+    { title: 'Reorder', brief: 'Put the imports in alphabetical order using only `dd`, `p` and `P`.', lang: 'js',
+      text: 'import c from "c";\nimport a from "a";\nimport b from "b";', target: 'import a from "a";\nimport b from "b";\nimport c from "c";', hint: 'Only one line is out of place.', sol: 'ddjp' },
+  ]],
+  ['The dot', [
+    { title: 'Do it once, repeat', brief: 'Put a `;` at the end of all four lines. Type `A;` only once.', lang: 'js',
+      text: 'open()\nread()\nclose()\nnotify()', target: 'open();\nread();\nclose();\nnotify();', hint: 'After `Esc`, `j.` on each line.', sol: 'A;<Esc>j.j.j.' },
+    { title: 'Delete bit by bit', brief: 'Delete the three extra words with `dw` and dots.', start: 'very',
+      text: 'this is very very very clear', target: 'this is clear', hint: '`dw..` does the same as `3dw`, without counting.', sol: 'dw..' },
+    { title: 'Aim and dot', brief: 'Change the commas to semicolons. `f,` finds, `r;` replaces, `;` finds the next one and `.` repeats.',
+      text: 'name,email,city,age', target: 'name;email;city;age', hint: '`f,r;` and then `;.` until the end.', sol: 'f,r;;.;.' },
+    { title: 'The same word', brief: 'Change `let` to `const` on the three lines where it appears.', lang: 'js',
+      text: 'let a = 1;\nlet b = 2;\n\nlet c = 3;', target: 'const a = 1;\nconst b = 2;\n\nconst c = 3;', hint: '`cwconst`, `Esc`, go down, back to the start with `0`, and `.`.', sol: 'cwconst<Esc>j0.2j0.' },
+    { title: 'A Markdown list', brief: 'Turn the lines into a list, with `- ` at the start of each one.',
+      text: 'rice\nbeans\ncoffee\nmilk\nbread', target: '- rice\n- beans\n- coffee\n- milk\n- bread', hint: '`I- `, `Esc` and then `j.`.', sol: 'I- <Esc>j.j.j.j.' },
+  ]],
+]

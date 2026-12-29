@@ -1,0 +1,40 @@
+import type { Part } from '../../course'
+
+export const day4: Part[] = [
+  ['Inside and around', [
+    { title: 'Change the word', brief: 'The cursor is in the middle of `data`. Change the whole word to `order` with `ciw`.', lang: 'js', start: 'ta =',
+      text: 'const data = fetch(id);', target: 'const order = fetch(id);', hint: 'No need to go to the start of the word.', sol: 'ciworder<Esc>' },
+    { title: 'Inside the quotes', brief: 'Change the whole message to `Done`. The cursor is at the start of the line. There is no need to move it.', lang: 'js',
+      text: 'notify("Something went wrong, try again");', target: 'notify("Done");', hint: '`ci"` finds the quotes ahead.', sol: 'ci"Done<Esc>' },
+    { title: 'Delete with the space', brief: 'Delete the word `really` without leaving two spaces.', start: 'ally',
+      text: 'this is really simple', target: 'this is simple', hint: '`daw`: around the word, the space goes too.', sol: 'daw' },
+    { title: 'The arguments', brief: 'Empty the parentheses and write `order`.', lang: 'js', start: 'b, c',
+      text: 'const total = calculate(a, b, c, { shipping: true });', target: 'const total = calculate(order);', hint: '`ci(` works from anywhere inside them.', sol: 'ci(order<Esc>' },
+    { title: 'Quotes and the dot', brief: 'Empty the three strings. Do one and repeat with `.`.', lang: 'js',
+      text: 'const name = "someone";\nconst email = "x@x.com";\nconst city = "somewhere";', target: 'const name = "";\nconst email = "";\nconst city = "";', hint: '`di"` and then `j.` on the others.', sol: 'di"j.j.' },
+  ]],
+  ['Blocks, tags and paragraphs', [
+    { title: 'Empty the function', brief: 'Change the whole body to `return 1;`. The cursor is in the middle of it.', lang: 'js', start: 'b = 2',
+      text: 'function calculate() {\n  const a = 1;\n  const b = 2;\n  const c = a * b;\n  return a + b + c;\n}', target: 'function calculate() {\n  return 1;\n}', hint: '`ci{` deletes the contents and leaves you on a line inside the block.', sol: 'ci{return 1;<Esc>' },
+    { title: 'The text of the tag', brief: 'Change the text of the button to `Save`.', lang: 'html', start: 'here',
+      text: '<div>\n  <button class="ok">Click here to submit</button>\n</div>', target: '<div>\n  <button class="ok">Save</button>\n</div>', hint: '`cit`: inside the tag.', sol: 'citSave<Esc>' },
+    { title: 'The whole tag', brief: 'Delete the whole `<span>`, with its contents.', lang: 'html', start: 'new',
+      text: '<h1>Shop<span class="badge">new</span></h1>', target: '<h1>Shop</h1>', hint: '`dat`: around the tag.', sol: 'dat' },
+    { title: 'Delete a paragraph', brief: 'Delete the debugging block and the blank line left over.', lang: 'js', start: 'dir(data)',
+      text: 'const data = read();\nconst n = data.length;\n\nconsole.log("here");\nconsole.dir(data);\nconsole.log(n);\n\nsave(data);', target: 'const data = read();\nconst n = data.length;\n\nsave(data);', hint: '`dap` works from any line of the paragraph.', sol: 'dap' },
+    { title: 'Move a paragraph', brief: 'The top block should come last. Cut it with `dap` and paste it at the end.',
+      text: 'Third: revise.\nNo rush.\n\nFirst: read.\nAll of it.\n\nSecond: write.\nQuickly.\n', target: 'First: read.\nAll of it.\n\nSecond: write.\nQuickly.\n\nThird: revise.\nNo rush.\n', hint: '`dap`, `G` and `p`.', sol: 'dapGp' },
+  ]],
+  ['Visual mode', [
+    { title: 'Select lines', brief: 'Select the three middle lines with `V` and delete them.', start: 'two',
+      text: 'one\ntwo\nthree\nfour\nfive', target: 'one\nfive', hint: '`V`, go down two with `2j`, `d`.', sol: 'V2jd' },
+    { title: 'Indent', brief: 'Indent the body of the function one level, with `>`.', lang: 'js', start: 'const a',
+      text: 'function f() {\nconst a = 1;\nconst b = 2;\nreturn a + b;\n}', target: 'function f() {\n  const a = 1;\n  const b = 2;\n  return a + b;\n}', hint: '`V2j` and `>`. Without Visual: `>2j`.', sol: '>2j' },
+    { title: 'In a column', brief: 'Comment all four lines at once: `Ctrl-v`, go down, `I`, write `// ` and `Esc`.', lang: 'js',
+      text: 'open();\nread();\nclose();\nnotify();', target: '// open();\n// read();\n// close();\n// notify();', hint: '`Ctrl-v`, `3j`, `I`. The uppercase `I` is the one that inserts on every line.', sol: '<C-v>3jI// <Esc>' },
+    { title: 'Change in a column', brief: 'Change `var` to `let` on the three lines, with a block.', lang: 'js',
+      text: 'var a = 1;\nvar b = 2;\nvar c = 3;', target: 'let a = 1;\nlet b = 2;\nlet c = 3;', hint: '`Ctrl-v`, `2j`, `e` widens it to the end of the word, `c` changes it.', sol: '<C-v>2jeclet<Esc>' },
+    { title: 'Paste over', brief: 'Copy `total` and paste it **over** `value`, selecting it first with `viw`.', lang: 'js', start: 'total',
+      text: 'const total = sum();\ndisplay(value);', target: 'const total = sum();\ndisplay(total);', hint: '`yiw`, go to `value`, `viwp`.', sol: 'yiwjf(lviwp' },
+  ]],
+]
