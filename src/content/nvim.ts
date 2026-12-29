@@ -17,6 +17,10 @@ export const lessonEdits: Record<string, [from: string, to: string][]> = {
   '2-3': [
     ['| `G` | vai para a última linha\n', '| `G` | vai para a última linha\n\n> No Neovim, gg, G e dd mantêm a coluna do cursor. No Vim, eles levam ao começo do texto da linha. O curso liga a opção startofline, que segue o Vim. Para ter o mesmo no seu Neovim, use :set startofline.\n'],
   ],
+  '4-3': [
+    ['Neste editor, o texto aparece em todas as linhas enquanto você digita. No Vim original, aparece só na primeira e é aplicado às outras quando você aperta `Esc`.',
+      'Enquanto você digita, o texto aparece só na primeira linha. Ele é aplicado às outras quando você aperta `Esc`.'],
+  ],
   '5-2': [
     ['O texto antigo é uma expressão regular. As sintaxes diferem em alguns pontos:', 'O texto antigo é uma expressão regular, com uma sintaxe própria do Vim:'],
     ['Este editor usa a sintaxe do JavaScript, com `(`, `)` e `+`. O Vim original pede `\\(`, `\\)` e `\\+`. Se o padrão começar com `\\v`, o Vim aceita os símbolos sem a barra.',

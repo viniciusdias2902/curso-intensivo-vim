@@ -16,6 +16,10 @@ export const lessonEdits: Record<string, [from: string, to: string][]> = {
   '2-3': [
     ['| `G` | goes to the last line\n', '| `G` | goes to the last line\n\n> In Neovim, gg, G and dd keep the cursor column. In Vim, they go to the start of the text in the line. The course turns on the startofline option, which follows Vim. To have the same in your Neovim, use :set startofline.\n'],
   ],
+  '4-3': [
+    ['In this editor, the text appears on every line as you type. In the original Vim, it appears only on the first one and is applied to the others when you press `Esc`.',
+      'While you type, the text appears only on the first line. It is applied to the others when you press `Esc`.'],
+  ],
   '5-2': [
     ['The old text is a regular expression. The syntaxes differ in a few points:', 'The old text is a regular expression, with a syntax of its own in Vim:'],
     ['This editor uses the JavaScript syntax, with `(`, `)` and `+`. The original Vim asks for `\\(`, `\\)` and `\\+`. If the pattern starts with `\\v`, Vim accepts the symbols without the backslash.',

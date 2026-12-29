@@ -31,7 +31,7 @@ export const day4: Part[] = [
     { title: 'Indentar', brief: 'Indente o corpo da função um nível, com `>`.', lang: 'js', start: 'const a',
       text: 'function f() {\nconst a = 1;\nconst b = 2;\nreturn a + b;\n}', target: 'function f() {\n  const a = 1;\n  const b = 2;\n  return a + b;\n}', hint: '`V2j` e `>`. Sem Visual: `>2j`.', sol: '>2j' },
     { title: 'Em coluna', brief: 'Comente as quatro linhas ao mesmo tempo: `Ctrl-v`, desça, `I`, escreva `// ` e `Esc`.', lang: 'js',
-      text: 'abrir();\nler();\nfechar();\navisar();', target: '// abrir();\n// ler();\n// fechar();\n// avisar();', hint: '`Ctrl-v`, `3j`, `I`. O `I` maiúsculo é o que insere em todas.', sol: '<C-v>3jI// <Esc>' },
+      text: 'abrir();\nler();\nfechar();\navisar();', target: '// abrir();\n// ler();\n// fechar();\n// avisar();', hint: '`Ctrl-v`, `3j`, `I`. O `I` maiúsculo é o que insere em todas. No Vim, as outras linhas só mudam depois do `Esc`.', sol: '<C-v>3jI// <Esc>' },
     { title: 'Trocar em coluna', brief: 'Troque `var` por `let` nas três linhas, com um bloco.', lang: 'js',
       text: 'var a = 1;\nvar b = 2;\nvar c = 3;', target: 'let a = 1;\nlet b = 2;\nlet c = 3;', hint: '`Ctrl-v`, `2j`, `e` alarga até o fim da palavra, `c` troca.', sol: '<C-v>2jeclet<Esc>' },
     { title: 'Colar por cima', brief: 'Copie `total` e cole **sobre** `valor`, selecionando antes com `viw`.', lang: 'js', start: 'total',

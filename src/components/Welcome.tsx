@@ -50,7 +50,7 @@ export function Welcome() {
         <Link to="/pdf" tabIndex={-1} aria-hidden="true"><div className="book book-cover"><Cover /></div></Link>
         <div>
           <h2>{tr('O curso também é um livro', 'The course is also a book')}</h2>
-          <p>{tr('Um PDF gratuito com o texto das lições, exemplos com antes e depois, exercícios resolvidos e o cheatsheet no fim. Tem 61 páginas pequenas, boas de ler no celular ou no tablet.', 'A free PDF with the text of the lessons, examples with before and after, solved exercises and the cheatsheet at the end. It has 61 small pages, easy to read on a phone or tablet.')}</p>
+          <p>{tr('Um PDF gratuito com o texto das lições, exemplos com antes e depois, exercícios resolvidos e o cheatsheet no fim. Tem cerca de 60 páginas pequenas, boas de ler no celular ou no tablet.', 'A free PDF with the text of the lessons, examples with before and after, solved exercises and the cheatsheet at the end. It has about 60 small pages, easy to read on a phone or tablet.')}</p>
           <p>{tr('Você escolhe entre 18 temas.', 'You can pick one of 18 themes.')}</p>
           <Link className="go quiet" to="/pdf">{tr('Baixar o PDF', 'Download the PDF')}</Link>
         </div>

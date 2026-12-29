@@ -31,7 +31,7 @@ export const day4: Part[] = [
     { title: 'Indent', brief: 'Indent the body of the function one level, with `>`.', lang: 'js', start: 'const a',
       text: 'function f() {\nconst a = 1;\nconst b = 2;\nreturn a + b;\n}', target: 'function f() {\n  const a = 1;\n  const b = 2;\n  return a + b;\n}', hint: '`V2j` and `>`. Without Visual: `>2j`.', sol: '>2j' },
     { title: 'In a column', brief: 'Comment all four lines at once: `Ctrl-v`, go down, `I`, write `// ` and `Esc`.', lang: 'js',
-      text: 'open();\nread();\nclose();\nnotify();', target: '// open();\n// read();\n// close();\n// notify();', hint: '`Ctrl-v`, `3j`, `I`. The uppercase `I` is the one that inserts on every line.', sol: '<C-v>3jI// <Esc>' },
+      text: 'open();\nread();\nclose();\nnotify();', target: '// open();\n// read();\n// close();\n// notify();', hint: '`Ctrl-v`, `3j`, `I`. The uppercase `I` is the one that inserts on every line. In Vim, the other lines only change after `Esc`.', sol: '<C-v>3jI// <Esc>' },
     { title: 'Change in a column', brief: 'Change `var` to `let` on the three lines, with a block.', lang: 'js',
       text: 'var a = 1;\nvar b = 2;\nvar c = 3;', target: 'let a = 1;\nlet b = 2;\nlet c = 3;', hint: '`Ctrl-v`, `2j`, `e` widens it to the end of the word, `c` changes it.', sol: '<C-v>2jeclet<Esc>' },
     { title: 'Paste over', brief: 'Copy `total` and paste it **over** `value`, selecting it first with `viw`.', lang: 'js', start: 'total',
