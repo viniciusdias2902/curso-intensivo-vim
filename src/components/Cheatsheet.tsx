@@ -66,7 +66,8 @@ const everything = [
 ]
 
 function Results({ query }: { query: string }) {
-  const q = flat(query)
+  // Os textos dizem "apaga" e "copia": quem procura "apagar" ou "copiar" também precisa achar.
+  const q = flat(query).replace(/([a-z]{2}[aeio])r$/, '$1')
   const found = everything.filter(r => flat(r.key).includes(q) || flat(r.about).includes(q) || flat(r.where).includes(q))
   if (!found.length) return <p role="status" className="none">Nenhum comando com “{query}”. Tente outra palavra, como apagar, linha ou copiar.</p>
   return (
