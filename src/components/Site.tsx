@@ -25,6 +25,7 @@ export function Site({ title, children }: { title?: string; children: ReactNode 
           <Link to="/pratica">{tr('Prática', 'Practice')}</Link>
           <Link to="/cheatsheet">Cheatsheet</Link>
           <Link to="/neovim">Neovim</Link>
+          <Link to="/pdf">PDF</Link>
           <Link to="/perguntas">{tr('Perguntas', 'Questions')}</Link>
           <span className="tools"><LangButton /><ThemeButton /></span>
         </div>

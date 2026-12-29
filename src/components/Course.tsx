@@ -52,6 +52,7 @@ export function Course() {
             </li>
           ))}
         </ol>
+        <p className="after">{tr('Prefere ler em um livro?', 'Would you rather read a book?')} <Link to="/pdf">{tr('Baixe o curso em PDF', 'Download the course as a PDF')}</Link>.</p>
         <p className="after">{tr('Já fez o curso?', 'Already done the course?')} <Link to="/pratica/dias">{tr('Refaça os exercícios de um dia', 'Redo the exercises of one day')}</Link>{tr(', sem o texto das lições.', ', without the lesson text.')}</p>
       </main>
     </Site>

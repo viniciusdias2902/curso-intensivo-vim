@@ -5,6 +5,7 @@ import { lessonDone, lessons } from '../content/course'
 import { games } from '../content/practice'
 import { resources } from '../content/resources'
 import { progress } from '../core/progress'
+import { Cover } from './Cover'
 import { Icon } from './Icon'
 import { Keyboard, learned } from './Keyboard'
 import { CommandMap } from './Map'
@@ -45,6 +46,16 @@ export function Welcome() {
         </div>
       </section>
 
+      <section className="paperback">
+        <Link to="/pdf" tabIndex={-1} aria-hidden="true"><div className="book book-cover"><Cover /></div></Link>
+        <div>
+          <h2>{tr('O curso também é um livro', 'The course is also a book')}</h2>
+          <p>{tr('Um PDF gratuito com o texto das lições, exemplos com antes e depois, exercícios resolvidos e o cheatsheet no fim. Tem 61 páginas pequenas, boas de ler no celular ou no tablet.', 'A free PDF with the text of the lessons, examples with before and after, solved exercises and the cheatsheet at the end. It has 61 small pages, easy to read on a phone or tablet.')}</p>
+          <p>{tr('Você escolhe entre 18 temas, em português ou em inglês.', 'Pick one of 18 themes, in English or Portuguese.')}</p>
+          <Link className="go quiet" to="/pdf">{tr('Baixar o PDF', 'Download the PDF')}</Link>
+        </div>
+      </section>
+
       <section className="others">
         <div className="nvim">
           <h2>{tr('Dentro do seu Neovim', 'Inside your Neovim')}</h2>
@@ -78,9 +89,9 @@ export function Welcome() {
         <ul className="resources">
           {resources.map(r => (
             <li key={r.title}>
-              {r.to ? <Link to={r.to}>{r.title}</Link> : r.href ? <a href={r.href} target="_blank" rel="noreferrer">{r.title}</a> : <b>{r.title}</b>}
+              {r.href ? <a href={r.href} target="_blank" rel="noreferrer">{r.title}</a> : <b>{r.title}</b>}
               <span>{r.about}</span>
-              {!r.to && !r.href && <em>{tr('em breve', 'coming soon')}</em>}
+              {!r.href && <em>{tr('em breve', 'coming soon')}</em>}
             </li>
           ))}
         </ul>

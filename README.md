@@ -30,7 +30,7 @@ O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `
 
 O tema padrão é o Modus Vivendi, ou o Modus Operandi se o sistema estiver no modo claro. O botão no alto da página ou `Espaço c`, dentro do curso, abrem a lista com 18 temas: Monokai, Dracula, Gruvbox, Solarized, Nord, One, Tokyo Night, Catppuccin, Rosé Pine e o Grafite, feito para este curso. `:colorscheme dracula` também funciona.
 
-O curso também existe em [PDF](https://vim.viniciusdias.tech/#/pdf), em português e em inglês, para baixar em qualquer um dos temas.
+O curso também existe como um livro curto em [PDF](https://vim.viniciusdias.tech/#/pdf), em português e em inglês, para baixar em qualquer um dos temas.
 
 O site, os exercícios e a versão para Neovim estão em português e em inglês. O idioma inicial é o do sistema. O botão no alto da página ou `Espaço o`, dentro do curso, trocam.
 

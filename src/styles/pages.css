@@ -23,6 +23,9 @@
 .browser img { width: 100%; height: auto; border-radius: 12px; display: block; }
 .browser p { margin-top: 14px; color: var(--soft); }
 .browser .more, .others .more { margin-top: 22px; }
+.paperback { display: grid; grid-template-columns: auto 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 96px; }
+.paperback > a { color: inherit; text-decoration: none; }
+.paperback > div > p { max-width: 52ch; margin-top: 14px; color: var(--soft); } .paperback .go { margin-top: 24px; }
 .others { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 72px); margin-top: 96px; }
 .others p { margin-top: 12px; color: var(--soft); }
 .why { margin-top: 96px; } .why p { margin-top: 12px; color: var(--soft); } .why .more { margin-top: 18px; }
@@ -46,7 +49,7 @@
 .download li i { flex: none; display: flex; gap: 4px; padding: 6px 7px; border-radius: 6px; box-shadow: 0 0 0 1px var(--edge); }
 .download li b { width: 10px; height: 10px; border-radius: 50%; }
 .book-cover { zoom: .62; overflow: hidden; margin: 0; border-radius: 10px; box-shadow: 0 0 0 1.5px var(--edge); }
-@media (max-width: 860px) { .download { grid-template-columns: 1fr; } .book-cover { zoom: .42; } }
+@media (max-width: 860px) { .download, .paperback { grid-template-columns: 1fr; } .book-cover { zoom: .42; } }
 
 /* teclado */
 .keyboard { container-type: inline-size; }
@@ -150,7 +153,7 @@ button.cap:hover { background: var(--key-up); } button.cap.on:hover { background
   .column .key { flex-direction: column; justify-content: center; gap: 5px; min-height: 70px; padding: 9px 4px; font-size: 14px; text-align: center; }
   .column > div { padding: 4px 0; } .column kbd { font-size: 23px; }
   .browser, .others, .games, .table-top, .tables, .table.wide dl { grid-template-columns: 1fr; }
-  .browser, .others, .soon, .known, .why { margin-top: 72px; }
+  .browser, .paperback, .others, .soon, .known, .why { margin-top: 72px; }
   .days ul { grid-template-columns: 1fr; gap: 10px; }
   .today { grid-template-columns: 1fr; }
   .resources li { grid-template-columns: 1fr auto; } .resources li span { grid-column: 1 / -1; grid-row: 2; }
