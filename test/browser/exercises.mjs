@@ -1,9 +1,11 @@
 // Digita a solução de referência de cada exercício e de cada jogo num Chrome de verdade
 // e confere que ele termina. Uso: node test/browser/exercises.mjs [lição | jogos]
+// IDIOMA=en testa os exercícios em inglês.
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
 
-const only = process.argv[2]
+const only = process.argv[2], english = process.env.IDIOMA === 'en', locale = english ? 'en-US' : 'pt-BR'
+const won = english ? 'You used the same solution as the reference' : 'Você usou a mesma solução da referência'
 const server = await createServer({ server: { port: 5199 }, logLevel: 'error' })
 await server.listen()
 const url = server.resolvedUrls.local[0]
@@ -15,7 +17,7 @@ const named = { Esc: 'Escape', CR: 'Enter', Space: 'Space', BS: 'Backspace', Tab
 
 /** Cada parte roda no seu próprio contexto, então podem correr juntas. */
 async function part(work) {
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, locale })).newPage()
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => m.type() === 'error' && errors.push(m.text() + ' ' + m.location().url))
   const press = t => {
@@ -54,7 +56,7 @@ const day = d => part(async ({ page, type, settle, state, over }) => {
       if (!s.over) fail(e.id, `não fechou com ${e.sol}\n    texto: ${JSON.stringify(s.text.slice(0, 300))}\n    alvo:  ${JSON.stringify(e.target?.slice(0, 300))}\n    ${(await page.locator('#tasks li').allTextContents()).join(' | ')} [${await page.locator('#tasks li.ok').count()} ok] ${await page.locator('#echo').innerText()} ${await page.locator('.count').innerText()}`)
       // insertText não gera keydown, então acentos contam a menos aqui.
       // Acentos entram por insertText, sem tecla, então só as soluções sem eles são comparadas.
-      else if (/^[\x20-\x7e]*$/.test(e.sol) && e.id !== '1-2-4' && !await page.locator('text=Você usou a mesma solução da referência').waitFor({ timeout: 2000 }).then(() => true, () => false)) fail(e.id, 'as teclas registradas não são as digitadas: ' + await page.locator('.mine').innerText({ timeout: 500 }).catch(() => ''))
+      else if (/^[\x20-\x7e]*$/.test(e.sol) && e.id !== '1-2-4' && !await page.locator('text=' + won).waitFor({ timeout: 2000 }).then(() => true, () => false)) fail(e.id, 'as teclas registradas não são as digitadas: ' + await page.locator('.mine').innerText({ timeout: 500 }).catch(() => ''))
       else if (s.keys > (await page.evaluate(s => curso.tokens(s).length, e.sol))) fail(e.id, `contou ${s.keys} teclas`)
     }
   }

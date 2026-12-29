@@ -29,9 +29,9 @@ async function soon(check, ms = 5000) {
     await new Promise(r => setTimeout(r, 50))
   }
 }
-async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved } = {}) {
+async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved, locale = 'pt-BR' } = {}) {
   await enter()
-  const ctx = await browser.newContext({ viewport, colorScheme: name === 'tema' ? 'light' : 'dark' })
+  const ctx = await browser.newContext({ viewport, locale, colorScheme: name === 'tema' ? 'light' : 'dark' })
   if (saved) await ctx.addInitScript(s => localStorage.getItem('vim-em-sete-dias') ?? localStorage.setItem('vim-em-sete-dias', s), JSON.stringify(saved))
   const page = await ctx.newPage()
   // LENTO=6 deixa o navegador seis vezes mais lento, para achar testes que dependem de sorte.
@@ -114,18 +114,40 @@ await Promise.all([
     await h.keys('i', 'x'); assert.match((await h.st()).text, /x/, 'o foco volta para o editor')
     await h.keys('Escape', 'Space', 'c', 'g', 'Enter'); await is('modus-vivendi', 'seguir o sistema')
   }),
-  scene('handbook', async h => {
-    const { page } = h, go = page.locator('.handbook .go')
-    await h.visit('/inicio'); await page.locator('.resources a').first().click(); assert.equal(await h.at(), '/handbook')
+  scene('pdf', async h => {
+    const { page } = h, go = page.locator('.download .go').first()
+    const other = page.locator('.download .go.quiet')
+    await h.visit('/inicio'); await page.locator('.resources a').first().click(); assert.equal(await h.at(), '/pdf')
     assert.match(await go.textContent(), /Modus Vivendi/)
-    const links = await page.locator('.handbook a[download]').evaluateAll(all => all.map(a => a.getAttribute('href')))
-    assert.equal(new Set(links).size, 18); assert.equal(await go.getAttribute('href'), 'livro/handbook-de-vim-modus-vivendi.pdf')
+    const links = await page.locator('.download a[download]').evaluateAll(all => all.map(a => a.getAttribute('href')))
+    assert.equal(new Set(links).size, 19); assert.equal(await go.getAttribute('href'), 'livro/curso-intensivo-de-vim-modus-vivendi.pdf'); assert.equal(await other.getAttribute('href'), 'livro/vim-crash-course-modus-vivendi.pdf')
     await page.evaluate(() => document.activeElement.blur())
-    await h.keys('j', 'j'); assert.ok(await page.evaluate(() => document.activeElement.matches('.handbook li a')), 'j chega aos temas')
-    await h.shot('handbook')
+    await h.keys('j', 'j'); assert.ok(await page.evaluate(() => document.activeElement.matches('.download li a')), 'j chega aos temas')
+    await h.shot('pdf')
     await page.setViewportSize({ width: 320, height: 700 }); await h.wait()
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'cabe em 320px'); await h.shot('handbook-320'); assert.ok(await page.evaluate(() => document.querySelector('.handbook h1').getBoundingClientRect().left >= 12), 'tem margem')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'cabe em 320px'); await h.shot('pdf-320'); assert.ok(await page.evaluate(() => document.querySelector('.download h1').getBoundingClientRect().left >= 12), 'tem margem')
   }),
+  scene('idioma', async h => {
+    const { page } = h, lang = () => page.evaluate(() => document.documentElement.lang), brand = () => page.locator('.brand-link').innerText()
+    await h.visit('/inicio'); assert.equal(await lang(), 'en', 'segue o idioma do sistema'); assert.equal(await brand(), 'Vim Crash Course'); assert.equal(await page.title(), 'Vim Crash Course'); await h.shot('inicio-en')
+    await page.locator('.browser img[src*="/en/"]').waitFor({ state: 'attached' })
+    // Nada de português nas páginas nem nas lições.
+    for (const path of ['/inicio', '/', '/pratica', '/pratica/dias', '/cheatsheet', '/cheatsheet/treino', '/neovim', '/perguntas', '/pdf']) {
+      await h.visit(path); const text = await page.locator('.site').innerText()
+      assert.doesNotMatch(text.replace(/Vinícius|Rosé/g, ''), /[ãõçáéíóú]|\b(não|uma|você|para|lição)\b/i, path)
+    }
+    await h.visit('/cheatsheet'); for (const word of ['delete', 'copy', 'line']) { await page.locator('input[type=search]').fill(word); assert.ok(await page.locator('.results li').count(), 'acha ' + word) }
+    await h.open('/licao/1-1'); assert.match(await page.locator('#reader').innerText(), /An editor with modes/); assert.match(await page.locator('.task').innerText(), /Enter, write, leave/); await h.shot('licao-en')
+    await h.keys('Control+w', 'l'); await h.type('iHello, '); await h.keys('Escape'); assert.match(await page.locator('.task').innerText(), /same solution as the reference/)
+    // Trocar no editor e nas páginas. A escolha fica guardada e o progresso continua.
+    await h.keys('Control+w', 'h', 'Space'); await page.keyboard.press('o'); await page.waitForFunction(() => document.documentElement.lang === 'pt-BR'); await page.locator('#reader').waitFor(); await h.wait()
+    assert.match(await page.locator('#reader').innerText(), /Um editor com modos/); assert.equal(await h.at(), '/licao/1-1')
+    await h.visit('/'); assert.match(await page.locator('header p').innerText(), /^1 de 100/); await page.reload(); assert.equal(await lang(), 'pt-BR')
+    await page.locator('.lang').click(); await page.waitForFunction(() => document.documentElement.lang === 'en'); assert.match(await page.locator('header p').innerText(), /^1 of 100/)
+    // Também só com o teclado: k no alto da página sobe para as abas e l chega ao botão.
+    await page.locator('.course').waitFor(); await h.keys('g', 'g', 'k'); await h.keys('5', 'l'); await h.wait()
+    assert.ok(await page.evaluate(() => document.activeElement.matches('.lang')), 'os motions chegam ao botão: ' + await page.evaluate(() => document.activeElement.outerHTML)); await page.keyboard.press('Enter'); await page.waitForFunction(() => document.documentElement.lang === 'pt-BR')
+  }, { locale: 'en-US' }),
   scene('motions', async h => {
     const { page } = h, on = () => page.evaluate(() => document.activeElement.innerText?.replace(/\s+/g, ' ').trim() ?? ''), y = () => page.evaluate(() => scrollY)
     await h.visit('/'); await h.keys('g', 'g', 'j'); assert.match(await on(), /Começar/)
@@ -175,14 +197,14 @@ await Promise.all([
     await h.keys('Space', 'i'); await page.locator('.course').waitFor()
     await page.keyboard.press('Enter'); await h.wait(); assert.equal(await h.at(), '/licao/2-1', 'Enter abre a próxima lição')
   }, { saved: { done: { ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => ['1-1-' + (i + 1), 9])), ...Object.fromEntries(Array.from({ length: 4 }, (_, i) => ['1-2-' + (i + 1), 9])), ...Object.fromEntries(Array.from({ length: 5 }, (_, i) => ['1-3-' + (i + 1), 9])), '2-1-1': 9, '2-2-1': 9, '2-2-2': 9, '2-2-3': 9, '2-2-4': 9 } } }),
-  scene('larguras', async h => {
-    for (const path of ['/inicio', '/', '/pratica', '/pratica/dias', '/cheatsheet', '/cheatsheet/treino', '/neovim', '/perguntas']) for (const width of [320, 390, 768, 1024, 1181, 1440, 2200]) {
+  ...['pt-BR', 'en-US'].map(locale => scene('larguras-' + locale, async h => {
+    for (const path of ['/inicio', '/', '/pratica', '/pratica/dias', '/cheatsheet', '/cheatsheet/treino', '/neovim', '/perguntas', '/pdf']) for (const width of [320, 390, 768, 1024, 1181, 1440, 2200]) {
       await h.page.setViewportSize({ width, height: 800 }); await h.visit(path)
       assert.ok(await h.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${path} em ${width} não rola para o lado`)
       const cut = await h.page.evaluate(() => [...document.querySelectorAll('.key, .go, .site > nav > div')].filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.innerText))
       assert.deepEqual(cut, [], `${path} em ${width} não corta texto`)
     }
-  }),
+  }, { locale })),
   scene('neovim', async h => {
     // O manual é um site comum: rola com o teclado e o mouse, seleciona, copia e tem links por seção.
     const { page } = h, ctrl = process.platform === 'darwin' ? 'Meta+' : 'Control+'

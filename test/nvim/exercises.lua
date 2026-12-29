@@ -1,12 +1,16 @@
 -- Digita a solução de referência de cada exercício e de cada jogo no curso aberto em um Neovim de verdade.
 -- Uso: nvim --clean -l test/nvim/exercises.lua [4-1 | golfe | jogos | interface]
+-- CURSO_IDIOMA=en testa o curso em inglês. Cada idioma tem a sua pasta de dados, então os dois podem correr juntos.
 local root = vim.fs.normalize(vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p:h:h:h'))
 local shard, shards = tonumber(vim.env.SHARD), 6
+vim.env.CURSO_IDIOMA = vim.env.CURSO_IDIOMA or 'pt'
+local english = vim.env.CURSO_IDIOMA == 'en'
+local function tr(pt, en) return english and en or pt end
 
 -- Sem SHARD, este processo só divide o trabalho.
 if not shard then
   local temp, procs, bad = vim.fn.tempname(), {}, false
-  local env = { XDG_CONFIG_HOME = root, NVIM_APPNAME = 'nvim', XDG_DATA_HOME = root .. '/node_modules/.cache/curso-nvim', XDG_STATE_HOME = temp, XDG_CACHE_HOME = temp }
+  local env = { XDG_CONFIG_HOME = root, NVIM_APPNAME = 'nvim', XDG_DATA_HOME = root .. '/node_modules/.cache/curso-nvim' .. tr('', '-en'), XDG_STATE_HOME = temp, XDG_CACHE_HOME = temp }
   -- A primeira abertura baixa o snacks. Depois disso as outras podem correr juntas.
   local function run(i) return vim.system({ vim.v.progpath, '--clean', '-l', root .. '/test/nvim/exercises.lua', arg[1] or '' },
     { text = true, env = vim.tbl_extend('force', env, { SHARD = tostring(i) }) }) end
@@ -27,7 +31,7 @@ if not shard then
     io.write('::error title=Neovim::', (table.concat(out, '\n'):sub(1, 30000):gsub('%%', '%%25'):gsub('\r', ''):gsub(' +\n', '\n'):gsub('\n', '%%0A')), '\n')
     io.stdout:flush()
   end
-  print(bad and '\n✗ há falhas' or '\n✓ tudo certo no Neovim ' .. tostring(vim.version()))
+  print(bad and '\n✗ há falhas' or '\n✓ tudo certo em ' .. tr('português', 'inglês') .. ' no Neovim ' .. tostring(vim.version()))
   os.exit(bad and 1 or 0)
 end
 
@@ -69,7 +73,7 @@ if shard == 0 then
   local wrong = lua([[
     local data, tasks, out = require('curso.data'), require('curso.tasks'), {}
     for _, l in ipairs(data.lessons) do for _, ex in ipairs(l.exercises) do
-      if ex.tasks and #ex.tasks ~= #(tasks[ex.id] or {}) then out[#out + 1] = ex.id end
+      if ex.tasks and #ex.tasks ~= #(tasks(ex.id) or {}) then out[#out + 1] = ex.id end
     end end
     return out]])
   for _, id in ipairs(wrong) do fail(id, 'número de tarefas diferente em tasks.lua') end
@@ -94,12 +98,12 @@ if shard == 0 then
     return d.done.a == 3 and d.done.b == 7 and d.done.c == 2 and d.best60.g == 9]]))
   -- O teste anterior pode ter deixado outro tema guardado.
   lua([[vim.cmd('Curso tema auto')]])
-  expect('o índice aparece', screen():find('Curso intensivo de Vim', 1, true))
+  expect('o índice aparece', screen():find(tr('Curso intensivo de Vim', 'Vim Crash Course'), 1, true))
   rq('nvim_input', '<CR>'); vim.wait(150)
-  expect('Enter abre a primeira lição', screen():find('Um editor com modos', 1, true) and screen():find('Entrar, escrever, sair', 1, true))
+  expect('Enter abre a primeira lição', screen():find(tr('Um editor com modos', 'An editor with modes'), 1, true) and screen():find(tr('Entrar, escrever, sair', 'Enter, write, leave'), 1, true))
   rq('nvim_input', '<C-w>l'); vim.wait(50)
   rq('nvim_input', ' '); vim.wait(100)
-  expect('Espaço abre o menu', screen():find('explorador', 1, true))
+  expect('Espaço abre o menu', screen():find(tr('explorador', 'explorer'), 1, true))
   rq('nvim_input', 'c'); vim.wait(100)
   expect('Espaço c abre os temas', screen():find('Gruvbox Dark', 1, true))
   rq('nvim_input', 'j'); vim.wait(100)
@@ -121,15 +125,15 @@ if shard == 0 then
   expect('o nome antigo continua valendo', lua([[return vim.g.colors_name]]) == 'modus-vivendi')
   rq('nvim_input', ' '); vim.wait(100)
   rq('nvim_input', 'd'); vim.wait(100)
-  expect('Espaço d mostra a dica', screen():find('A cor da barra muda', 1, true))
+  expect('Espaço d mostra a dica', screen():find(tr('A cor da barra muda', 'The bar changes color'), 1, true))
   expect('o menu não conta como tecla', lua(state).keys == 0)
-  type_keys('iOlá, '); vim.wait(60)
+  type_keys(tr('iOlá, ', 'iHello, ')); vim.wait(60)
   expect('a barra mostra INSERT', screen():find('INSERT', 1, true))
-  expect('avisa que falta o Esc', screen():find('Falta voltar ao modo Normal', 1, true))
+  expect('avisa que falta o Esc', screen():find(tr('Falta voltar ao modo Normal', 'go back to Normal mode'), 1, true))
   type_keys('<Esc>'); over(500)
-  expect('termina com o Esc', screen():find('Feito em 7 teclas', 1, true))
+  expect('termina com o Esc', screen():find(tr('Feito em 7 teclas', 'Done in 9 keys'), 1, true))
   rq('nvim_input', '<CR>'); vim.wait(150)
-  expect('Enter vai ao próximo', screen():find('Apagar sem entrar no Insert', 1, true))
+  expect('Enter vai ao próximo', screen():find(tr('Apagar sem entrar no Insert', 'Delete without entering Insert'), 1, true))
   rq('nvim_input', ':q<CR>'); vim.wait(150)
   expect(':q não fecha o curso', screen():find('vvim', 1, true))
   expect('a linha de comando não cresce', lua('return vim.o.cmdheight') == 1)
@@ -141,27 +145,36 @@ if shard == 0 then
   lua([[require('curso').go('/licao/1-3')]]); vim.wait(200)
   rq('nvim_input', '<C-w>l'); vim.wait(50)
   type_keys('$a;<Esc>jA;<Esc>'); over(500); vim.wait(100)
-  expect('mostra a solução da pessoa', screen():find('Sua solução  $ a;<Esc> j A;<Esc>', 1, true))
-  expect('e a de referência', screen():find('Referência   A;<Esc> j A;<Esc>', 1, true))
-  expect('e o que muda', screen():find('No lugar de $ a;<Esc>', 1, true) and screen():find('1 tecla a menos', 1, true))
+  expect('mostra a solução da pessoa', screen():find(tr('Sua solução  $ a;<Esc> j A;<Esc>', 'Your solution  $ a;<Esc> j A;<Esc>'), 1, true))
+  expect('e a de referência', screen():find(tr('Referência   A;<Esc> j A;<Esc>', 'Reference      A;<Esc> j A;<Esc>'), 1, true))
+  expect('e o que muda', screen():find(tr('No lugar de $ a;<Esc>', 'Instead of $ a;<Esc>'), 1, true) and screen():find(tr('1 tecla a menos', '1 key fewer'), 1, true))
   lua([[require('curso').go('/pratica/dias/3')]]); vim.wait(250)
-  expect('o dia abre sem o texto', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]) and screen():find('1 de %d+ · lição 3%.1'))
+  expect('o dia abre sem o texto', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]) and screen():find(tr('1 de %d+ · lição 3%.1', '1 of %d+ · lesson 3%.1')))
   rq('nvim_input', ' n'); vim.wait(200)
-  expect('Espaço n pula', screen():find('2 de %d+ · lição 3%.1'))
+  expect('Espaço n pula', screen():find(tr('2 de %d+ · lição 3%.1', '2 of %d+ · lesson 3%.1')))
   rq('nvim_input', ' t'); vim.wait(200)
-  expect('Espaço t mostra as lições do dia', screen():find('Escolher outro dia', 1, true))
+  expect('Espaço t mostra as lições do dia', screen():find(tr('Escolher outro dia', 'Pick another day'), 1, true))
   lua([[local c = require('curso') c.activity:go(#c.activity.list) c.activity:next()]]); vim.wait(250)
-  expect('depois do último volta à lista, no mesmo dia', vim.trim(lua('return vim.api.nvim_get_current_line()')):find('Dia 3', 1, true))
+  expect('depois do último volta à lista, no mesmo dia', vim.trim(lua('return vim.api.nvim_get_current_line()')):find(tr('Dia 3', 'Day 3'), 1, true))
   lua([[require('curso').go('/licao/6-1')]]); vim.wait(300)
   expect('em projeto o texto dá lugar', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]))
   rq('nvim_input', ' t'); vim.wait(200)
-  expect('Espaço t traz o texto', screen():find('Abrir, salvar, sair', 1, true))
+  expect('Espaço t traz o texto', screen():find(tr('Abrir, salvar, sair', 'Open, save, quit'), 1, true))
   rq('nvim_input', ' t'); vim.wait(200)
   rq('nvim_input', 'dd:q<CR>'); vim.wait(200)
   expect(':q recusa perder mudanças', lua([[local s = require('curso.screen') return s.valid(s.edit) and vim.fn.execute('messages'):find('E37') ~= nil]]))
   for _, path in ipairs { '/pratica', '/cola', '/livre', '/pratica/revisao', '/pratica/dias', '/pratica/dias/6', '/pratica/golfe', '/pratica/projeto', '/licao/7-3', '/' } do
     local ok, e = pcall(lua, [[require('curso').go(...)]], path); vim.wait(250); if not ok then fail(path, e .. screen()) end
   end
+  -- O menu troca o idioma na hora e o comando volta ao de antes.
+  local saved = lua([[local f = vim.fn.stdpath('data') .. '/idioma' return vim.fn.filereadable(f) == 1 and vim.fn.readfile(f) or false]])
+  lua([[require('curso').go('/licao/1-1')]]); vim.wait(200)
+  rq('nvim_input', ' '); vim.wait(100); rq('nvim_input', 'o'); vim.wait(300)
+  expect('Espaço o troca o idioma', screen():find(tr('An editor with modes', 'Um editor com modos'), 1, true) and lua([[return vim.fn.readfile(vim.fn.stdpath('data') .. '/idioma')[1] ]]) == tr('en', 'pt'))
+  lua([[vim.cmd('Curso idioma ' .. ...)]], tr('pt', 'en')); vim.wait(200)
+  expect(':Curso idioma também', screen():find(tr('Um editor com modos', 'An editor with modes'), 1, true))
+  lua([[local f, old = vim.fn.stdpath('data') .. '/idioma', ... if old then vim.fn.writefile(old, f) else vim.fn.delete(f) end]], saved)
+  lua([[require('curso').go('/')]]); vim.wait(100)
   expect('voltar ao índice fecha as outras janelas', lua([[return #vim.api.nvim_tabpage_list_wins(0)]]) == 1)
   messages('interface')
   rq('nvim_ui_try_resize', 90, 28); lua([[require('curso').go('/licao/4-1')]]); vim.wait(200)
