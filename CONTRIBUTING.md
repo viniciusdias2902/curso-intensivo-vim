@@ -10,5 +10,6 @@
 ## Texto das lições
 
 - Técnico e direto, com cada termo explicado na primeira vez que aparece.
-- Sem frases de efeito. Travessão só quando fizer falta. Sem vírgula antes de "e", a não ser que a frase precise.
 - Se o comportamento aqui for diferente do Vim original, diga isso no texto. Confira no `:help`.
+
+Os textos daqui evitam frases de efeito, usam pouco travessão e dispensam a vírgula antes de "e" quando ela não faz falta. É o estilo de quem escreveu o curso, não uma exigência: escreva do seu jeito, desde que fique claro.
