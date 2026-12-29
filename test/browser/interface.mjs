@@ -116,13 +116,12 @@ await Promise.all([
   }),
   scene('pdf', async h => {
     const { page } = h, go = page.locator('.download .go').first()
-    const other = page.locator('.download .go.quiet')
     await h.visit('/inicio'); await page.locator('nav a', { hasText: 'PDF' }).click(); assert.equal(await h.at(), '/pdf', 'o PDF está no menu')
     await h.visit('/'); await page.locator('.after a[href*=pdf]').click(); await page.locator('.download').waitFor()
     await h.visit('/inicio'); await page.locator('.paperback').scrollIntoViewIfNeeded(); await h.wait(); await h.shot('inicio-pdf'); await page.locator('.paperback .go').click(); assert.equal(await h.at(), '/pdf')
     assert.match(await go.textContent(), /Modus Vivendi/)
     const links = await page.locator('.download a[download]').evaluateAll(all => all.map(a => a.getAttribute('href')))
-    assert.equal(new Set(links).size, 19); assert.equal(await go.getAttribute('href'), 'livro/curso-intensivo-de-vim-modus-vivendi.pdf'); assert.equal(await other.getAttribute('href'), 'livro/vim-crash-course-modus-vivendi.pdf')
+    assert.equal(new Set(links).size, 18); assert.equal(await go.getAttribute('href'), 'livro/curso-intensivo-de-vim-modus-vivendi.pdf')
     await page.evaluate(() => document.activeElement.blur())
     await h.keys('j', 'j'); assert.ok(await page.evaluate(() => document.activeElement.matches('.download li a')), 'j chega aos temas')
     await h.shot('pdf')
@@ -141,6 +140,7 @@ await Promise.all([
     await h.visit('/cheatsheet'); for (const word of ['delete', 'copy', 'line']) { await page.locator('input[type=search]').fill(word); assert.ok(await page.locator('.results li').count(), 'acha ' + word) }
     await h.open('/licao/1-1'); assert.match(await page.locator('#reader').innerText(), /An editor with modes/); assert.match(await page.locator('.task').innerText(), /Enter, write, leave/); await h.shot('licao-en')
     await h.keys('Control+w', 'l'); await h.type('iHello, '); await h.keys('Escape'); assert.match(await page.locator('.task').innerText(), /same solution as the reference/)
+    await h.visit('/pdf'); assert.ok(await page.locator('.download a[download]').evaluateAll(all => all.every(a => a.getAttribute('href').startsWith('livro/vim-crash-course-'))), 'o PDF sai no idioma da página'); await h.open('/licao/1-1')
     // Trocar no editor e nas páginas. A escolha fica guardada e o progresso continua.
     await h.keys('Control+w', 'h', 'Space'); await page.keyboard.press('o'); await page.waitForFunction(() => document.documentElement.lang === 'pt-BR'); await page.locator('#reader').waitFor(); await h.wait()
     assert.match(await page.locator('#reader').innerText(), /Um editor com modos/); assert.equal(await h.at(), '/licao/1-1')

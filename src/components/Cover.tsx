@@ -4,7 +4,6 @@ import '../styles/book.css'
 /** A capa do livro. Também aparece na página de download, com as cores do tema atual. */
 export const Cover = () => (
   <section className="cover">
-    <p>{tr('Sete partes curtas e um cheatsheet', 'Seven short parts and a cheatsheet')}</p>
     <h1>{tr(['Curso', 'intensivo', 'de Vim'], ['Vim', 'Crash', 'Course']).map(w => <span key={w}>{w} </span>)}</h1>
     <div className="keys-drawing" aria-hidden="true">
       <svg viewBox="0 0 400 120"><path d="M66 32C110 32 120 88 200 88S290 32 334 32" /></svg>
