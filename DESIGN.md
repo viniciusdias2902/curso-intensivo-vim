@@ -149,21 +149,21 @@ components:
 
 Um comando de Vim é uma ação, um alcance e um alvo. A interface desenha isso com três peças: a tecla é o que se aperta, a linha é a ligação entre as teclas e a ficha é o resultado. O mapa da página inicial usa as três juntas. As outras páginas usam as mesmas peças em listas, grades e fichas de estudo.
 
-O tema se chama Grafite e tem versão clara e escura. As páginas, a moldura do editor e as janelas do editor usam a mesma família de cores. O que separa os ambientes é a fonte e o tom: páginas e enunciado em Hanken Grotesk, sobre o fundo da página, e editor e texto da lição em Fira Code, sobre um fundo mais escuro no tema escuro e mais claro no tema claro. A versão para Neovim usa os mesmos valores.
+As cores dependem do tema que a pessoa escolhe entre 18, com o Modus Vivendi como padrão. As páginas, a moldura do editor e as janelas usam o mesmo tema. O que separa os ambientes é a fonte e o tom: páginas e enunciado em Hanken Grotesk, sobre um tom próximo do fundo do tema, e editor e texto da lição em Fira Code, sobre o próprio fundo. A versão para Neovim usa os mesmos valores.
 
 O visual é discreto: contraste alto no texto e nenhuma cor quente e saturada em área grande. As páginas comuns não imitam um terminal.
 
 **Key Characteristics:**
 
-- Fundo grafite, ou cinza azulado claro, e superfícies em tons próximos, sem gradiente decorativo.
-- Um só destaque, a lavanda, para ação, escolha, caminho e progresso.
+- Fundo do tema e superfícies em tons próximos, sem gradiente decorativo.
+- Um só destaque por tema, para ação, escolha, caminho e progresso.
 - Fira Code apenas em teclas, comandos e código.
 - Os exemplos mostram o texto antes e depois do comando.
 - Movimento curto, usado para mostrar para onde foi o cursor ou o caminho escolhido.
 
 ## Colors
 
-Tons frios e pouco saturados. Os valores ficam em `src/styles/theme.css`, cada um com o par claro e escuro. As descrições abaixo citam os do tema escuro e a tabela no fim desta seção traz os dois.
+Os valores de cada tema ficam em `src/styles/themes.css`, gerado por `scripts/temas.mjs`. Os papéis são os mesmos em todos. As descrições abaixo e a tabela no fim desta seção citam o Grafite, o tema próprio do curso, como exemplo.
 
 ### Primary
 
@@ -221,9 +221,9 @@ Tons frios e pouco saturados. Os valores ficam em `src/styles/theme.css`, cada u
 
 ### Named Rules
 
-**Regra do par.** Toda cor nova entra com o valor claro e o escuro, em `theme.css` e, se valer no editor, em `grafite.lua`. O texto precisa de 4,5:1 nos dois.
+**Regra do par.** Toda cor nova entra em `scripts/temas.mjs`, calculada para todos os temas, nunca direto no CSS. Todo tema tem um par do outro modo. O texto precisa de 4,5:1 e as cores de código, de 3:1.
 
-**Regra do destaque único.** A lavanda é a única cor de ação e de escolha nas páginas. `cut` e `new` só marcam diferença de texto ou de solução.
+**Regra do destaque único.** O `accent` do tema é a única cor de ação e de escolha nas páginas. `cut` e `new` só marcam diferença de texto ou de solução.
 
 ## Typography
 

@@ -26,9 +26,9 @@ Cada exercício mostra quantas teclas você usou e quantas a solução de refer�
 
 O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam neles. Dentro do curso, o mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo. As outras páginas do site são comuns e aceitam mouse sempre.
 
-O tema claro ou escuro segue o sistema. O botão no alto da página ou `Espaço c`, dentro do curso, trocam e guardam a escolha.
+O tema padrão é o Modus Vivendi, ou o Modus Operandi se o sistema estiver no modo claro. O botão no alto da página ou `Espaço c`, dentro do curso, abrem a lista com 18 temas: Monokai, Dracula, Gruvbox, Solarized, Nord, One, Tokyo Night, Catppuccin, Rosé Pine e o Grafite, feito para este curso. `:colorscheme dracula` também funciona.
 
-![Página de entrada no tema claro](docs/imagens/entrada-clara.png)
+![Menu de temas aberto, com o Dracula aplicado à página](docs/imagens/temas.png)
 
 ## No seu Neovim
 
@@ -118,7 +118,7 @@ O progresso fica no `localStorage` do navegador ou, na versão para Neovim, em u
 ## Créditos
 
 - Editor: [CodeMirror 6](https://codemirror.net) com [codemirror-vim](https://github.com/replit/codemirror-vim).
-- Tema Modus Vivendi, opcional na versão para Neovim: [modus-themes](https://github.com/protesilaos/modus-themes), de Protesilaos Stavrou.
+- Temas: a autoria e a licença de cada um estão em [docs/TEMAS.md](docs/TEMAS.md).
 - Fonte: [Fira Code](https://github.com/tonsky/FiraCode) na versão da [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), licença OFL, no editor. [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), licença OFL, no resto do site.
 - Teclas do explorador: [snacks.nvim](https://github.com/folke/snacks.nvim).
 

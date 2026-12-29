@@ -31,7 +31,7 @@ Site estático, sem conta. Vai entrar no portfólio de quem o fez, como uma gran
 ## Brand Commitments
 
 - O nome é "curso intensivo de Vim".
-- Um só tema, o Grafite, nas páginas, no editor e na versão para Neovim, em claro e escuro. As páginas têm visual moderno, sem cara de terminal. No Neovim, o Modus Vivendi é opcional.
+- O tema padrão é o Modus Vivendi. A pessoa escolhe entre 18, a maioria clássicos entre programadores, iguais no site e no Neovim. Só entram temas de licença livre. As páginas têm visual moderno, sem cara de terminal.
 - As abas são Curso, Prática, Cheatsheet, Neovim e Perguntas.
 - O índice, a prática e os exercícios por dia são páginas comuns, com mouse. O texto da lição continua navegável com `j` e `k`.
 - Nada da identidade do Climber.
