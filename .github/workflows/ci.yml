@@ -22,6 +22,8 @@ jobs:
       - run: npm run test:unit
       - name: Conferir o conteúdo da versão para Neovim
         run: npm run nvim:dados -- --conferir
+      - name: Imprimir o handbook em cada tema
+        run: npm run livro
       - run: npm run build
       - name: Conferir a configuração do Caddy
         run: docker run --rm -v "$PWD/deploy/site.caddy:/etc/caddy/Caddyfile:ro" caddy:2.11-alpine caddy validate --config /etc/caddy/Caddyfile
