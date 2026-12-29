@@ -3,6 +3,7 @@ import { setMouse } from '../core/progress'
 import type { Workspace } from '../workspace/workspace'
 import { mouseOn } from './mouse'
 import type { Session } from './session'
+import { setTheme, theme } from './theme'
 
 type Run = (w: Workspace, bang: boolean, arg: string) => void
 
@@ -62,6 +63,12 @@ export function installCommands(s: Session) {
     if (v === undefined) return mouseOn(s.page) ? 'a' : ''
     setMouse(v ? 'on' : 'off')
     s.changed()
+  })
+
+  Vim.defineOption('background', undefined, 'string', ['bg'], (v: any) => {
+    if (v === undefined) return theme.state
+    if (v !== 'light' && v !== 'dark') return s.echo('E474: use light ou dark', 'err')
+    setTheme(v)
   })
 
   Vim.defineAction('gotoDefinition', () => { setTimeout(() => (s.project ? s.project.definition() : s.echo('Só vale em exercícios com arquivos', 'err'))) })

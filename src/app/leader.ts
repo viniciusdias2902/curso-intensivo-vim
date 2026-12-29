@@ -1,4 +1,5 @@
 import type { Session } from './session'
+import { toggleTheme } from './theme'
 
 const NONE = 'Só vale em exercícios com arquivos'
 
@@ -14,6 +15,7 @@ export const menu: { key: string; label: string; /** Conta como parte da soluç�
   { key: 'r', label: 'recomeçar', run: s => s.run('restart') },
   { key: 'n', label: 'próximo exercício', run: s => s.run('next') },
   { key: 'b', label: 'exercício anterior', run: s => s.run('prev') },
+  { key: 'c', label: 'tema claro ou escuro', run: () => toggleTheme() },
   { key: 'p', label: 'prática', run: s => s.go('/pratica') },
   { key: 'i', label: 'índice', run: s => s.go('/') },
   { key: '?', label: 'cheatsheet', run: s => s.cheatsheet() },

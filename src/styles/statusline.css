@@ -3,17 +3,17 @@
 .ml .mode { padding: 0 1ch; font-weight: 700; display: none; }
 .ml .name { flex: 1; overflow: hidden; text-overflow: ellipsis; padding-left: 1ch; }
 .active .ml { background: var(--bg-ml); color: var(--fg-main); border-color: var(--border-ml); }
-.active .ml .mode { display: block; background: var(--mode); color: #000; }
+.active .ml .mode { display: block; background: var(--mode); color: var(--mode-ink); }
 .active .ml .name { padding-left: 0; font-weight: 700; }
 [data-mode=insert] { --mode: var(--green); }
-[data-mode=replace] { --mode: var(--red-cooler); }
-[data-mode^=v] { --mode: var(--magenta-warmer); }
+[data-mode=replace] { --mode: var(--red); }
+[data-mode^=v] { --mode: var(--purple); }
 [data-mode=comando] { --mode: var(--yellow); }
 #w-tree .pos, #w-tree .pct { display: none; }
 
 /* linha de comando */
 .echo { min-height: 32px; display: flex; gap: 2ch; align-items: center; padding: 2px 1.5ch; white-space: pre; overflow: hidden; }
-#msg.err { color: var(--red-cooler); }
+#msg.err { color: var(--red); }
 #msg.ok { color: var(--fg-added); }
 #msg:empty { display: none; }
 #cmd { flex: 1; }
@@ -24,4 +24,4 @@
 #cmd > div > div > span { font-family: inherit !important; }
 #ask { flex: 1; display: flex; }
 #ask input { flex: 1; }
-#ask label { color: var(--cyan-cooler); }
+#ask label { color: var(--teal); }

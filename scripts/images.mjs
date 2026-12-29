@@ -20,8 +20,8 @@ const done = Object.fromEntries(Object.entries(lessons).flatMap(([l, n]) => Arra
 const saved = JSON.stringify({ done, best: { salto: 29000, mira: 21000, troca: 38000 }, best60: { salto: 22 }, recent: { salto: [4100, 3500, 2900] }, tide: 41 })
 const names = { Esc: 'Escape', CR: 'Enter', Space: 'Space', Tab: 'Tab' }
 
-async function open(path, scale, size = { width: 1280, height: 800 }) {
-  const context = await browser.newContext({ viewport: size, deviceScaleFactor: scale })
+async function open(path, scale, colorScheme = 'dark') {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme, deviceScaleFactor: scale })
   await context.addInitScript(s => localStorage.setItem('vim-em-sete-dias', s), saved)
   const page = await context.newPage()
   const wait = ms => page.waitForTimeout(ms)
@@ -43,8 +43,8 @@ async function open(path, scale, size = { width: 1280, height: 800 }) {
   return { page, go, start, type, wait, close: () => context.close() }
 }
 
-const shot = async (name, path, act) => {
-  const p = await open(path, 2)
+const shot = async (name, path, act, colorScheme) => {
+  const p = await open(path, 2, colorScheme)
   await act?.(p)
   await p.wait(150)
   await p.page.screenshot({ path: `${OUT}/${name}.png` })
@@ -74,8 +74,8 @@ async function demo() {
 }
 
 /** A foto da página de entrada: um exercício resolvido, com as duas soluções lado a lado. */
-async function entrance() {
-  const p = await open('/licao/1-3', 2)
+async function entrance(name, colorScheme) {
+  const p = await open('/licao/1-3', 2, colorScheme)
   await p.page.setViewportSize({ width: 1220, height: 560 })
   await p.start(0); await p.type('$a;<Esc>jA;<Esc>'); await p.wait(300)
   // Só a janela do exercício: inteira, a tela fica ilegível no tamanho em que a página a mostra.
@@ -88,14 +88,16 @@ async function entrance() {
     canvas.getContext('2d').drawImage(image, 0, 0)
     return canvas.toDataURL('image/webp', 0.9).split(',')[1]
   }, png)
-  writeFileSync('src/assets/exercicio.webp', Buffer.from(webp, 'base64'))
+  writeFileSync(`src/assets/${name}.webp`, Buffer.from(webp, 'base64'))
   await p.close()
 }
 
 await Promise.all([
   shot('entrada', '/inicio'),
+  shot('entrada-clara', '/inicio', undefined, 'light'),
   shot('cheatsheet', '/cheatsheet', async p => { await p.page.locator('#objetos').evaluate(e => e.scrollIntoView()); await p.page.locator('#objetos .key').nth(4).click(); await p.wait(700) }),
-  entrance(),
+  entrance('exercicio-escuro', 'dark'),
+  entrance('exercicio-claro', 'light'),
   shot('indice', '/'),
   shot('licao', '/licao/4-2', async p => { await p.start(0); await p.type('<C-w>lci{ret') }),
   shot('explorador', '/licao/6-3', async p => { await p.start(3); await p.type('<Space>eggj') }),

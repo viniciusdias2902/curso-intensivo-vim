@@ -1,25 +1,80 @@
-/* Modus Vivendi, de Protesilaos Stavrou. Valores e papéis de modus-themes.el:
-   https://github.com/protesilaos/modus-themes */
+/* Grafite, o tema do curso. Cada cor tem o par claro e escuro.
+   O mesmo tema para o Neovim está em nvim/lua/grafite.lua: um teste confere se os valores batem. */
 :root {
-  color-scheme: dark;
-  --bg-main: #000000; --bg-dim: #1e1e1e; --fg-main: #ffffff; --fg-dim: #989898; --fg-alt: #c6daff;
-  --bg-active: #535353; --bg-inactive: #303030; --border: #646464;
-  --red-cooler: #ff7f86; --green: #44bc44; --green-cooler: #00c06f; --yellow: #d0bc00; --yellow-faint: #d2b580;
-  --blue: #2fafff; --blue-warmer: #79a8ff; --blue-cooler: #00bcff; --blue-faint: #82b0ec;
-  --magenta: #feacd0; --magenta-warmer: #f78fe7; --magenta-cooler: #b6a0ff; --cyan: #00d3d0; --cyan-cooler: #6ae4b9;
-  --bg-hl-line: #2f3849; --bg-region: #5a5a5a; --bg-completion: #2f447f; --bg-popup: #0c0c0c;
-  --bg-ml: #505050; --border-ml: #959595; --bg-ml-off: #2d2d2d; --fg-ml-off: #969696; --border-ml-off: #606060;
-  --bg-tab-bar: #313131; --bg-yellow-intense: #7a6100; --bg-cyan-intense: #2266ae;
-  --bg-added-faint: #002910; --bg-added-refine: #034f2f; --fg-added: #a0e0a0;
-  --bg-removed-faint: #380a0f; --bg-cyan-nuanced: #042837; --bg-paren-match: #2f7f9f;
-  /* papéis de código */
-  --keyword: var(--magenta-cooler); --string: var(--blue-warmer); --comment: var(--fg-dim); --constant: var(--blue-cooler);
-  --fnname: var(--magenta); --fnname-call: #d09dc0; --variable: var(--cyan); --property: var(--cyan); --type: var(--cyan-cooler); --builtin: var(--magenta-warmer);
-  --mode: var(--blue);
+  color-scheme: light dark;
   --mono: 'FiraCode Nerd Font Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-
-  /* As páginas comuns e a moldura do editor. O Modus Vivendi vale do texto da lição para dentro. */
-  --ground: #161b23; --key: #222a35; --key-up: #2b3543; --card: #2a3341; --line: #313c4b; --edge: #56657a; --rim: #8c9ab2; --base: #0c0f14;
-  --ink: #e4e7ef; --soft: #b0b8c7; --accent: #a9b4dc; --accent-ink: #12161e; --picked: #4b5880; --cut: #6b3f4c; --new: #365a4b;
   --sans: 'Hanken Grotesk', system-ui, sans-serif;
+
+  /* As páginas e a moldura do editor. */
+  --ground: light-dark(#eff1f6, #161b23);
+  --key: light-dark(#e0e4ed, #222a35);
+  --key-up: light-dark(#d5dbe7, #2b3543);
+  --key-hover: light-dark(#c7cfdf, #38455a);
+  --card: light-dark(#ffffff, #2a3341);
+  --pile: light-dark(#e3e7ef, #242c38);
+  --pile-low: light-dark(#e8ebf2, #1e2530);
+  --line: light-dark(#d2d8e3, #313c4b);
+  --edge: light-dark(#8490a5, #56657a);
+  --rim: light-dark(#667188, #8c9ab2);
+  --base: light-dark(#c3cad8, #0c0f14);
+  --ink: light-dark(#1b2230, #e4e7ef);
+  --soft: light-dark(#4d586c, #b0b8c7);
+  --accent: light-dark(#46538c, #a9b4dc);
+  --accent-up: light-dark(#37437a, #c3cbe9);
+  --accent-ink: light-dark(#ffffff, #12161e);
+  --picked: light-dark(#c2cdf0, #4b5880);
+  --picked-up: light-dark(#b1bfe9, #55639a);
+  --cut: light-dark(#f3cfd4, #6b3f4c);
+  --new: light-dark(#c4e5d1, #365a4b);
+  --on-mark: light-dark(#1b2230, #ffffff);
+
+  /* As janelas do editor e o texto da lição. */
+  --bg-main: light-dark(#fbfcfe, #10141b);
+  --bg-dim: light-dark(#eef1f6, #171c25);
+  --bg-popup: light-dark(#ffffff, #1b212c);
+  --bg-hl-line: light-dark(#dfe5f2, #212a3a);
+  --bg-region: light-dark(#c6d2ee, #36435f);
+  --bg-completion: light-dark(#c9d4f3, #33416a);
+  --bg-search: light-dark(#bcd8f2, #2f5878);
+  --bg-paren: light-dark(#b9d0ea, #3f5a78);
+  --bg-mark: light-dark(#cfe3f5, #24405a);
+  --bg-note: light-dark(#e6eff8, #182633);
+  --bg-goal: light-dark(#f2cf74, #e3c77f);
+  --on-goal: light-dark(#1b2230, #10141b);
+  --bg-added: light-dark(#e0f3e6, #17302a);
+  --bg-added-strong: light-dark(#b4e0c2, #275442);
+  --fg-added: light-dark(#17603a, #a9dcb9);
+  --bg-removed: light-dark(#fbe3e6, #3a2028);
+  --fg-main: light-dark(#1b2230, #e4e7ef);
+  --fg-dim: light-dark(#5b6579, #8f99ac);
+  --fg-alt: light-dark(#35436f, #c3cdea);
+  --border: light-dark(#cfd6e2, #343f50);
+  --bg-ml: light-dark(#d3daea, #2f3a4b);
+  --border-ml: light-dark(#a9b4c8, #4a586e);
+  --bg-ml-off: light-dark(#e6eaf2, #1d242f);
+  --fg-ml-off: light-dark(#586276, #8f99ac);
+  --border-ml-off: light-dark(#d5dbe6, #2a3341);
+
+  --red: light-dark(#a92f3f, #f0949c);
+  --green: light-dark(#237043, #8fcf9f);
+  --yellow: light-dark(#7d5800, #dcc07c);
+  --blue: light-dark(#46538c, #a9b4dc);
+  --purple: light-dark(#7d3c98, #d0a9e0);
+  --teal: light-dark(#0f665c, #8ccfc4);
+  --mode-ink: light-dark(#ffffff, #10141b);
+  --mode: var(--blue);
+
+  /* Papéis de código. */
+  --keyword: light-dark(#6a45b0, #b3a5e6);
+  --string: light-dark(#2c6e3f, #9cc4a0);
+  --regexp: light-dark(#4b6a12, #b4cc8c);
+  --comment: light-dark(#5b6579, #8f99ac);
+  --constant: light-dark(#8a5208, #d8bd94);
+  --fnname: light-dark(#1d5fa8, #8fb8e8);
+  --property: light-dark(#0e6a74, #8cc7cc);
+  --type: light-dark(#0f665c, #8ccfc4);
+  --builtin: light-dark(#98367f, #d6a5c9);
 }
+/* A escolha da pessoa vale mais do que a do sistema. */
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }

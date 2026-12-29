@@ -31,7 +31,7 @@ async function soon(check, ms = 5000) {
 }
 async function scene(name, fn, { viewport = { width: 1440, height: 900 }, saved } = {}) {
   await enter()
-  const ctx = await browser.newContext({ viewport })
+  const ctx = await browser.newContext({ viewport, colorScheme: name === 'tema' ? 'light' : 'dark' })
   if (saved) await ctx.addInitScript(s => localStorage.getItem('vim-em-sete-dias') ?? localStorage.setItem('vim-em-sete-dias', s), JSON.stringify(saved))
   const page = await ctx.newPage()
   // LENTO=6 deixa o navegador seis vezes mais lento, para achar testes que dependem de sorte.
@@ -93,6 +93,21 @@ await Promise.all([
     await h.page.locator('.go').first().click(); await h.wait()
     assert.match(await h.page.locator('#reader').innerText(), /Entrar no lugar certo/, 'continua na lição seguinte')
   }, { viewport: { width: 390, height: 844 }, saved: { done: all(10) } }),
+  scene('tema', async h => {
+    const { page } = h, ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    await h.visit('/inicio'); assert.equal(await ground(), 'rgb(239, 241, 246)', 'sem escolha, segue o sistema'); await h.shot('tema-claro')
+    await page.emulateMedia({ colorScheme: 'dark' }); assert.equal(await ground(), 'rgb(22, 27, 35)')
+    await page.locator('.browser img[src*=escuro]').waitFor({ state: 'attached' })
+    await page.locator('.theme').click(); assert.equal(await ground(), 'rgb(239, 241, 246)', 'o botão troca')
+    await page.locator('.browser img[src*=claro]').waitFor({ state: 'attached' })
+    await page.reload(); await page.locator('.welcome').waitFor(); assert.equal(await ground(), 'rgb(239, 241, 246)', 'a escolha fica guardada')
+    await h.open('/licao/1-3'); await h.keys('Control+w', 'l'); await h.shot('tema-claro-licao')
+    const paper = () => page.evaluate(() => getComputedStyle(document.querySelector('#edit .cm-editor')).backgroundColor)
+    assert.equal(await paper(), 'rgb(251, 252, 254)', 'o editor também fica claro')
+    await h.keys('Space', 'c'); assert.equal(await paper(), 'rgb(16, 20, 27)', 'Espaço c troca no editor')
+    assert.equal((await h.st()).keys, 0, 'e não conta como tecla')
+    await h.type(':set background=light'); await h.keys('Enter'); await h.wait(); assert.equal(await paper(), 'rgb(251, 252, 254)', ':set background vale como no Vim')
+  }),
   scene('perguntas', async h => {
     const { page } = h
     await h.visit('/inicio'); await page.locator('nav a', { hasText: 'Perguntas' }).click(); await page.locator('.questions').waitFor(); await h.shot()

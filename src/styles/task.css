@@ -24,14 +24,14 @@
 .target div > div { display: flex; }
 .target i { flex: 0 0 5ch; text-align: right; padding-right: 8px; margin-right: 14px; color: var(--fg-dim); font-style: normal; }
 .target code { font: inherit; white-space: pre; }
-.target .diff { background: var(--bg-added-faint); }
-.target mark { background: var(--bg-added-refine); color: var(--fg-added); font-weight: 700; }
+.target .diff { background: var(--bg-added); }
+.target mark { background: var(--bg-added-strong); color: var(--fg-added); font-weight: 700; }
 .target .gap { color: var(--fg-dim); padding-left: 4ch; }
 
 /* barra de nível da Maré */
 .meter { display: flex; gap: 6px; }
 .meter i { width: 3ch; height: 14px; border: 1px solid var(--border-ml); }
-.meter i.on { background: var(--red-cooler); border-color: var(--red-cooler); }
+.meter i.on { background: var(--red); border-color: var(--red); }
 
 /* a solução da pessoa e a de referência */
 .solutions { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 10px 0 0; }
@@ -40,7 +40,7 @@
 .cmd { display: inline-flex; gap: 2px; align-items: baseline; }
 .task .cmd kbd { background: var(--ground); }
 .cmd small { font-size: inherit; color: var(--soft); margin-left: 4px; }
-.task .mine .only kbd { background: var(--cut); color: #fff; }
-.task .ref .only kbd { background: var(--new); color: #fff; }
+.task .mine .only kbd { background: var(--cut); color: var(--on-mark); }
+.task .ref .only kbd { background: var(--new); color: var(--on-mark); }
 .notes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
 .task .notes li { color: var(--ink); padding: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; }

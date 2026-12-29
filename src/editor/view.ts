@@ -8,7 +8,7 @@ import { css } from '@codemirror/lang-css'
 import { vim } from '@replit/codemirror-vim'
 import { changes, Changes } from './changes'
 import { deadKeys } from './deadkeys'
-import { modus } from './modus'
+import { highlight } from './highlight'
 import { numbers } from './numbers'
 
 const allow = Annotation.define<boolean>()
@@ -55,7 +55,7 @@ export function makeView(parent: HTMLElement, o: ViewOpts): EditorView {
         indentUnit.of('  '),
         EditorState.tabSize.of(2),
         EditorState.allowMultipleSelections.of(true),
-        syntaxHighlighting(modus),
+        syntaxHighlighting(highlight),
         lang(o.path ?? ''),
         o.wrap ? EditorView.lineWrapping : [],
         o.readonly

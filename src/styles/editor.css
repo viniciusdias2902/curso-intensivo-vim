@@ -8,14 +8,14 @@
 .cm-nums .cur { color: var(--fg-main); font-weight: 700; }
 .cm-selectionBackground, .cm-focused .cm-selectionBackground { background: var(--bg-region) !important; }
 .cm-cursor { border-left: 2px solid var(--fg-main) !important; }
-.cm-editor .cm-fat-cursor { background: var(--fg-main) !important; color: #000 !important; }
+.cm-editor .cm-fat-cursor { background: var(--fg-main) !important; color: var(--bg-main) !important; }
 .cm-editor:not(.cm-focused) .cm-fat-cursor { background: none !important; outline: 1px solid var(--fg-dim) !important; color: transparent !important; }
-.cm-searchMatch { background: var(--bg-cyan-intense) !important; }
-.cm-matchingBracket { background: var(--bg-paren-match) !important; outline: 0 !important; }
-.x-off { background: var(--bg-removed-faint); }
-.x-goal { background: var(--yellow); color: #000; }
-.x-goal * { color: #000 !important; }
+.cm-searchMatch { background: var(--bg-search) !important; }
+.cm-matchingBracket { background: var(--bg-paren) !important; outline: 0 !important; }
+.x-off { background: var(--bg-removed); }
+.x-goal { background: var(--bg-goal); color: var(--on-goal); }
+.x-goal * { color: var(--on-goal) !important; }
 .t-dir { color: var(--blue); }
 .t-open { font-weight: 700; background: var(--bg-hl-line); }
-.t-mark { background: #004065; color: var(--cyan); font-weight: 700; }
-.t-copy { color: var(--cyan-cooler); }
+.t-mark { background: var(--bg-mark); color: var(--teal); font-weight: 700; }
+.t-copy { color: var(--teal); }

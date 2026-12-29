@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { lastPath } from './Show'
+import { ThemeButton } from './ThemeButton'
 
 /** A moldura das páginas comuns. Aqui não há Sessão, então mouse, rolagem,
  *  seleção e atalhos são os do navegador. */
@@ -20,6 +21,7 @@ export function Site({ title, children }: { title?: string; children: ReactNode 
           <Link to="/cheatsheet">Cheatsheet</Link>
           <Link to="/neovim">Neovim</Link>
           <Link to="/perguntas">Perguntas</Link>
+          <ThemeButton />
         </div>
       </nav>
       {children}

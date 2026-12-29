@@ -4,11 +4,13 @@ html, body { height: 100%; margin: 0; }
 body { font-variant-ligatures: none; background: var(--bg-main); color: var(--fg-main); font: 15px/1.6 var(--mono); overflow: hidden; }
 .nomouse, .nomouse * { cursor: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; }
-kbd { font: inherit; color: var(--cyan-cooler); }
+kbd { font: inherit; color: var(--teal); }
 #app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 
-/* A moldura segue as páginas comuns. As janelas de dentro são Modus Vivendi. */
+/* A moldura segue as páginas comuns. As janelas de dentro usam as cores do editor. */
 .tabline { display: flex; gap: 20px; align-items: center; background: var(--ground); color: var(--soft); padding: 8px 20px; font: 400 16px/1.5 var(--sans); white-space: nowrap; }
+.tabline .theme { width: 32px; height: 32px; margin: -4px -6px; }
+.nomouse .tabline .theme { display: none; }
 .brand { color: var(--ink); font-weight: 700; }
 #where { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #dots { display: flex; gap: 6px; }
