@@ -13,6 +13,7 @@
     "test:unit": "vitest run",
     "test:browser": "node test/browser/all.mjs",
     "temas": "node scripts/temas.mjs",
+    "livro": "node scripts/livro.mjs",
     "efeitos": "node scripts/efeitos.mjs"
   },
   "dependencies": {

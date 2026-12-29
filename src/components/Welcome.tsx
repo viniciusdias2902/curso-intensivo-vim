@@ -75,9 +75,9 @@ export function Welcome() {
         <ul className="resources">
           {resources.map(r => (
             <li key={r.title}>
-              {r.href ? <a href={r.href} target="_blank" rel="noreferrer">{r.title}</a> : <b>{r.title}</b>}
+              {r.to ? <Link to={r.to}>{r.title}</Link> : r.href ? <a href={r.href} target="_blank" rel="noreferrer">{r.title}</a> : <b>{r.title}</b>}
               <span>{r.about}</span>
-              {!r.href && <em>em breve</em>}
+              {!r.to && !r.href && <em>em breve</em>}
             </li>
           ))}
         </ul>

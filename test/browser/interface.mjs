@@ -114,6 +114,18 @@ await Promise.all([
     await h.keys('i', 'x'); assert.match((await h.st()).text, /x/, 'o foco volta para o editor')
     await h.keys('Escape', 'Space', 'c', 'g', 'Enter'); await is('modus-vivendi', 'seguir o sistema')
   }),
+  scene('handbook', async h => {
+    const { page } = h, go = page.locator('.handbook .go')
+    await h.visit('/inicio'); await page.locator('.resources a').first().click(); assert.equal(await h.at(), '/handbook')
+    assert.match(await go.textContent(), /Modus Vivendi/)
+    const links = await page.locator('.handbook a[download]').evaluateAll(all => all.map(a => a.getAttribute('href')))
+    assert.equal(new Set(links).size, 18); assert.equal(await go.getAttribute('href'), 'livro/handbook-de-vim-modus-vivendi.pdf')
+    await page.evaluate(() => document.activeElement.blur())
+    await h.keys('j', 'j'); assert.ok(await page.evaluate(() => document.activeElement.matches('.handbook li a')), 'j chega aos temas')
+    await h.shot('handbook')
+    await page.setViewportSize({ width: 320, height: 700 }); await h.wait()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'cabe em 320px'); await h.shot('handbook-320'); assert.ok(await page.evaluate(() => document.querySelector('.handbook h1').getBoundingClientRect().left >= 12), 'tem margem')
+  }),
   scene('motions', async h => {
     const { page } = h, on = () => page.evaluate(() => document.activeElement.innerText?.replace(/\s+/g, ' ').trim() ?? ''), y = () => page.evaluate(() => scrollY)
     await h.visit('/'); await h.keys('g', 'g', 'j'); assert.match(await on(), /Começar/)

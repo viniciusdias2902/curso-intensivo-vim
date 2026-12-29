@@ -117,7 +117,7 @@ const NOTE = 'Gerado por scripts/temas.mjs. Não edite aqui.'
 const built = themes.map(t => ({ ...t, colors: complete(t) }))
 const block = (t, pad = '  ') => [`color-scheme: ${t.mode};`, ...Object.entries(t.colors).map(([k, c]) => `--${k}: ${c};`)].map(l => pad + l).join('\n')
 const css = `/* ${NOTE} */\n` + built.map(t => `${t.id === 'modus-vivendi' ? ':root, ' : ''}:root[data-theme=${t.id}] {\n${block(t)}\n}\n`).join('')
-  + `/* No papel vale sempre o fundo branco. */\n@media print {\n  :root, :root[data-theme] {\n${block(built.find(t => t.id === 'modus-operandi'), '    ')}\n  }\n}\n`
+  + `/* No papel vale sempre o fundo branco. */\n@media print {\n  :root:not(.printing), :root[data-theme]:not(.printing) {\n${block(built.find(t => t.id === 'modus-operandi'), '    ')}\n  }\n}\n`
 const json = JSON.stringify(built.map(({ id, name, mode, pair, colors: c }) => ({ id, name, mode, pair, colors: [c['bg-main'], c['fg-main'], c.keyword, c.string, c.fnname, c.constant] })), null, 1) + '\n'
 
 const names = { bg: 'bg-main', dim: 'bg-dim', popup: 'bg-popup', line: 'bg-hl-line', region: 'bg-region', pick: 'bg-completion', search: 'bg-search', paren: 'bg-paren', goal: 'bg-goal', on_goal: 'on-goal', note: 'bg-note', added: 'bg-added', added_strong: 'bg-added-strong', fg_added: 'fg-added', removed: 'bg-removed', fg: 'fg-main', fg_dim: 'fg-dim', fg_alt: 'fg-alt', border: 'border', bar: 'bg-ml', bar_off: 'bg-ml-off', fg_bar_off: 'fg-ml-off', mode_ink: 'mode-ink' }

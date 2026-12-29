@@ -1,9 +1,10 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter, Navigate } from '@tanstack/react-router'
+import { createHashHistory, createRootRoute, createRoute, createRouter, lazyRouteComponent, Navigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { App } from '../components/App'
 import { Cheatsheet } from '../components/Cheatsheet'
 import { Course } from '../components/Course'
 import { Deck } from '../components/Deck'
+import { Handbook } from '../components/Handbook'
 import { Install } from '../components/Install'
 import { Drills, Practice } from '../components/Practice'
 import { Questions } from '../components/Questions'
@@ -38,6 +39,9 @@ export const router = createRouter({
     common('/cola', () => <Navigate to="/cheatsheet" replace />),
     common('/neovim', Install),
     common('/perguntas', Questions),
+    common('/handbook', Handbook),
+    // O livro inteiro, de onde scripts/livro.mjs tira os PDFs.
+    createRoute({ getParentRoute: () => root, path: '/handbook/folha', component: lazyRouteComponent(() => import('../components/Book'), 'Book') }),
     editor.addChildren([
       page('/licao/$id', lessonPage),
       page('/pratica/dia', dailyPage),

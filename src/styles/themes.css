@@ -1171,7 +1171,7 @@
 }
 /* No papel vale sempre o fundo branco. */
 @media print {
-  :root, :root[data-theme] {
+  :root:not(.printing), :root[data-theme]:not(.printing) {
     color-scheme: light;
     --ground: #f5f5f5;
     --key: #e8e8e8;
