@@ -1,7 +1,7 @@
 node_modules
 dist
 test/shots
-# Os PDFs do handbook: npm run livro
+# Os PDFs do curso: npm run livro
 public/livro
 
 # Ferramentas locais de quem desenvolve

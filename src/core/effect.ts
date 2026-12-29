@@ -17,6 +17,12 @@ function between(a: string, b: string): [Range | null, Range | null] {
   let from = 0, back = 0
   while (from < most && a[from] === b[from]) from++
   while (back < most - from && a[a.length - 1 - back] === b[b.length - 1 - back]) back++
+  // Em uma troca de vários caracteres, a marca pega a palavra inteira: "price" por "value" não deixa o "e" comum de fora.
+  const word = (c = '') => /[\p{L}\p{N}_]/u.test(c), inside = (s: string, i: number) => word(s[i - 1]) && word(s[i])
+  if (Math.min(a.length, b.length) - back - from > 1) {
+    while (from > 0 && (inside(a, from) || inside(b, from))) from--
+    while (back > 0 && (inside(a, a.length - back) || inside(b, b.length - back))) back--
+  }
   const range = (s: string): Range | null => (s.length - back > from ? [from, s.length - back] : null)
   return [range(a), range(b)]
 }

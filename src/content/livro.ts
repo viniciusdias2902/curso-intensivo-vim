@@ -1,6 +1,9 @@
-/** O handbook em PDF usa o texto das lições. Aqui fica o que muda no papel: sai o que fala da tela do curso.
+import { lang, tr } from '../core/lang'
+import * as en from './en/livro'
+
+/** O livro em PDF usa o texto das lições. Aqui fica o que muda no papel: sai o que fala da tela do curso.
  *  Um teste falha se um trecho a trocar não existir mais na lição. */
-export const bookEdits: Record<string, [from: string, to: string][]> = {
+const editsPt: Record<string, [from: string, to: string][]> = {
   '1-1': [
     [' Um dos exercícios desta lição passa por ele.', ''],
     ['Dois deles vão aparecer no curso:', 'Dois deles aparecem neste livro:'],
@@ -52,27 +55,42 @@ export const bookEdits: Record<string, [from: string, to: string][]> = {
 }
 
 /** Tudo a partir deste título fica de fora. */
-export const bookCuts: Record<string, string> = { '1-1': '## Como funcionam os exercícios' }
+const cutsPt: Record<string, string> = { '1-1': '## Como funcionam os exercícios' }
 
-/** Os comandos do cheatsheet que cada capítulo mostra em ação: grupo e tecla. */
-export const bookExamples: Record<string, string[]> = {
-  '1-1': ['editar x'],
-  '1-2': ['na-linha l', 'no-arquivo j'],
-  '1-3': ['inserir A', 'inserir o', 'editar r'],
-  '2-1': ['na-linha w', 'na-linha e', 'na-linha W', 'na-linha $'],
-  '2-2': ['na-linha f', 'na-linha t'],
-  '2-3': ['no-arquivo 3j', 'no-arquivo }', 'no-arquivo %'],
-  '3-1': ['operadores d', 'operadores dd', 'operadores D'],
-  '3-2': ['editar p', 'editar "0p'],
-  '3-3': ['editar .'],
-  '4-1': ['objetos iw', 'objetos aw', 'objetos i"', 'objetos i('],
-  '4-2': ['objetos i{', 'objetos it'],
-  '4-3': ['editar V', 'editar Ctrl-v'],
-  '5-1': ['buscar /', 'buscar *'],
-  '5-2': ['buscar :%s'],
-  '5-3': ['buscar gn'],
-  '7-1': ['editar @a'],
-  '7-2': ['editar J', 'editar ~', 'editar Ctrl-a', 'operadores gU'],
+export const bookEdits = tr(editsPt, en.bookEdits)
+export const bookCuts = tr(cutsPt, en.bookCuts)
+
+/** Os comandos do cheatsheet que cada capítulo mostra em ação: grupo e tecla. O exemplo entra logo depois
+ *  do primeiro trecho da lição que tem a âncora. Sem âncora, é a tabela que apresenta a tecla. */
+export const bookExamples: Record<string, [id: string, anchor?: string][]> = {
+  '1-1': [['editar x']],
+  '1-2': [['na-linha l'], ['no-arquivo j']],
+  '1-3': [['inserir A'], ['inserir o'], ['editar r']],
+  '2-1': [['na-linha w'], ['na-linha e'], ['na-linha W'], ['na-linha $']],
+  '2-2': [['na-linha f'], ['na-linha t']],
+  '2-3': [['no-arquivo 3j', '| `7j`'], ['no-arquivo }'], ['no-arquivo %']],
+  '3-1': [['operadores d'], ['operadores dd'], ['operadores D']],
+  '3-2': [['editar p'], ['editar "0p']],
+  '3-3': [['editar .', '    A;<Esc>']],
+  '4-1': [['objetos iw'], ['objetos aw'], ['objetos i"'], ['objetos i(']],
+  '4-2': [['objetos i{'], ['objetos it']],
+  '4-3': [['editar V'], ['editar Ctrl-v']],
+  '5-1': [['buscar /'], ['buscar *']],
+  '5-2': [['buscar :%s']],
+  '5-3': [['buscar gn', '    *  ']],
+  '7-1': [['editar @a']],
+  '7-2': [['operadores gU'], ['editar J'], ['editar ~'], ['editar Ctrl-a']],
+}
+
+/** Os trechos de um capítulo, cada um com os exemplos que vêm depois dele. */
+export function bookBlocks(id: string, prose: string): { text: string; examples: string[] }[] {
+  const blocks = bookText(id, prose).split(/\n{2,}/).map(text => ({ text, examples: [] as string[] }))
+  for (const [example, anchor = '| `' + example.slice(example.indexOf(' ') + 1)] of bookExamples[id] ?? []) {
+    const block = blocks.find(b => ('\n' + b.text).includes('\n' + anchor))
+    if (!block) throw new Error(`${id}: não há onde pôr o exemplo "${example}"`)
+    block.examples.push(example)
+  }
+  return blocks
 }
 
 /** As lições falam em dias. O livro, em partes. */
@@ -86,5 +104,6 @@ export function bookText(id: string, prose: string) {
     if (!text.includes(from)) throw new Error(`${id}: o texto mudou e o livro precisa ser revisto: "${from}"`)
     text = text.replace(from, () => to)
   }
+  if (lang === 'en') return text.replace(/\bday (\d)\b/g, 'part $1').trim()
   return text.replace(/\bdo (\p{L}+) dia\b/gu, (all, n) => ordinals.includes(n) ? `da parte ${ordinals.indexOf(n) + 1}` : all).trim()
 }

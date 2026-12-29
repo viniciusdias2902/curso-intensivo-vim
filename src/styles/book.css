@@ -1,16 +1,24 @@
-/* O handbook. A folha é um A5 em pixels inteiros: com fração, sobra um fio branco na borda.
+/* O livro em PDF. A folha é um A5 em pixels inteiros: com fração, sobra um fio branco na borda.
    scripts/livro.mjs acrescenta as margens de @page, que precisam da cor do tema por extenso. */
 html.printing, .printing body { height: auto; overflow: visible; background: var(--bg-main); }
 .printing #app { display: block; height: auto; }
 .book { --page: 560px; --pad: 46px; width: var(--page); margin: 0 auto; padding: 0 var(--pad); color: var(--fg-main); font: 400 14px/1.6 var(--sans); font-variant-ligatures: none; }
 .book > * { break-before: page; }
-.book > .cover { break-before: auto; }
+.book > .cover, .book > article { break-before: auto; }
+/* Só a parte abre folha nova: os capítulos dela seguem um depois do outro, sem sobrar meia página. */
+.book > article.opens { break-before: page; }
+.book > article:not(.opens) { margin-top: 46px; }
+/* As duas classes vêm de scripts/paginas.mjs. */
+/* Depois de uma quebra pedida, a margem de cima não some sozinha. */
+.book .page-start { break-before: page !important; } .book .page-start, .book > article:has(> .page-start:first-child), .practice-box:has(> .page-start:first-child) { margin-top: 0 !important; }
+.book > .tight { line-height: 1.5; } .book > .tight :is(p, ul) { margin-bottom: 8px; } .book > .tight h2 { margin-top: 19px; } .book > .tight .keys-table div { padding-block: 3.5px; }
 .book :is(h1, h2, h3) { margin: 0; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; break-after: avoid; text-wrap: balance; }
 .book h1 { font-size: 28px; margin-bottom: 18px; }
 .book h1 span { color: var(--accent); font-weight: 500; }
 .book h2 { font-size: 18px; margin: 24px 0 8px; color: var(--fg-alt); }
 .book h3 { font-size: 14.5px; }
 .book p, .book ul { margin: 0 0 10px; orphans: 3; widows: 3; }
+.book :is(p, ul):has(+ .example) { break-after: avoid; }
 .book ul { padding-left: 1.2em; } .book li { margin-bottom: 4px; }
 .book a { color: var(--accent); text-decoration: none; }
 .book kbd { padding: .08em .38em; border-radius: 4px; background: var(--bg-ml-off); color: var(--teal); font: 500 .88em var(--mono); white-space: nowrap; }
@@ -18,15 +26,16 @@ html.printing, .printing body { height: auto; overflow: visible; background: var
 .book pre b { color: var(--teal); font-weight: 400; }
 .book .aside { padding: 9px 14px; border-radius: 8px; background: var(--bg-note); color: var(--fg-alt); break-inside: avoid; }
 
-.keys-table { margin: 4px 0 14px; }
+.keys-table { margin: 4px 0 14px; break-inside: avoid; }
 .keys-table div { display: grid; grid-template-columns: 108px 1fr; gap: 14px; padding: 5px 0; border-top: 1px solid var(--border-ml-off); break-inside: avoid; }
-.keys-table div:first-child, .book p:has(+ .keys-table), .book p:has(+ pre) { break-after: avoid; } .keys-table div:last-child { break-before: avoid; }
+.keys-table div:first-child, .book p:has(+ .keys-table), .book p:has(+ pre), .book p:has(+ ul) { break-after: avoid; } .keys-table div:last-child { break-before: avoid; }
 .keys-table dd { margin: 0; } .keys-table kbd { white-space: normal; box-decoration-break: clone; }
 
 .cover { page: capa; position: relative; display: flex; flex-direction: column; height: 794px; margin: 0 calc(-1 * var(--pad)); padding: 74px var(--pad) 0; background: var(--bg-main); }
 .cover > p { margin: 0; color: var(--fg-dim); font-size: 16px; }
-.book .cover h1 { margin: 14px 0 0; font-size: 82px; line-height: .98; letter-spacing: -.045em; }
-.keys-drawing { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 78px; text-align: center; color: var(--fg-dim); font-size: 15px; }
+.book .cover h1 { margin: 14px 0 0; font-size: 78px; line-height: .98; letter-spacing: -.045em; }
+.book .cover h1 span { display: block; color: inherit; font-weight: inherit; }
+.keys-drawing { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 54px; text-align: center; color: var(--fg-dim); font-size: 15px; }
 .keys-drawing svg { position: absolute; inset: 14px 0 auto; width: 100%; fill: none; stroke: var(--accent); stroke-width: 3; }
 .keys-drawing span { position: relative; display: grid; justify-items: center; gap: 10px; }
 .keys-drawing span:nth-of-type(2) { translate: 0 64px; }
@@ -42,15 +51,18 @@ html.printing, .printing body { height: auto; overflow: visible; background: var
 .toc a span { width: 26px; color: var(--accent); } .toc a i { margin-left: auto; color: var(--fg-dim); font-style: normal; font-variant-numeric: tabular-nums; }
 .book .part { margin-bottom: 4px; color: var(--fg-dim); }
 
-.book .snippet { margin: 6px 0 0; break-inside: avoid; } .book .snippet figcaption { margin: 0; color: var(--fg-dim); font-size: 12px; }
-.book .lines { font-size: 12.5px; line-height: 1.6; --lh: 1.6em; overflow: visible; }
-.book .moves { animation: none; }
-.book .ran { margin: 6px 0 0; color: var(--fg-dim); font-size: 13px; } .book .ran, .book .ran * { white-space: normal; overflow-wrap: anywhere; } .book .ran kbd { white-space: nowrap; margin-left: 3px; background: var(--bg-ml-off); }
-.example, .try { padding: 11px 14px 13px; margin-bottom: 9px; border-radius: 8px; background: var(--bg-dim); break-inside: avoid; }
-.example p, .try p { margin: 0; } .try h3 { margin-bottom: 2px; }
-.example:first-of-type, .try:first-of-type { break-before: avoid; }
-.pair, .pair > .effect { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .pair > p, .pair > .effect, .pair .ran { grid-column: 1 / -1; }
-.book .online { break-before: avoid; margin-top: 18px; color: var(--fg-dim); font-size: 13px; }
+.book .snippet { margin: 0; min-width: 0; } .book .snippet figcaption { margin: 0; color: var(--fg-dim); font-size: 11.5px; line-height: 1.5; }
+.book .lines { font-size: 11.6px; line-height: 1.65; --lh: 1.65em; overflow: visible; }
+.example, .try { margin: 0 0 8px; padding: 9px 14px 11px; border-radius: 8px; background: var(--bg-dim); break-inside: avoid; }
+.example:not(:has(+ .example)), .try:last-of-type { margin-bottom: 16px; }
+.book :is(.example, .try) p { margin: 0 0 4px; } .try h3 { margin-bottom: 2px; }
+.book .example > p { display: flex; align-items: baseline; gap: 9px; font-size: 13.5px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .stack { display: grid; gap: 6px; }
+.keys-typed { overflow-wrap: anywhere; } .book .keys-typed kbd { margin-right: 4px; background: var(--bg-ml-off); white-space: normal; box-decoration-break: clone; }
+.example .keys-typed { margin-left: auto; }
+.book .try .ran { margin: 7px 0 0; color: var(--fg-dim); font-size: 12.5px; }
+.practice-box h2 { margin-top: 22px; } .practice-box .try:first-of-type { break-before: avoid; }
+.book .online { break-before: avoid; color: var(--fg-dim); font-size: 12.5px; }
 .sheet > section { break-inside: avoid; } .sheet h2 { margin-top: 18px; }
-.sheet .keys-table { font-size: 13px; } .sheet .keys-table div { grid-template-columns: 150px 1fr; padding: 2.5px 0; }
+.sheet .keys-table { font-size: 13px; } .sheet .keys-table div { grid-template-columns: 172px 1fr; padding: 1.6px 0; }
 @media print { .book { margin: 0; } }

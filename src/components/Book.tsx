@@ -1,12 +1,14 @@
 import { useLayoutEffect } from 'react'
 import { groups } from '../content/comandos'
 import { days, lessons } from '../content/course'
-import sheetText from '../content/cheatsheet.md?raw'
-import { bookExamples, bookText } from '../content/livro'
-import { changes } from '../core/effect'
+import { bookBlocks } from '../content/livro'
+import { sheet as sheetText } from '../content/texts'
+import { changes, split, type Point, type Shown } from '../core/effect'
+import { tokens } from '../core/keys'
+import { TITLE, tr } from '../core/lang'
 import type { Exercise } from '../core/types'
 import { Cover } from './Cover'
-import { Code, Effect, resultOf } from './Effect'
+import { Code, resultOf } from './Effect'
 import { Prose } from './Prose'
 import { Keycaps, Text } from './Text'
 
@@ -27,46 +29,84 @@ const Block = ({ children }: { children: string }) => (
   })}</pre>
 )
 
-/** O texto das lições como página de livro. O que o manual já sabe desenhar fica com Prose. */
-const Chapter = ({ children }: { children: string }) => children.split(/\n{2,}/).map((b, i) =>
-  b.startsWith('| ') ? <Table key={i} rows={rowsOf(b)} />
-    : b.startsWith('> ') ? <p key={i} className="aside"><Text>{b.replace(/^> ?/gm, '').replace(/\n/g, ' ')}</Text></p>
-    : b.startsWith('    ') ? <Block key={i}>{b.replace(/^ {4}/gm, '')}</Block>
-    : <Prose key={i}>{b}</Prose>)
+/** Um trecho da lição como página de livro. O que o manual já sabe desenhar fica com Prose. */
+const Piece = ({ children: b }: { children: string }) =>
+  b.startsWith('| ') ? <Table rows={rowsOf(b)} />
+    : b.startsWith('> ') ? <p className="aside"><Text>{b.replace(/^> ?/gm, '').replace(/\n/g, ' ')}</Text></p>
+    : b.startsWith('    ') ? <Block>{b.replace(/^ {4}/gm, '')}</Block>
+    : <Prose>{b}</Prose>
 
-/** Linhas curtas: o antes e o depois ficam lado a lado. */
-const narrow = (...texts: (string | undefined)[]) => texts.every(t => (t ?? '').split('\n').every(l => l.length <= 27))
+/** As teclas de uma solução, com o que se digita sem pausa junto: "A;" e "Esc", como no texto das lições. */
+const Keys = ({ sol }: { sol: string }) => (
+  <span className="keys-typed">{(sol.match(/(?:<(?:C-.|Esc|CR|Space|BS|Tab)>)|(?:(?!<(?:C-.|Esc|CR|Space|BS|Tab)>)[^])+/g) ?? [])
+    .map((run, i) => (tokens(run).length > 1 ? <kbd key={i}>{run.replace(/<lt>/g, '<').replace(/ /g, '\u00a0')}</kbd> : <Keycaps key={i} sol={run} />))}</span>
+)
+
+/** Até este tamanho de linha, o antes e o depois ficam lado a lado. */
+const NARROW = 30
+
+/** Só as linhas em que algo acontece e uma de cada lado. O antes e o depois perdem as mesmas linhas. */
+function crop(before: Shown, after: Shown): [Shown, Shown] {
+  const rows = (s: Shown) => [...(s.cursor ? [s.cursor[0]] : []), ...s.marks.flatMap((m, i) => (m ? [i] : []))]
+  const top = Math.max(0, Math.min(...rows(before), ...rows(after)) - 1)
+  const end = Math.max(0, Math.min(...[before, after].map(s => s.lines.length - 1 - Math.max(...rows(s), 0))) - 1)
+  return [before, after].map(s => ({
+    lines: s.lines.slice(top, s.lines.length - end), marks: s.marks.slice(top, s.marks.length - end),
+    cursor: s.cursor && [s.cursor[0] - top, s.cursor[1]] as Point,
+  })) as [Shown, Shown]
+}
+
+const Pair = ({ before, after }: { before: Shown; after: Shown }) => (
+  <div className={[...before.lines, ...after.lines].every(l => l.length <= NARROW) ? 'pair' : 'stack'}>
+    <Code {...before} tone="cut" label={tr('antes', 'before')} /><Code {...after} tone="new" label={tr('depois', 'after')} />
+  </div>
+)
+
+/** Um comando do cheatsheet agindo no texto. No papel nada se move: o antes e o depois dizem também aonde o cursor foi. */
+function Example({ id }: { id: string }) {
+  const [group, key] = [id.slice(0, id.indexOf(' ')), id.slice(id.indexOf(' ') + 1)]
+  const c = groups.find(g => g.id === group)!.commands.find(c => c.key === key)!, done = resultOf(id)
+  const { text, at } = split(c.text!), [before, after] = changes(text, done.text!)
+  const [a, b] = crop({ ...before, cursor: at }, { ...after, cursor: done.at })
+  return (
+    <div className="example">
+      <p><kbd>{c.key}</kbd> {c.does}{c.run && c.run !== c.key && <Keys sol={c.run} />}</p>
+      <Pair before={a} after={b} />
+    </div>
+  )
+}
 
 /** Os exercícios que cabem no papel: um texto curto que vira outro. */
 const fits = (e: Exercise) => !!e.text && !!e.target && !e.files && e.text !== e.target && [e.text, e.target].every(t => t.split('\n').length <= 5 && t.split('\n').every(l => l.length <= 58))
 
-function Practice({ list }: { list: Exercise[] }) {
-  const some = list.filter(fits).slice(0, 2)
-  if (!some.length) return null
+function Practice({ id, list }: { id: string; list: Exercise[] }) {
+  const some = list.filter(fits).slice(0, 2), link = <a href={`https://${SITE}/#/licao/${id}`}>{SITE}/#/licao/{id}</a>
+  if (!some.length) return <p className="online">{tr('Exercícios deste capítulo em', 'Exercises for this chapter at')} {link}</p>
   return (
     <section className="practice-box">
-      <h2>Para praticar</h2>
+      <h2>{tr('Para praticar', 'Practice')}</h2>
       {some.map(e => {
         const [before, after] = changes(e.text!, e.target!)
         return (
           <div key={e.id} className="try">
             <h3>{e.title}</h3>
             <p><Text>{e.brief}</Text></p>
-            <div className={narrow(e.text, e.target) ? 'pair' : undefined}><Code {...before} tone="cut" label="de" /><Code {...after} tone="new" label="para" /></div>
-            <p className="ran">Uma solução: <Keycaps sol={e.sol} /></p>
+            <Pair before={before} after={after} />
+            <p className="ran">{tr('Uma solução', 'One solution')}: <Keys sol={e.sol} /></p>
           </div>
         )
       })}
+      <p className="online">{tr('Mais exercícios deste capítulo em', 'More exercises for this chapter at')} {link}</p>
     </section>
   )
 }
 
-const sheet = sheetText.split(/^## /m).slice(1).filter(p => !p.startsWith('Este site')).map(p => {
+const sheet = sheetText.split(/^## /m).slice(1).filter(p => !p.startsWith(tr('Este site', 'This site'))).map(p => {
   const [title, ...rest] = p.split('\n')
   return { title, rows: rowsOf(rest.filter(r => r.startsWith('| ')).join('\n')) }
 })
 
-/** O handbook inteiro. scripts/livro.mjs o imprime em PDF, uma vez por tema. */
+/** O livro inteiro. scripts/livro.mjs o imprime em PDF, uma vez por tema e por idioma. */
 export function Book() {
   useLayoutEffect(() => { document.documentElement.classList.add('printing'); return () => document.documentElement.classList.remove('printing') }, [])
   return (
@@ -74,44 +114,40 @@ export function Book() {
       <Cover />
 
       <section className="toc">
-        <h1>Sumário</h1>
+        <h1>{tr('Sumário', 'Contents')}</h1>
         <ol>{days.map((d, i) => (
           <li key={d}><b>{i + 1}. {capital(d)}</b>
             <ol>{lessons.filter(l => l.day === i + 1).map(l => <li key={l.id}><a href={`#licao-${l.id}`}><span>{number(l.id)}</span>{l.title}<i data-page={`licao-${l.id}`} /></a></li>)}</ol>
           </li>
-        ))}<li><b>Consulta</b><ol><li><a href="#cheatsheet"><span /> Cheatsheet<i data-page="cheatsheet" /></a></li></ol></li></ol>
+        ))}<li><b>{tr('Consulta', 'Reference')}</b><ol><li><a href="#cheatsheet"><span /> Cheatsheet<i data-page="cheatsheet" /></a></li></ol></li></ol>
       </section>
 
       <section className="intro">
-        <h1>Antes de começar</h1>
-        <p>Este livro reúne as lições do curso intensivo de Vim. São sete partes curtas, na ordem em que os comandos dependem uns dos outros. Dá para ler uma por dia ou ir direto ao que você procura.</p>
-        <p>Vale para o Vim e para o Neovim. Só os atalhos com <kbd>Espaço</kbd>, na parte 6, dependem do LazyVim.</p>
-        <h2>Como ler os exemplos</h2>
-        <p>O quadrado cheio é o cursor. Quando ele só anda, o contorno tracejado mostra de onde saiu. Quando o texto muda, aparecem o antes e o depois.</p>
-        <Effect id="na-linha w" command={groups[0].commands.find(c => c.key === 'w')!} />
-        <p><kbd>Ctrl-d</kbd> quer dizer segurar Ctrl e apertar d. <kbd>gg</kbd> são duas teclas, uma depois da outra.</p>
-        <h2>Pratique enquanto lê</h2>
-        <p>Vim se aprende com os dedos. Os exercícios de cada capítulo estão em <a href={`https://${SITE}`}>{SITE}</a>, em um editor que roda no navegador.</p>
+        <h1>{tr('Antes de começar', 'Before you start')}</h1>
+        <p>{tr(`Este livro reúne as lições do ${TITLE}. São sete partes curtas, na ordem em que os comandos dependem uns dos outros. Dá para ler uma por dia ou ir direto ao que você procura.`,
+          `This book gathers the lessons of the ${TITLE}. There are seven short parts, in the order in which the commands depend on each other. You can read one a day or go straight to what you are looking for.`)}</p>
+        <p><Text>{tr('Vale para o Vim e para o Neovim. Só os atalhos com `Espaço`, na parte 6, dependem do LazyVim.', 'It applies to Vim and Neovim. Only the shortcuts with `Space`, in part 6, depend on LazyVim.')}</Text></p>
+        <h2>{tr('Como ler os exemplos', 'How to read the examples')}</h2>
+        <p>{tr('Cada exemplo mostra o mesmo texto antes e depois do comando. O quadrado cheio é o cursor, vermelho é o que sai e verde é o que entra. À direita do nome ficam as teclas digitadas, quando são mais do que o próprio comando.',
+          'Each example shows the same text before and after the command. The filled square is the cursor, red is what goes away and green is what comes in. To the right of the name are the keys typed, when they are more than the command itself.')}</p>
+        <Example id="na-linha w" />
+        <Example id="operadores d" />
+        <p><Text>{tr('`Ctrl-d` quer dizer segurar Ctrl e apertar d. `gg` são duas teclas, uma depois da outra.', '`Ctrl-d` means holding Ctrl and pressing d. `gg` is two keys, one after the other.')}</Text></p>
+        <h2>{tr('Pratique enquanto lê', 'Practice while you read')}</h2>
+        <p>{tr('Os exercícios de cada capítulo estão em', 'The exercises for each chapter are at')} <a href={`https://${SITE}`}>{SITE}</a>{tr(', em um editor que roda no navegador.', ', in an editor that runs in the browser.')}</p>
       </section>
 
-      {lessons.map((l, i) => (
-        <article key={l.id} id={`licao-${l.id}`}>
-          {lessons[i - 1]?.day !== l.day && <p className="part">Parte {l.day} · {capital(days[l.day - 1])}</p>}
-          <h1><span>{number(l.id)}</span> {l.title}</h1>
-          <Chapter>{bookText(l.id, l.prose)}</Chapter>
-          {bookExamples[l.id] && (
-            <section className="examples">
-              <h2>Em ação</h2>
-              {bookExamples[l.id].map(id => {
-                const [group, key] = [id.slice(0, id.indexOf(' ')), id.slice(id.indexOf(' ') + 1)], c = groups.find(g => g.id === group)!.commands.find(c => c.key === key)!
-                return <div key={id} className={narrow(c.text?.replace('¦', ''), resultOf(id)?.text) ? 'example pair' : 'example'}><p><kbd>{c.key}</kbd> {c.does}</p><Effect id={id} command={c} /></div>
-              })}
-            </section>
-          )}
-          <Practice list={l.exercises} />
-          <p className="online">Exercícios deste capítulo: <a href={`https://${SITE}/#/licao/${l.id}`}>{SITE}/#/licao/{l.id}</a></p>
-        </article>
-      ))}
+      {lessons.map((l, i) => {
+        const opens = lessons[i - 1]?.day !== l.day
+        return (
+          <article key={l.id} id={`licao-${l.id}`} className={opens ? 'opens' : undefined}>
+            {opens && <p className="part">{tr('Parte', 'Part')} {l.day} · {capital(days[l.day - 1])}</p>}
+            <h1><span>{number(l.id)}</span> {l.title}</h1>
+            {bookBlocks(l.id, l.prose).map((b, i) => [<Piece key={i}>{b.text}</Piece>, ...b.examples.map(id => <Example key={id} id={id} />)])}
+            <Practice id={l.id} list={l.exercises} />
+          </article>
+        )
+      })}
 
       <section className="sheet" id="cheatsheet">
         <h1>Cheatsheet</h1>
