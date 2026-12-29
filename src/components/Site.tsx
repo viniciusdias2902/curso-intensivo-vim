@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { lastPath } from './Show'
 import { ThemeButton } from './ThemeButton'
+import { ThemeMenu } from './ThemeMenu'
 
 /** A moldura das páginas comuns. Aqui não há Sessão, então mouse, rolagem,
  *  seleção e atalhos são os do navegador. */
@@ -13,6 +14,7 @@ export function Site({ title, children }: { title?: string; children: ReactNode 
   }, [title])
   return (
     <div className="site">
+      <ThemeMenu />
       <nav aria-label="Páginas">
         <div>
           <Link className="brand-link" to="/inicio" activeProps={{}}>Curso intensivo de Vim</Link>

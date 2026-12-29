@@ -1,7 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { useTheme } from '../app/theme'
-import light from '../assets/exercicio-claro.webp'
-import dark from '../assets/exercicio-escuro.webp'
 import { lessonDone, lessons } from '../content/course'
 import { games } from '../content/practice'
 import { resources } from '../content/resources'
@@ -10,6 +8,9 @@ import { Icon } from './Icon'
 import { Keyboard, learned } from './Keyboard'
 import { CommandMap } from './Map'
 import { Site, useFirst } from './Site'
+
+/** Uma foto do editor em cada tema. scripts/images.mjs as refaz. */
+const photos = import.meta.glob<string>('../assets/exercicio/*.webp', { eager: true, query: '?url', import: 'default' })
 
 /** A porta de entrada. Enter começa o curso. */
 export function Welcome() {
@@ -33,7 +34,7 @@ export function Welcome() {
       </section>
 
       <section className="browser">
-        <img src={useTheme() === 'dark' ? dark : light} loading="lazy" alt="Um exercício resolvido no editor, com a solução da pessoa ao lado da de referência." />
+        <img src={photos[`../assets/exercicio/${useTheme().id}.webp`]} loading="lazy" alt="Um exercício resolvido no editor, com a solução da pessoa ao lado da de referência." />
         <div>
           <h2>O exercício é no editor, não em um vídeo</h2>
           <p>Cada lição tem um texto curto e alguns exercícios. Ao terminar um, você vê a sua solução ao lado da de referência e o que mudaria para gastar menos teclas.</p>

@@ -116,16 +116,17 @@ No Windows sem WSL:
 
 Com o curso já aberto, `Espaço p` leva à prática, onde fica a mesma lista.
 
-## Tema claro ou escuro
+## Temas
 
-O curso usa o mesmo tema do site e segue o fundo do terminal. `Espaço c` alterna entre claro e escuro e a escolha fica guardada. Com `:Curso tema` você também escolhe pelo nome:
+O curso traz os mesmos temas do site: Modus Vivendi, Monokai, Dracula, Gruvbox, Solarized, Nord, One, Tokyo Night, Catppuccin, Rosé Pine e o Grafite, feito para este curso. `Espaço c` abre a lista. `j` e `k` mostram cada tema na tela, `Enter` escolhe e `Esc` desiste. A escolha fica guardada.
 
-    :Curso tema claro
-    :Curso tema escuro
-    :Curso tema modus
+Também dá para escolher pelo nome, com `Tab` para completar:
+
+    :Curso tema dracula
+    :Curso tema gruvbox-dark
     :Curso tema auto
 
-O `modus` é o Modus Vivendi, de fundo preto. O `auto` volta a seguir o terminal na próxima vez que o curso abrir.
+O `auto` é o padrão: Modus Vivendi se o fundo do terminal for escuro e Modus Operandi se for claro. Ele volta a consultar o terminal na próxima vez que o curso abrir.
 
 ## O que muda em relação ao site
 

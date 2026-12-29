@@ -51,6 +51,14 @@ export function installCommands(s: Session) {
   site('next', 'n', () => s.run('next'))
   site('previous', 'prev', () => s.run('prev'))
 
+  Vim.defineEx('colorscheme', 'colo', (_cm: any, p: any) => {
+    const name: string = (p.argString ?? '').trim()
+    setTimeout(() => {
+      if (!name) return s.echo(theme.state.id)
+      if (!setTheme(name)) s.echo(`E185: não há o tema "${name}". Espaço c mostra todos`, 'err')
+    })
+  })
+
   const flag = (name: string, key: 'nu' | 'rnu') => Vim.defineOption(name, opts[key], 'boolean', [key], (v: any) => {
     if (v === undefined) return opts[key]
     opts[key] = !!v
@@ -66,9 +74,9 @@ export function installCommands(s: Session) {
   })
 
   Vim.defineOption('background', undefined, 'string', ['bg'], (v: any) => {
-    if (v === undefined) return theme.state
+    if (v === undefined) return theme.state.mode
     if (v !== 'light' && v !== 'dark') return s.echo('E474: use light ou dark', 'err')
-    setTheme(v)
+    if (v !== theme.state.mode) setTheme(theme.state.pair)
   })
 
   Vim.defineAction('gotoDefinition', () => { setTimeout(() => (s.project ? s.project.definition() : s.echo('Só vale em exercícios com arquivos', 'err'))) })

@@ -2,6 +2,7 @@ import { bracketObject, dead, idle, mode, sealChange } from '../editor'
 import { keyName } from '../core/keys'
 import { menu } from './leader'
 import { mouseOn } from './mouse'
+import { themeMenu } from './theme'
 import type { Session } from './session'
 import { setUi, ui } from './ui'
 
@@ -18,7 +19,8 @@ export function installKeyboard(s: Session, signal: AbortSignal) {
   addEventListener('compositionend', e => { if (e.data) log(...e.data) }, { capture: true, signal })
 
   addEventListener('keydown', e => {
-    if (MODIFIERS.has(e.key) || e.metaKey) return
+    // O menu de temas cuida das próprias teclas, que não contam no exercício.
+    if (MODIFIERS.has(e.key) || e.metaKey || themeMenu.state) return
     const eat = () => { e.preventDefault(); e.stopImmediatePropagation() }
     const { modal, leader } = ui.state, typing = !!modal || e.target instanceof HTMLInputElement
     const v = s.viewOf(s.active)
@@ -87,5 +89,5 @@ export function installKeyboard(s: Session, signal: AbortSignal) {
     if (e.ctrlKey && (e.key === '6' || e.key === '^') && still && s.project) { eat(); s.project.alternate() }
   }, { capture: true, signal })
 
-  addEventListener('focus', () => s.refocus(), { signal })
+  addEventListener('focus', () => { if (!themeMenu.state) s.refocus() }, { signal })
 }

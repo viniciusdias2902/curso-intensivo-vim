@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Curso intensivo de Vim</title>
-<meta name="claude:search" content="Curso intensivo e interativo de Vim em português, com jogos para praticar. A pessoa lê lições e resolve exercícios num editor Vim que roda na própria página, com explorador de arquivos, busca no projeto e jogos cronometrados. Tema claro e escuro. Parecido com vimtutor e vim-be-good.">
+<meta name="claude:search" content="Curso intensivo e interativo de Vim em português, com jogos para praticar. A pessoa lê lições e resolve exercícios num editor Vim que roda na própria página, com explorador de arquivos, busca no projeto e jogos cronometrados. Dezoito temas, como Modus Vivendi, Monokai, Dracula e Gruvbox. Parecido com vimtutor e vim-be-good.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <script>
 // Antes de a página aparecer, para o tema escolhido não piscar. A chave é a de src/app/theme.ts.
-try { const t = localStorage.getItem('curso-vim-tema'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch {}
+{
+  let t = null
+  try { t = localStorage.getItem('curso-vim-tema') } catch {}
+  document.documentElement.dataset.theme = t && t !== 'light' && t !== 'dark' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'modus-operandi' : 'modus-vivendi'
+}
 </script>
 <link rel="icon" type="image/svg+xml" href="/src/assets/icon/icon.svg">
 <link rel="apple-touch-icon" href="/src/assets/icon/apple-touch-icon.png">

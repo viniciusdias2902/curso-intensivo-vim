@@ -9,6 +9,7 @@ import { Picker } from './Picker'
 import { SessionContext } from './SessionContext'
 import { Tabline } from './Tabline'
 import { TaskPanel } from './TaskPanel'
+import { ThemeMenu } from './ThemeMenu'
 import { WhichKey } from './WhichKey'
 import { Window } from './Window'
 
@@ -40,6 +41,7 @@ export function App() {
   return (
     <SessionContext value={session}>
       <Tabline />
+      <ThemeMenu />
       <main className="wins">
         <Window id="reader" ref={reader} hidden={!text} />
         <div className="right" id="right" hidden={!split}>

@@ -2,6 +2,7 @@ import { lessonDone, lessons } from '../content/course'
 import { progress } from '../core/progress'
 import type { Page } from './page'
 import type { Session } from './session'
+import { themeMenu } from './theme'
 
 /** Ligado só até o fim da segunda lição. Toque continua valendo: celular não tem hjkl. */
 export function mouseOn(page: Page | null) {
@@ -14,7 +15,8 @@ export function installMouse(s: Session, signal: AbortSignal) {
   let touch = false
   addEventListener('pointerdown', e => { touch = e.pointerType === 'touch' }, { capture: true, signal })
   const block = (e: Event) => {
-    if (mouseOn(s.page) || (touch && e.type !== 'wheel')) return
+    // No menu de temas o mouse vale sempre, e Enter num botão também chega como clique.
+    if (themeMenu.state || mouseOn(s.page) || (touch && e.type !== 'wheel')) return
     e.preventDefault()
     e.stopImmediatePropagation()
     if (e.type === 'wheel') s.echo('Mouse desligado: role com Ctrl-d e Ctrl-u', 'err')

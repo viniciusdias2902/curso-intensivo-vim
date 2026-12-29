@@ -11,3 +11,19 @@
 .picker li small { font-size: inherit; color: var(--fg-alt); }
 .picker li.none, .picker p { color: var(--fg-dim); margin: 6px 0 0; }
 .which { left: 0; right: 0; bottom: 0; border-width: 1px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(24ch, 1fr)); padding: 10px 20px; }
+
+/* menu de temas */
+.themes { margin: 64px max(12px, 5vw) auto auto; width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 88px); padding: 20px; overflow-y: auto; scrollbar-width: thin; border: 1px solid var(--edge); border-radius: 16px; background: var(--card); color: var(--ink); font: 400 16px/1.4 var(--sans); box-shadow: 0 8px 24px #0005; }
+.nomouse .themes, .nomouse .themes * { cursor: auto !important; }
+/* Sem escurecer a página: ela mostra o tema apontado. */
+.themes::backdrop { background: none; }
+.themes h2 { margin: 0 12px 8px; font-size: 20px; font-weight: 600; }
+.themes h3 { margin: 14px 12px 4px; color: var(--soft); font-size: 14px; font-weight: 500; }
+.themes ul { list-style: none; margin: 0; padding: 0; }
+.themes button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 7px 12px; border-radius: 9px; text-align: left; }
+.themes button:hover { background: var(--key-up); }
+.themes button:focus, .site .themes button:focus-visible { outline: none; background: var(--accent); color: var(--accent-ink); }
+.themes button i { flex: none; display: flex; gap: 4px; padding: 6px 7px; border-radius: 6px; box-shadow: 0 0 0 1px var(--edge); }
+.themes button b { width: 10px; height: 10px; border-radius: 50%; }
+.themes p { margin: 14px 12px 0; color: var(--soft); font-size: 14px; }
+.themes kbd { font: 500 .92em var(--mono); color: var(--ink); }

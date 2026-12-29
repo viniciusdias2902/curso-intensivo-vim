@@ -1,0 +1,254 @@
+[
+ {
+  "id": "modus-vivendi",
+  "name": "Modus Vivendi",
+  "mode": "dark",
+  "pair": "modus-operandi",
+  "colors": [
+   "#000000",
+   "#ffffff",
+   "#b6a0ff",
+   "#79a8ff",
+   "#feacd0",
+   "#00bcff"
+  ]
+ },
+ {
+  "id": "monokai",
+  "name": "Monokai",
+  "mode": "dark",
+  "pair": "modus-operandi",
+  "colors": [
+   "#272822",
+   "#f8f8f2",
+   "#fa4787",
+   "#e6db74",
+   "#a6e22e",
+   "#ae81ff"
+  ]
+ },
+ {
+  "id": "dracula",
+  "name": "Dracula",
+  "mode": "dark",
+  "pair": "modus-operandi",
+  "colors": [
+   "#282a36",
+   "#f8f8f2",
+   "#ff79c6",
+   "#f1fa8c",
+   "#50fa7b",
+   "#bd93f9"
+  ]
+ },
+ {
+  "id": "gruvbox-dark",
+  "name": "Gruvbox Dark",
+  "mode": "dark",
+  "pair": "gruvbox-light",
+  "colors": [
+   "#282828",
+   "#ebdbb2",
+   "#fb4934",
+   "#b8bb26",
+   "#b8bb26",
+   "#d3869b"
+  ]
+ },
+ {
+  "id": "solarized-dark",
+  "name": "Solarized Dark",
+  "mode": "dark",
+  "pair": "solarized-light",
+  "colors": [
+   "#002b36",
+   "#93a1a1",
+   "#859900",
+   "#2aa198",
+   "#268bd2",
+   "#d7488d"
+  ]
+ },
+ {
+  "id": "nord",
+  "name": "Nord",
+  "mode": "dark",
+  "pair": "modus-operandi",
+  "colors": [
+   "#2e3440",
+   "#d8dee9",
+   "#81a1c1",
+   "#a3be8c",
+   "#88c0d0",
+   "#b48ead"
+  ]
+ },
+ {
+  "id": "one-dark",
+  "name": "One Dark",
+  "mode": "dark",
+  "pair": "one-light",
+  "colors": [
+   "#282c34",
+   "#abb2bf",
+   "#c678dd",
+   "#98c379",
+   "#61afef",
+   "#d19a66"
+  ]
+ },
+ {
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "mode": "dark",
+  "pair": "modus-operandi",
+  "colors": [
+   "#1a1b26",
+   "#c0caf5",
+   "#bb9af7",
+   "#9ece6a",
+   "#7aa2f7",
+   "#ff9e64"
+  ]
+ },
+ {
+  "id": "catppuccin-mocha",
+  "name": "Catppuccin Mocha",
+  "mode": "dark",
+  "pair": "catppuccin-latte",
+  "colors": [
+   "#1e1e2e",
+   "#cdd6f4",
+   "#cba6f7",
+   "#a6e3a1",
+   "#89b4fa",
+   "#fab387"
+  ]
+ },
+ {
+  "id": "rose-pine",
+  "name": "Rosé Pine",
+  "mode": "dark",
+  "pair": "rose-pine-dawn",
+  "colors": [
+   "#191724",
+   "#e0def4",
+   "#48839b",
+   "#f6c177",
+   "#ebbcba",
+   "#f6c177"
+  ]
+ },
+ {
+  "id": "grafite-escuro",
+  "name": "Grafite Escuro",
+  "mode": "dark",
+  "pair": "grafite-claro",
+  "colors": [
+   "#10141b",
+   "#e4e7ef",
+   "#b3a5e6",
+   "#9cc4a0",
+   "#8fb8e8",
+   "#d8bd94"
+  ]
+ },
+ {
+  "id": "modus-operandi",
+  "name": "Modus Operandi",
+  "mode": "light",
+  "pair": "modus-vivendi",
+  "colors": [
+   "#ffffff",
+   "#000000",
+   "#531ab6",
+   "#3548cf",
+   "#721045",
+   "#0000b0"
+  ]
+ },
+ {
+  "id": "gruvbox-light",
+  "name": "Gruvbox Light",
+  "mode": "light",
+  "pair": "gruvbox-dark",
+  "colors": [
+   "#fbf1c7",
+   "#3c3836",
+   "#9d0006",
+   "#79740e",
+   "#79740e",
+   "#8f3f71"
+  ]
+ },
+ {
+  "id": "solarized-light",
+  "name": "Solarized Light",
+  "mode": "light",
+  "pair": "solarized-dark",
+  "colors": [
+   "#fdf6e3",
+   "#586e75",
+   "#7c8e00",
+   "#27948c",
+   "#268bd2",
+   "#d33682"
+  ]
+ },
+ {
+  "id": "one-light",
+  "name": "One Light",
+  "mode": "light",
+  "pair": "one-dark",
+  "colors": [
+   "#fafafa",
+   "#383a42",
+   "#a626a4",
+   "#489147",
+   "#4078f2",
+   "#986801"
+  ]
+ },
+ {
+  "id": "catppuccin-latte",
+  "name": "Catppuccin Latte",
+  "mode": "light",
+  "pair": "catppuccin-mocha",
+  "colors": [
+   "#eff1f5",
+   "#4c4f69",
+   "#8839ef",
+   "#358524",
+   "#1e66f5",
+   "#c64e09"
+  ]
+ },
+ {
+  "id": "rose-pine-dawn",
+  "name": "Rosé Pine Dawn",
+  "mode": "light",
+  "pair": "rose-pine",
+  "colors": [
+   "#faf4ed",
+   "#464261",
+   "#286983",
+   "#ad7426",
+   "#b26c69",
+   "#ad7426"
+  ]
+ },
+ {
+  "id": "grafite-claro",
+  "name": "Grafite Claro",
+  "mode": "light",
+  "pair": "grafite-escuro",
+  "colors": [
+   "#fbfcfe",
+   "#1b2230",
+   "#6a45b0",
+   "#2c6e3f",
+   "#1d5fa8",
+   "#8a5208"
+  ]
+ }
+]

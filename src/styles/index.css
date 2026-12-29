@@ -1,5 +1,6 @@
 @import './fonts.css';
 @import './theme.css';
+@import './themes.css';
 @import './statusline.css';
 @import './editor.css';
 @import './reader.css';

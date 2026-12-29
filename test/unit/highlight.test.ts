@@ -21,7 +21,7 @@ test('comandos de terminal', () => {
   expect(sh('$env:NVIM_APPNAME = "a"; nvim')).toEqual(['$env:NVIM_APPNAME:property "a":string nvim:fnname'])
   expect(sh("url=https://a.b/c\ncurl -LO $url/x")).toEqual(['url:property', 'curl:fnname -LO:constant $url:property'])
   expect(sh("alias curso='x y'")).toEqual(["alias:fnname curso:property 'x y':string"])
-  expect(sh(':Curso tema claro')).toEqual([':Curso:fnname'])
+  expect(sh(':Curso tema nord')).toEqual([':Curso:fnname'])
   expect(sh('git -C "$env:X\\a" pull')).toEqual(['git:fnname -C:constant "$env:X\\a":string'])
 })
 

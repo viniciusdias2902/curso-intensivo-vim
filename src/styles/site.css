@@ -120,7 +120,7 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 @media (prefers-reduced-motion: reduce) { .site *, .lines .moves { animation: none !important; transition: none !important; } }
 
 @media print {
-  html:has(.site), body:has(.site) { background: #fff; color: #000; color-scheme: light; font-size: 9px; line-height: 1.35; }
+  html:has(.site), body:has(.site) { background: #fff; color: #000; font-size: 9px; line-height: 1.35; }
   .site > nav, .site aside, .code button, .end { display: none; }
   .site:has(.paper) > main { display: none; }
   .paper { display: block; }
