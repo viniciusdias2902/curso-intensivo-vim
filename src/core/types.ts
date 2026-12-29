@@ -36,6 +36,8 @@ export interface Exercise {
   hint: string
   /** Teclas de referência, em notação Vim. O teste automático digita exatamente isto. */
   sol: string
+  /** Quantas teclas da solução contam, se parte dela é digitada fora do editor. */
+  par?: number
 }
 
 export interface Lesson {

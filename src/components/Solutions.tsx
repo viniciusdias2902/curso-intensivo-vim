@@ -32,7 +32,9 @@ export function Solutions({ c }: { c: Comparison }) {
   if (c.same) return <dl className="solutions"><dt>{tr('Sua solução', 'Your solution')}</dt><dd><Keys list={c.mine} /></dd></dl>
   // Se nada coincide, a lista de diferenças só repetiria as duas soluções.
   const all = c.changes.length === 1 && c.mine.every(p => p.only) && c.ref.every(p => p.only)
-  const notes = all ? [] : c.changes.length > 3 ? [...c.changes].sort((a, b) => Math.abs(b.saved) - Math.abs(a.saved)).slice(0, 3) : c.changes
+  // Quem gastou menos teclas só precisa ver onde economizou.
+  const won = c.changes.reduce((n, d) => n + d.saved, 0) < 0
+  const notes = all ? [] : won ? c.changes.filter(d => d.saved < 0 && d.mine.length && d.ref.length) : c.changes.length > 3 ? [...c.changes].sort((a, b) => Math.abs(b.saved) - Math.abs(a.saved)).slice(0, 3) : c.changes
   return (
     <>
       <dl className="solutions">

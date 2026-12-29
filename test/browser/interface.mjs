@@ -328,6 +328,9 @@ await Promise.all([
     assert.match(await text('.notes'), /Nolugarde.*areferênciausa.*\(1teclaamenos\)/)
     assert.match(await h.page.locator('.count').innerText(), /^8 teclas/, 'pedir a dica não conta')
     await h.shot()
+    // Uma solução mais curta que a referência é reconhecida, e só aparece o que ela economiza.
+    await h.keys('r'); await h.type('A;'); await h.keys('Escape', 'j', '.')
+    assert.match(await h.page.locator('.task').innerText(), /mais curta que a referência, que usa 7/); assert.match(await text('.notes'), /^Nolugarde\.areferênciausaA;Esc\(2teclasamais\)$/); await h.shot('solucao-melhor')
   }, { saved: { done: all(10) } }),
   scene('mouse-desliga', async h => {
     await h.open('/licao/1-2'); await h.page.evaluate(() => curso.start(3))

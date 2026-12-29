@@ -61,10 +61,11 @@ export class Exercises implements Activity {
       dots: this.o.list.map((e, i) => ({ now: i === this.at, ok: drill ? this.now.has(e.id) : e.id in progress.state.done })),
     }
     if (done) {
-      const solutions = compareSolutions(this.round.typed, tokens(ex.sol))
-      const verdict = solutions.same ? tr('Você usou a mesma solução da referência.', 'You used the same solution as the reference.')
+      const solutions = ex.par ? undefined : compareSolutions(this.round.typed, tokens(ex.sol))
+      const verdict = solutions?.same ? tr('Você usou a mesma solução da referência.', 'You used the same solution as the reference.')
         : keys === par ? tr('A referência usa o mesmo número de teclas.', 'The reference uses the same number of keys.')
-        : tr(`A referência usa ${par}, ${plural(Math.abs(keys - par), 'tecla', 'teclas')} a ${keys > par ? 'menos' : 'mais'}.`, `The reference uses ${par}, ${plural(Math.abs(keys - par), 'key', 'keys')} ${keys > par ? 'fewer' : 'more'}.`)
+        : keys < par ? tr(`A sua solução é mais curta que a referência, que usa ${par}.`, `Your solution is shorter than the reference, which uses ${par}.`)
+        : tr(`A referência usa ${par}, ${plural(keys - par, 'tecla', 'teclas')} a menos.`, `The reference uses ${par}, ${plural(keys - par, 'key', 'keys')} fewer.`)
       return {
         ...base,
         lines: [{ text: `**${tr('Feito em', 'Done in')} ${plural(keys, tr('tecla', 'key'), tr('teclas', 'keys'))}.** ${verdict}`, tone: 'won' }],

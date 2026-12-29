@@ -92,6 +92,13 @@ local function solutions(doc, r, width)
   doc:flow(tr('Referência   ', 'Reference      '), chunks(c.ref, 'CursoRef', 40), width)
   local function all(l) for _, p in ipairs(l) do if not p.only then return false end end return true end
   if #c.changes == 1 and all(c.mine) and all(c.ref) or #c.changes == 0 then return end
+  -- Quem gastou menos teclas só precisa ver onde economizou.
+  local saved = 0
+  for _, ch in ipairs(c.changes) do saved = saved + ch.saved end
+  if saved < 0 then
+    c.changes = vim.tbl_filter(function(ch) return ch.saved < 0 and #ch.mine > 0 and #ch.ref > 0 end, c.changes)
+    if #c.changes == 0 then return end
+  end
   if #c.changes > 3 then
     table.sort(c.changes, function(a, b) return math.abs(a.saved) > math.abs(b.saved) end)
   end
@@ -125,10 +132,11 @@ function Exercises:panel(width)
   doc:add({ { ex.title, 'CursoH1' }, { '  ' .. table.concat(count, ' · '), 'CursoDim' } }):add()
   if r.done then
     local verdict = r.keys == r.par and tr('A referência usa o mesmo número de teclas.', 'The reference uses the same number of keys.')
-      or (tr('A referência usa %d, %s a %s.', 'The reference uses %d, %s %s.')):format(r.par, text.plural(math.abs(r.keys - r.par), tr('tecla', 'key'), tr('teclas', 'keys')), r.keys > r.par and tr('menos', 'fewer') or tr('mais', 'more'))
-    if solution.compare(r.typed, solution.tokens(ex.sol)).same then verdict = tr('Você usou a mesma solução da referência.', 'You used the same solution as the reference.') end
+      or r.keys < r.par and tr('A sua solução é mais curta que a referência, que usa %d.', 'Your solution is shorter than the reference, which uses %d.'):format(r.par)
+      or tr('A referência usa %d, %s a menos.', 'The reference uses %d, %s fewer.'):format(r.par, text.plural(r.keys - r.par, tr('tecla', 'key'), tr('teclas', 'keys')))
+    if not ex.par and solution.compare(r.typed, solution.tokens(ex.sol)).same then verdict = tr('Você usou a mesma solução da referência.', 'You used the same solution as the reference.') end
     doc:wrap((tr('Feito em %s. %s', 'Done in %s. %s')):format(text.plural(r.keys, tr('tecla', 'key'), tr('teclas', 'keys')), verdict), width, 'CursoWon')
-    solutions(doc, r, width)
+    if not ex.par then solutions(doc, r, width) end
     actions(doc, { { 'Enter', last and self.after.label or tr('próximo exercício', 'next exercise') }, { 'r', tr('repetir', 'repeat') } })
     return doc
   end

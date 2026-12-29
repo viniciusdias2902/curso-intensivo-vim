@@ -391,7 +391,8 @@
      "text": "end",
      "target": "",
      "hint": "Release Ctrl-w before pressing `h`. The lit bar shows which window is active.",
-     "sol": "<C-w>h<C-w>lxxx"
+     "sol": "<C-w>h<C-w>lxxx",
+     "par": 5
     }
    ]
   },
@@ -1419,10 +1420,10 @@
      "brief": "Copy `config.port` and paste it in the empty spot on the second line.",
      "lang": "js",
      "start": "config",
-     "text": "open(config.port);\nnotify();",
-     "target": "open(config.port);\nnotify(config.port);",
-     "hint": "`yt)` copies up to the parenthesis. On the other line, put the cursor on the `(` and use `p`.",
-     "sol": "yt)jf(p"
+     "text": "start(config.port);\nnotify();",
+     "target": "start(config.port);\nnotify(config.port);",
+     "hint": "`yt)` copies up to the parenthesis. With `j`, the cursor lands on the `(` of the other line. There, `p`.",
+     "sol": "yt)jp"
     },
     {
      "id": "3-2-4",
@@ -1595,8 +1596,8 @@
      "lang": "js",
      "text": "let a = 1;\nlet b = 2;\n\nlet c = 3;",
      "target": "const a = 1;\nconst b = 2;\n\nconst c = 3;",
-     "hint": "`cwconst`, `Esc`, go down, back to the start with `0`, and `.`.",
-     "sol": "cwconst<Esc>j0.2j0."
+     "hint": "`cwconst`, `Esc`, go down, back to the start with `0`, and `.`. For the last line, `G` already lands at its start.",
+     "sol": "cwconst<Esc>j0.G."
     },
     {
      "id": "3-3-5",

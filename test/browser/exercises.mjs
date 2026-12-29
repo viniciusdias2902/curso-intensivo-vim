@@ -56,7 +56,7 @@ async function part(work) {
 }
 
 const day = d => part(async ({ page, type, settle, state, over }) => {
-  const list = await page.evaluate(d => curso.lessons.filter(l => l.day === d).map(l => ({ id: l.id, ex: l.exercises.map(e => ({ id: e.id, sol: e.sol, target: e.target })) })), d)
+  const list = await page.evaluate(d => curso.lessons.filter(l => l.day === d).map(l => ({ id: l.id, ex: l.exercises.map(e => ({ id: e.id, sol: e.sol, target: e.target, par: e.par })) })), d)
   for (const l of list) {
     if (only && !l.id.startsWith(only)) continue
     await page.evaluate(id => curso.go('/licao/' + id), l.id)
@@ -74,7 +74,7 @@ const day = d => part(async ({ page, type, settle, state, over }) => {
       // insertText não gera keydown, então acentos contam a menos aqui.
       // Acentos entram por insertText, sem tecla, então só as soluções sem eles são comparadas.
       else if (/^[\x20-\x7e]*$/.test(e.sol) && e.id !== '1-2-4' && !await page.locator('text=' + won).waitFor({ timeout: SLOW }).then(() => true, () => false)) fail(e.id, 'as teclas registradas não são as digitadas: ' + await page.locator('.mine').innerText({ timeout: 500 }).catch(() => ''))
-      else if (s.keys > (await page.evaluate(s => curso.tokens(s).length, e.sol))) fail(e.id, `contou ${s.keys} teclas`)
+      else if (s.keys > (e.par ?? await page.evaluate(s => curso.tokens(s).length, e.sol)) || e.par && s.keys !== e.par) fail(e.id, `contou ${s.keys} teclas`)
     }
   }
 })

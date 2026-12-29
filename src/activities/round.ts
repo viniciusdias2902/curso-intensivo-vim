@@ -26,7 +26,7 @@ export class Round {
 
   constructor(readonly ex: Exercise, private stage: Stage, private onDone: () => void) {
     resetVim()
-    this.par = par(ex.sol)
+    this.par = ex.par ?? par(ex.sol)
     this.project = !!ex.files
     const name = tr('exercicio.', 'exercise.') + (ex.lang ?? 'txt')
     const files = ex.files ?? { [name]: ex.text! }, open = ex.files ? ex.open : name

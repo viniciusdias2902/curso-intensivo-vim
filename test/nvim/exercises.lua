@@ -148,6 +148,11 @@ if shard == 0 then
   expect('mostra a solução da pessoa', screen():find(tr('Sua solução  $ a;<Esc> j A;<Esc>', 'Your solution  $ a;<Esc> j A;<Esc>'), 1, true))
   expect('e a de referência', screen():find(tr('Referência   A;<Esc> j A;<Esc>', 'Reference      A;<Esc> j A;<Esc>'), 1, true))
   expect('e o que muda', screen():find(tr('No lugar de $ a;<Esc>', 'Instead of $ a;<Esc>'), 1, true) and screen():find(tr('1 tecla a menos', '1 key fewer'), 1, true))
+  lua([[require('curso').go('/licao/1-3')]]); vim.wait(200)
+  rq('nvim_input', '<C-w>l'); vim.wait(50)
+  type_keys('A;<Esc>j.'); over(500); vim.wait(100)
+  expect('reconhece uma solução mais curta', screen():find(tr('mais curta que a referência, que usa 7', 'shorter than the reference, which uses 7'), 1, true))
+  expect('e só aponta o que ela economiza', screen():find(tr('No lugar de .', 'Instead of .'), 1, true) and not screen():find(tr('também usa', 'also uses'), 1, true))
   lua([[require('curso').go('/pratica/dias/3')]]); vim.wait(250)
   expect('o dia abre sem o texto', not lua([[local s = require('curso.screen') return s.valid(s.reader)]]) and screen():find(tr('1 de %d+ · lição 3%.1', '1 of %d+ · lesson 3%.1')))
   rq('nvim_input', ' n'); vim.wait(200)
@@ -218,9 +223,8 @@ for i, job in ipairs(jobs) do
         if not over(job.slow and 4000 or 1000) then fail(job.id, 'não fechou com ' .. job.sol .. '\n' .. screen())
         else
           local got, par = lua(state).keys, lua([[return require('curso').activity.round.par]])
-          -- Teclas usadas na janela do texto não contam: a 1-2-4 passa por ela.
-          if got > par or got < par and job.id ~= '1-2-4' then fail(job.id, ('contou %d teclas, a solução tem %d'):format(got, par))
-          elseif got == par and not lua([[local s, r = require('curso.solution'), require('curso').activity.round
+          if got ~= par then fail(job.id, ('contou %d teclas, a solução tem %d'):format(got, par))
+          elseif job.id ~= '1-2-4' and not lua([[local s, r = require('curso.solution'), require('curso').activity.round
             return s.compare(r.typed, s.tokens(r.ex.sol)).same]]) then fail(job.id, 'as teclas registradas não são as digitadas') end
         end
       end

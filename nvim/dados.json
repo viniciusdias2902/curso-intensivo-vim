@@ -387,7 +387,8 @@
      "text": "fim",
      "target": "",
      "hint": "Solte o Ctrl-w antes de apertar `h`. A barra acesa mostra qual janela está ativa.",
-     "sol": "<C-w>h<C-w>lxxx"
+     "sol": "<C-w>h<C-w>lxxx",
+     "par": 5
     }
    ]
   },
@@ -1412,8 +1413,8 @@
      "start": "config",
      "text": "abrir(config.porta);\navisar();",
      "target": "abrir(config.porta);\navisar(config.porta);",
-     "hint": "`yt)` copia até o parêntese. Na outra linha, ponha o cursor no `(` e use `p`.",
-     "sol": "yt)jf(p"
+     "hint": "`yt)` copia até o parêntese. Com `j`, o cursor cai no `(` da outra linha. Ali, `p`.",
+     "sol": "yt)jp"
     },
     {
      "id": "3-2-4",
@@ -1583,8 +1584,8 @@
      "lang": "js",
      "text": "let a = 1;\nlet b = 2;\n\nlet c = 3;",
      "target": "const a = 1;\nconst b = 2;\n\nconst c = 3;",
-     "hint": "`cwconst`, `Esc`, desça, volte ao começo com `0` e `.`.",
-     "sol": "cwconst<Esc>j0.2j0."
+     "hint": "`cwconst`, `Esc`, desça, volte ao começo com `0` e `.`. Para a última linha, `G` já cai no começo dela.",
+     "sol": "cwconst<Esc>j0.G."
     },
     {
      "id": "3-3-5",

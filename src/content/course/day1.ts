@@ -32,7 +32,7 @@ export const day1: Part[] = [
     { title: 'Ir e consertar', brief: 'Há duas letras sobrando. Vá até cada uma e apague com `x`.',
       text: 'o cursor anda\ncom a mmão\nno lugar cerrto', target: 'o cursor anda\ncom a mão\nno lugar certo', hint: 'Desça com `j`, ande com `l`.', sol: 'jllllllxjllllllx' },
     { title: 'Trocar de janela', brief: 'Vá à lição com `Ctrl-w h`, desça no texto dela com `Ctrl-d`, volte com `Ctrl-w l` e apague a palavra `fim`.',
-      text: 'fim', target: '', hint: 'Solte o Ctrl-w antes de apertar `h`. A barra acesa mostra qual janela está ativa.', sol: '<C-w>h<C-w>lxxx' },
+      text: 'fim', target: '', hint: 'Solte o Ctrl-w antes de apertar `h`. A barra acesa mostra qual janela está ativa.', sol: '<C-w>h<C-w>lxxx', par: 5 },
   ]],
   ['Entrar no lugar certo', [
     { title: 'No fim da linha', brief: 'Falta o ponto e vírgula nas duas linhas. Use `A`.', lang: 'js',

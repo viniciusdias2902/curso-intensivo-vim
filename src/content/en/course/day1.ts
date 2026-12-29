@@ -32,7 +32,7 @@ export const day1: Part[] = [
     { title: 'Go and fix', brief: 'There are two extra letters. Go to each one and delete it with `x`.',
       text: 'the cursor walks\none hhand\nright pllace', target: 'the cursor walks\none hand\nright place', hint: 'Go down with `j`, move along with `l`.', sol: 'jllllxjlllx' },
     { title: 'Switch windows', brief: 'Go to the lesson with `Ctrl-w h`, scroll its text with `Ctrl-d`, come back with `Ctrl-w l` and delete the word `end`.',
-      text: 'end', target: '', hint: 'Release Ctrl-w before pressing `h`. The lit bar shows which window is active.', sol: '<C-w>h<C-w>lxxx' },
+      text: 'end', target: '', hint: 'Release Ctrl-w before pressing `h`. The lit bar shows which window is active.', sol: '<C-w>h<C-w>lxxx', par: 5 },
   ]],
   ['Entering in the right place', [
     { title: 'At the end of the line', brief: 'Both lines are missing the semicolon. Use `A`.', lang: 'js',
