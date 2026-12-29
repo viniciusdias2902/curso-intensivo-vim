@@ -28,6 +28,8 @@ O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `
 
 O tema padrão é o Modus Vivendi, ou o Modus Operandi se o sistema estiver no modo claro. O botão no alto da página ou `Espaço c`, dentro do curso, abrem a lista com 18 temas: Monokai, Dracula, Gruvbox, Solarized, Nord, One, Tokyo Night, Catppuccin, Rosé Pine e o Grafite, feito para este curso. `:colorscheme dracula` também funciona.
 
+O curso também existe como um [handbook em PDF](https://vim.viniciusdias.tech/#/handbook), para baixar em qualquer um dos temas.
+
 ![Menu de temas aberto, com o Dracula aplicado à página](docs/imagens/temas.png)
 
 ## No seu Neovim
@@ -101,6 +103,7 @@ npm run test:unit      # testes do motor
 npm run test:browser   # digita todos os exercícios no Google Chrome
 npm run test:nvim      # digita todos os exercícios no Neovim
 npm run nvim:dados     # atualiza o conteúdo da versão para Neovim
+npm run livro          # imprime o handbook em PDF, em public/livro (precisa do Google Chrome)
 npm run efeitos        # refaz o antes e depois do cheatsheet (precisa do Neovim)
 node scripts/images.mjs # refaz as imagens deste README (precisa do ffmpeg)
 ```

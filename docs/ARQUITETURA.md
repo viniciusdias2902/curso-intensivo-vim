@@ -31,6 +31,12 @@ As outras páginas ficam fora disso: entrada (`#/inicio`), curso (`#/`), prátic
 
 O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
 
+## O handbook
+
+`npm run livro` abre a página `#/handbook/folha` no Chrome e a imprime em PDF, uma vez por tema, em `public/livro`. Para gerar só alguns, passe os ids: `npm run livro -- dracula nord`. Os PDFs não entram no repositório: o CI os gera antes do build. Em desenvolvimento, os links de `#/handbook` só funcionam depois desse comando.
+
+O texto é o das lições. `src/content/livro.ts` guarda o que muda no papel e quais comandos do cheatsheet aparecem em cada capítulo. Se uma lição mudar e um trecho a trocar não existir mais, um teste falha. O script imprime duas vezes: a primeira descobre a página de cada capítulo e a segunda sai com o sumário preenchido.
+
 ## Os temas
 
 `scripts/temas.mjs` tem a lista dos temas, com as poucas cores que definem cada um, e calcula as outras: superfícies das páginas, marcações, diferenças. `npm run temas` grava `src/styles/themes.css`, `src/content/temas.json`, `docs/TEMAS.md` e, para o Neovim, `colors/` e `lua/temas/` em `nvim/` e em `config/`. Para criar um tema, acrescente um item à lista, rode `npm run temas` e depois `node scripts/images.mjs --temas`, que refaz a foto da página de entrada em cada tema.
