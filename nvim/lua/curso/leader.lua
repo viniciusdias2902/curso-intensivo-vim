@@ -23,7 +23,13 @@ local menu = {
   { key = 'n', label = 'próximo exercício', run = act('next') },
   { key = 'b', label = 'exercício anterior', run = act('prev') },
   { key = 't', label = 'texto da lição', run = function(c) c.toggle_text() end },
-  { key = 'c', label = 'temas', run = function() require('curso.theme').menu() end },
+  { key = 'c', label = 'temas', run = function(c)
+    -- O Neovim 0.10 informa também as teclas lidas pelo menu: elas não contam no exercício.
+    local round = c.activity and c.activity.round
+    local typed = round and vim.list_slice(round.typed)
+    require('curso.theme').menu()
+    if round then round.typed, round.keys = typed, #typed end
+  end },
   { key = 'p', label = 'prática', run = function(c) c.go('/pratica') end },
   { key = 'i', label = 'índice', run = function(c) c.go('/') end },
   { key = '?', label = 'cheatsheet', run = function(c) c.go('/cola') end },
