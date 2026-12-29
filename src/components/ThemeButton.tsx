@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { themeMenu, useTheme } from '../app/theme'
 import { Icon } from './Icon'
 
@@ -5,7 +6,7 @@ import { Icon } from './Icon'
 export function ThemeButton() {
   const { name } = useTheme()
   return (
-    <button className="theme" onMouseDown={e => e.preventDefault()} onClick={() => themeMenu.setState(() => true)} aria-haspopup="dialog" aria-label={`Tema: ${name}. Trocar`} title={`Tema: ${name}`}>
+    <button className="theme" onMouseDown={e => e.preventDefault()} onClick={() => themeMenu.setState(() => true)} aria-haspopup="dialog" aria-label={tr(`Tema: ${name}. Trocar`, `Theme: ${name}. Change`)} title={`${tr('Tema', 'Theme')}: ${name}`}>
       <Icon name="palette" />
     </button>
   )

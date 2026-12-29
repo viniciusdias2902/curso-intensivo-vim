@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import type { EditorView } from '@codemirror/view'
 import type { Activity, Command } from '../activities/activity'
 import { progress } from '../core/progress'
@@ -33,7 +34,7 @@ export class Session implements Host {
     this.lines = new CommandLines(slots.commands)
     this.reader = new Reader(slots.reader, {
       onUpdate: () => this.changed(),
-      onDenied: () => this.echo('E21: este buffer é só para leitura', 'err'),
+      onDenied: () => this.echo(tr('E21: este buffer é só para leitura', 'E21: this buffer is read-only'), 'err'),
     }, signal)
     this.lines.mount(this.reader.view)
     jumpHooks.reveal = v => this.reveal(v)
@@ -165,16 +166,16 @@ export class Session implements Host {
       const v = this.viewOf(w)
       if (!v) continue
       const { head } = v.state.selection.main, { doc } = v.state, line = curLine(v)
-      windows[w] = { mode: mode(v), name: w === 'reader' ? this.page?.name ?? '' : 'arquivos', line, col: head - doc.line(line).from + 1, lines: doc.lines }
+      windows[w] = { mode: mode(v), name: w === 'reader' ? this.page?.name ?? '' : tr('arquivos', 'files'), line, col: head - doc.line(line).from + 1, lines: doc.lines }
     }
     const ws = this.workspace
     if (ws && windows.edit) {
-      windows.edit.name = (ws.cur.path || '[sem nome]') + (this.project && ws.cur.path && ws.dirty(ws.cur) ? ' [+]' : '')
+      windows.edit.name = (ws.cur.path || tr('[sem nome]', '[no name]')) + (this.project && ws.cur.path && ws.dirty(ws.cur) ? ' [+]' : '')
       if (ws.bufs.length > 1) windows.edit.note = `${ws.bufs.length} buffers`
     }
     this.lines.show(this.viewOf(this.active))
     const mouse = mouseOn(this.page)
-    if (this.wasMouse && !mouse && progress.state.mouse === 'auto') this.echo('Mouse desligado daqui em diante. Para religar: :set mouse=a', 'ok')
+    if (this.wasMouse && !mouse && progress.state.mouse === 'auto') this.echo(tr('Mouse desligado daqui em diante. Para religar: :set mouse=a', 'The mouse is off from here on. To turn it back on: :set mouse=a'), 'ok')
     this.wasMouse = mouse
     setUi({ windows, mouse, panel: this.activity?.panel() ?? null, tree: !!ws?.explorer })
   }

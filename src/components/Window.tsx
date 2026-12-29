@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { useContext, type Ref } from 'react'
 import { ui, useUi } from '../app/ui'
 import type { Win } from '../core/types'
@@ -13,11 +14,11 @@ export function Window({ id, ref, hidden }: { id: Win; ref: Ref<HTMLDivElement>;
       <div className="body" id={id} ref={ref} />
       <footer className="ml">
         {info && <>
-          <b className="mode">{info.mode.toUpperCase()}</b>
+          <b className="mode">{(info.mode === 'comando' ? tr('comando', 'command') : info.mode).toUpperCase()}</b>
           <span className="name">{info.name}</span>
           {info.note && <span className="bufs">{info.note}</span>}
           <span className="pos">{info.line}:{info.col}</span>
-          <span className="pct">{info.line === 1 ? 'Topo' : info.line === info.lines ? 'Fim' : `${Math.round(info.line / info.lines * 100)}%`}</span>
+          <span className="pct">{info.line === 1 ? tr('Topo', 'Top') : info.line === info.lines ? tr('Fim', 'Bot') : `${Math.round(info.line / info.lines * 100)}%`}</span>
         </>}
       </footer>
     </section>

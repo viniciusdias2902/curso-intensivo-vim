@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { lessonDone, lessons } from '../content/course'
 import { progress } from '../core/progress'
 import type { Page } from './page'
@@ -19,8 +20,8 @@ export function installMouse(s: Session, signal: AbortSignal) {
     if (themeMenu.state || mouseOn(s.page) || (touch && e.type !== 'wheel')) return
     e.preventDefault()
     e.stopImmediatePropagation()
-    if (e.type === 'wheel') s.echo('Mouse desligado: role com Ctrl-d e Ctrl-u', 'err')
-    if (e.type === 'mousedown') s.echo('Mouse desligado: mova com o teclado', 'err')
+    if (e.type === 'wheel') s.echo(tr('Mouse desligado: role com Ctrl-d e Ctrl-u', 'The mouse is off: scroll with Ctrl-d and Ctrl-u'), 'err')
+    if (e.type === 'mousedown') s.echo(tr('Mouse desligado: mova com o teclado', 'The mouse is off: move with the keyboard'), 'err')
   }
   for (const t of ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'wheel'])
     addEventListener(t, block, { capture: true, passive: false, signal })

@@ -6,7 +6,7 @@ const words = 'casa rota fila nome lista pedido conta valor total chave porta li
 const some = (rng: Rng, n: number) => sample(rng, words, n)
 const times = (n: number, k: string) => n === 0 ? '' : n === 1 ? k : n + k
 
-export const games: Game[] = [
+export const pt: Game[] = [
   {
     id: 'salto', title: 'Salto relativo', lesson: '2-3',
     about: 'Uma linha está marcada. Leia o número ao lado dela, salte com `{n}j` ou `{n}k` e apague com `dd`. Treina a leitura do número relativo seguida do salto.',

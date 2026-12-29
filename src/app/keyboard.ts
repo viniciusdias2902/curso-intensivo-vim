@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { bracketObject, dead, idle, mode, sealChange } from '../editor'
 import { keyName } from '../core/keys'
 import { menu } from './leader'
@@ -79,7 +80,7 @@ export function installKeyboard(s: Session, signal: AbortSignal) {
 
     if (e.key in ARROWS && !mouseOn(s.page)) {
       eat()
-      s.echo(mode(v) === 'insert' ? 'Setas desligadas: Esc, depois mova' : `Setas desligadas: use ${ARROWS[e.key]}`, 'err')
+      s.echo(mode(v) === 'insert' ? tr('Setas desligadas: Esc, depois mova', 'Arrow keys are off: Esc, then move') : tr(`Setas desligadas: use ${ARROWS[e.key]}`, `Arrow keys are off: use ${ARROWS[e.key]}`), 'err')
       return
     }
 

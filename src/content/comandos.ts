@@ -1,6 +1,9 @@
+import { tr } from '../core/lang'
+import * as en from './en/comandos'
+
 /** Os comandos do cheatsheet que agem no texto, com o que ajuda a lembrar e um exemplo.
  *  O efeito de cada exemplo não é escrito à mão: `npm run efeitos` executa as teclas no Neovim
- *  e grava o resultado em efeitos.json. Rode depois de mudar um exemplo. */
+ *  e grava o resultado em efeitos.json, um por idioma. Rode depois de mudar um exemplo. */
 export interface Command {
   /** O que aparece na tecla. */
   key: string
@@ -21,7 +24,7 @@ const list = 'import loja\n\nabrir()\nlistar()\n¦somar()\nsalvar()\nfechar()\n\
 const two = 'const a = ¦1;\nconst b = 2;'
 const find = '¦preco = 10;\ntaxa = 2;\ntotal = preco * taxa;\navisar(preco);'
 
-export const groups: Group[] = [
+const pt: Group[] = [
   {
     id: 'na-linha', title: 'Mover na linha', idea: 'Letra minúscula anda para a frente ou para trás em pedaços. O número antes repete: `3w` anda três palavras.',
     commands: [
@@ -147,11 +150,11 @@ export const groups: Group[] = [
 ]
 
 /** As peças do mapa: ação + alcance + alvo. */
-export const verbs = [
+const verbsPt = [
   { key: 'd', does: 'apagar' }, { key: 'c', does: 'trocar' }, { key: 'y', does: 'copiar' }, { key: 'v', does: 'marcar' },
 ]
-export const scopes = [{ key: 'i', does: 'dentro de' }, { key: 'a', does: 'em volta de' }]
-export const targets = [
+const scopesPt = [{ key: 'i', does: 'dentro de' }, { key: 'a', does: 'em volta de' }]
+const targetsPt = [
   { key: 'w', does: 'palavra', i: 'a palavra', a: 'a palavra e o espaço ao lado', text: 'const total = ¦preco * 2;' },
   { key: '"', does: 'aspas', i: 'o que está dentro das aspas', a: 'as aspas e o que há nelas', text: 'avisar("Pedido ¦salvo");' },
   { key: '(', does: 'parênteses', i: 'o que está dentro dos parênteses', a: 'os parênteses e o que há neles', text: 'calcular(¦preco, taxa);' },
@@ -159,3 +162,8 @@ export const targets = [
   { key: '[', does: 'colchetes', i: 'o que está dentro dos colchetes', a: 'os colchetes e o que há neles', text: 'cores = [azul, ¦verde];' },
   { key: 't', does: 'tag', i: 'o conteúdo da tag', a: 'a tag inteira', text: '<b>¦Oferta</b> de hoje' },
 ]
+
+export const groups = tr(pt, en.groups)
+export const verbs = tr(verbsPt, en.verbs)
+export const scopes = tr(scopesPt, en.scopes)
+export const targets = tr(targetsPt, en.targets)

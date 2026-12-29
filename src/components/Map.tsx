@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { Fragment, useEffect, useState } from 'react'
 import { scopes, targets, verbs } from '../content/comandos'
 import { changes, split, type Point } from '../core/effect'
@@ -5,7 +6,7 @@ import { Code, resultOf } from './Effect'
 
 type Path = [verb: number, scope: number, target: number]
 const columns = [verbs, scopes, targets]
-const names = ['Ação', 'Alcance', 'Alvo']
+const names = tr(['Ação', 'Alcance', 'Alvo'], ['Action', 'Scope', 'Target'])
 const middle = (i: number, n: number) => (i + 0.5) / n * 100
 
 const curve = (y: number, z: number) => `M0 ${y}C50 ${y} 50 ${z} 100 ${z}`
@@ -28,7 +29,8 @@ function Result({ path: [v, s, t] }: { path: Path }) {
   const picked = resultOf('v' + scope.key + target.key), cut = resultOf('d' + scope.key + target.key)
   const [from, to] = [picked.from!, picked.to!] as [Point, Point]
   const after = changes(text, cut.text!)[1]
-  const note = { d: 'o trecho some', c: 'o trecho some e você já digita o novo', y: 'o texto não muda e a cópia fica guardada', v: 'o trecho fica selecionado' }[verb.key]
+  const note = tr<Record<string, string>>({ d: 'o trecho some', c: 'o trecho some e você já digita o novo', y: 'o texto não muda e a cópia fica guardada', v: 'o trecho fica selecionado' },
+    { d: 'the text is gone', c: 'the text is gone and you type the new one right away', y: 'the text does not change and the copy is stored', v: 'the text is selected' })[verb.key]
   return (
     <div className="card result" aria-live="polite">
       <strong className="command">{command}</strong>
@@ -78,7 +80,7 @@ export function CommandMap() {
         <svg className="links last" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path key={path[2]} className="on" d={curve(middle(path[2], targets.length), 50)} vectorEffect="non-scaling-stroke" /></svg>
         <Result path={path} />
       </div>
-      <p className="map-foot"><span>{verbs.length + scopes.length + targets.length} teclas, {verbs.length * scopes.length * targets.length} comandos</span><span>Clique em outra tecla ou digite um comando, como <kbd>daw</kbd></span></p>
+      <p className="map-foot"><span>{verbs.length + scopes.length + targets.length} {tr('teclas', 'keys')}, {verbs.length * scopes.length * targets.length} {tr('comandos', 'commands')}</span><span>{tr('Clique em outra tecla ou digite um comando, como', 'Click another key or type a command, such as')} <kbd>daw</kbd></span></p>
     </>
   )
 }

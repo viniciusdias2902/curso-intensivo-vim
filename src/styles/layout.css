@@ -10,7 +10,8 @@ kbd { font: inherit; color: var(--teal); }
 /* A moldura segue as páginas comuns. As janelas de dentro usam as cores do editor. */
 .tabline { display: flex; gap: 20px; align-items: center; background: var(--ground); color: var(--soft); padding: 8px 20px; font: 400 16px/1.5 var(--sans); white-space: nowrap; }
 .tabline .theme { width: 32px; height: 32px; margin: -4px -6px; }
-.nomouse .tabline .theme { display: none; }
+.tabline .lang { min-width: 32px; height: 32px; margin: -4px -14px -4px 0; }
+.nomouse .tabline :is(.theme, .lang) { display: none; }
 .brand { color: var(--ink); font-weight: 700; }
 #where { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #dots { display: flex; gap: 6px; }

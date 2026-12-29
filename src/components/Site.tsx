@@ -1,5 +1,7 @@
+import { tr, TITLE } from '../core/lang'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { LangButton } from './LangButton'
 import { Motions } from './Motions'
 import { lastPath } from './Show'
 import { ThemeButton } from './ThemeButton'
@@ -16,22 +18,22 @@ export function Site({ title, children }: { title?: string; children: ReactNode 
   return (
     <div className="site">
       <ThemeMenu />
-      <nav aria-label="Páginas">
+      <nav aria-label={tr('Páginas', 'Pages')}>
         <div>
-          <Link className="brand-link" to="/inicio" activeProps={{}}>Curso intensivo de Vim</Link>
-          <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>Curso</Link>
-          <Link to="/pratica">Prática</Link>
+          <Link className="brand-link" to="/inicio" activeProps={{}}>{TITLE}</Link>
+          <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>{tr('Curso', 'Course')}</Link>
+          <Link to="/pratica">{tr('Prática', 'Practice')}</Link>
           <Link to="/cheatsheet">Cheatsheet</Link>
           <Link to="/neovim">Neovim</Link>
-          <Link to="/perguntas">Perguntas</Link>
-          <ThemeButton />
+          <Link to="/perguntas">{tr('Perguntas', 'Questions')}</Link>
+          <span className="tools"><LangButton /><ThemeButton /></span>
         </div>
       </nav>
       {children}
       <footer className="end">
-        <p>Curso gratuito e de código aberto. O progresso fica só no seu navegador.</p>
+        <p>{tr('Curso gratuito e de código aberto. O progresso fica só no seu navegador.', 'A free, open source course. Your progress stays in your browser only.')}</p>
         <Motions />
-        <a href="https://github.com/viniciusdias2902/curso-intensivo-vim" target="_blank" rel="noreferrer">Código no GitHub</a>
+        <a href="https://github.com/viniciusdias2902/curso-intensivo-vim" target="_blank" rel="noreferrer">{tr('Código no GitHub', 'Code on GitHub')}</a>
       </footer>
     </div>
   )

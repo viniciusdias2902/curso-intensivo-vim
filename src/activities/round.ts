@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { compare, type Goal } from '../core/goal'
 import { par } from '../core/keys'
 import type { Token } from '../core/shell'
@@ -27,7 +28,7 @@ export class Round {
     resetVim()
     this.par = par(ex.sol)
     this.project = !!ex.files
-    const name = 'exercicio.' + (ex.lang ?? 'txt')
+    const name = tr('exercicio.', 'exercise.') + (ex.lang ?? 'txt')
     const files = ex.files ?? { [name]: ex.text! }, open = ex.files ? ex.open : name
     this.workspace = new Workspace(stage.edit, this.project && ex.tree !== false ? stage.tree : null, files, stage.host, {
       open, start: open ? locate(files[open], ex.start) : 0, noPointer: true, readonly: !!ex.targets,
@@ -44,7 +45,7 @@ export class Round {
   }
 
   /** "alvo 2 de 3", nos exercícios de movimento. */
-  get progress() { return this.marks.length > 1 ? `alvo ${Math.min(this.step + 1, this.marks.length)} de ${this.marks.length}` : '' }
+  get progress() { return this.marks.length > 1 ? `${tr('alvo', 'target')} ${Math.min(this.step + 1, this.marks.length)} ${tr('de', 'of')} ${this.marks.length}` : '' }
 
   check() {
     if (this.done) return
@@ -79,7 +80,7 @@ export class Round {
     decorate(view, off.map(i => ({ from: view.state.doc.line(i + 1).from, cls: 'x-off' })))
     this.showGoal ??= useful
     this.goal = this.showGoal ? rows.map(r => r && { ...r, tokens: this.colors[r.n - 1] }) : undefined
-    if (!this.done && text === ex.target && !idle(view)) this.stage.host.echo('Texto certo. Falta voltar ao modo Normal: Esc', 'ok')
+    if (!this.done && text === ex.target && !idle(view)) this.stage.host.echo(tr('Texto certo. Falta voltar ao modo Normal: Esc', 'The text is right. Now go back to Normal mode: Esc'), 'ok')
   }
 
   destroy() { this.dead = true; this.workspace.destroy() }

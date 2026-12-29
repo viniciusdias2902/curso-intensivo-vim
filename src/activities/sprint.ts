@@ -1,3 +1,4 @@
+import { tr, SPACE } from '../core/lang'
 import { plural, secs } from '../core/format'
 import type { Exercise } from '../core/types'
 import type { Activity, Panel, Stage } from './activity'
@@ -83,17 +84,17 @@ export class Sprint implements Activity {
   panel(): Panel {
     const { total: t, o: { limit }, round } = this
     if (this.over) return {
-      title: 'ms' in limit ? plural(t.rounds, 'rodada', 'rodadas') : `${secs(t.ms)} s`,
+      title: 'ms' in limit ? plural(t.rounds, tr('rodada', 'round'), tr('rodadas', 'rounds')) : `${secs(t.ms)} s`,
       lines: [
-        { text: `${t.rounds ? `${secs(t.ms / t.rounds)} s por rodada. ` : ''}${plural(t.keys, 'tecla', 'teclas')}, com referência de ${t.par}.` },
+        { text: `${t.rounds ? `${secs(t.ms / t.rounds)} s ${tr('por rodada', 'per round')}. ` : ''}${plural(t.keys, tr('tecla', 'key'), tr('teclas', 'keys'))}, ${tr('com referência de', 'with a reference of')} ${t.par}.` },
         { text: this.comment },
       ],
-      actions: [{ do: 'restart', keys: ['Enter'], label: 'jogar de novo' }, { do: 'practice', keys: ['Espaço', 'p'], label: 'outros jogos' }],
+      actions: [{ do: 'restart', keys: ['Enter'], label: tr('jogar de novo', 'play again') }, { do: 'practice', keys: [SPACE, 'p'], label: tr('outros jogos', 'other games') }],
       done: true,
     }
     const left = 'ms' in limit
-      ? `${Math.max(0, Math.ceil((limit.ms - (this.started ? performance.now() - this.started : 0)) / 1000))} s · ${plural(t.rounds, 'feita', 'feitas')}`
-      : `rodada ${Math.min(t.rounds + 1, limit.rounds)} de ${limit.rounds}`
+      ? `${Math.max(0, Math.ceil((limit.ms - (this.started ? performance.now() - this.started : 0)) / 1000))} s · ${plural(t.rounds, tr('feita', 'done'), tr('feitas', 'done'))}`
+      : `${tr('rodada', 'round')} ${Math.min(t.rounds + 1, limit.rounds)} ${tr('de', 'of')} ${limit.rounds}`
     return { title: round.ex.brief, count: left, goal: round.goal }
   }
 }

@@ -1,9 +1,11 @@
 import { any, seeded } from '../../core/random'
 import type { Exercise, Game } from '../../core/types'
-import { games } from './games'
-export { games } from './games'
+import { tr } from '../../core/lang'
+import { games as en } from '../en/practice/games'
+import { pt } from './games'
 export { golf } from './golf'
 
+export const games = tr(pt, en)
 export const ROUNDS = 10
 export const MINUTE = 60_000
 

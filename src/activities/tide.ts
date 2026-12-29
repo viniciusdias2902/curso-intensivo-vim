@@ -1,3 +1,4 @@
+import { tr, SPACE } from '../core/lang'
 import { plural } from '../core/format'
 import { progress, recordTide } from '../core/progress'
 import { below, sample } from '../core/random'
@@ -5,17 +6,21 @@ import { decorate, edit, idle, resetVim } from '../editor'
 import { Workspace } from '../workspace/workspace'
 import type { Activity, Panel, Stage } from './activity'
 
-const JUNK = '~~~~ lixo ~~~~'
+const JUNK = tr('~~~~ lixo ~~~~', '~~~~ junk ~~~~')
 const FULL = 8
-const FILE = 'mare.txt'
+const FILE = tr('mare.txt', 'tide.txt')
 /** Intervalo entre linhas, em ms. É um objeto para o teste poder acelerar. */
 export const pace = { first: 2400, floor: 650, step: 0.965 }
 
-const verses = [
+const verses = tr([
   'a rede fica no porto', 'o farol acende às seis', 'barco pequeno sai cedo', 'vento norte traz chuva',
   'o remo está na popa', 'a boia marca o fundo', 'corda molhada pesa mais', 'a gaivota segue o barco',
   'maré baixa mostra a pedra', 'o mapa mora na gaveta', 'há sal no vidro da janela', 'a âncora segura o casco',
-]
+], [
+  'the net stays in the harbor', 'the lighthouse lights up at six', 'a small boat leaves early', 'north wind brings rain',
+  'the oar is at the stern', 'the buoy marks the bottom', 'a wet rope weighs more', 'the gull follows the boat',
+  'low tide shows the rock', 'the map lives in the drawer', 'there is salt on the window', 'the anchor holds the hull',
+])
 
 /** Maré: linhas de lixo entram no arquivo cada vez mais rápido. Perde quem deixa juntar oito.
  *  Vale qualquer comando. Tudo o que não é linha boa conta como lixo, então estragar uma
@@ -83,7 +88,7 @@ export class Tide implements Activity {
     this.junk = junk
     const lost = this.good.filter(g => !lines.includes(g))
     for (const g of lost) { this.insert(g); this.insert(JUNK); this.junk++ }
-    if (lost.length) this.stage.host.echo('Essa linha era boa: ela voltou, com mais lixo', 'err')
+    if (lost.length) this.stage.host.echo(tr('Essa linha era boa: ela voltou, com mais lixo', 'That was a good line: it came back, with more junk'), 'err')
     this.settle()
   }
 
@@ -109,14 +114,14 @@ export class Tide implements Activity {
 
   panel(): Panel {
     if (this.over) return {
-      title: `${plural(this.score, 'linha apagada', 'linhas apagadas')}`,
+      title: `${plural(this.score, tr('linha apagada', 'line deleted'), tr('linhas apagadas', 'lines deleted'))}`,
       lines: [
-        { text: this.score > this.old ? `Recorde novo. O anterior era ${this.old}.` : `Seu recorde é ${this.old}.` },
-        { text: 'Linhas vizinhas saem juntas com `2dd`. O `.` repete o último `dd`, então `4j` e `.` apaga a próxima. `:g/lixo/d` apaga todas.' },
+        { text: this.score > this.old ? tr(`Recorde novo. O anterior era ${this.old}.`, `New record. The previous one was ${this.old}.`) : tr(`Seu recorde é ${this.old}.`, `Your record is ${this.old}.`) },
+        { text: tr('Linhas vizinhas saem juntas com `2dd`. O `.` repete o último `dd`, então `4j` e `.` apaga a próxima. `:g/lixo/d` apaga todas.', 'Neighboring lines go together with `2dd`. The `.` repeats the last `dd`, so `4j` and `.` deletes the next one. `:g/junk/d` deletes them all.') },
       ],
-      actions: [{ do: 'restart', keys: ['Enter'], label: 'jogar de novo' }, { do: 'practice', keys: ['Espaço', 'p'], label: 'outros jogos' }],
+      actions: [{ do: 'restart', keys: ['Enter'], label: tr('jogar de novo', 'play again') }, { do: 'practice', keys: [SPACE, 'p'], label: tr('outros jogos', 'other games') }],
       done: true,
     }
-    return { title: 'Apague as linhas de lixo', count: `${plural(this.score, 'apagada', 'apagadas')} · recorde ${progress.state.tide}`, meter: [this.junk, FULL] }
+    return { title: tr('Apague as linhas de lixo', 'Delete the junk lines'), count: `${plural(this.score, tr('apagada', 'deleted'), tr('apagadas', 'deleted'))} · ${tr('recorde', 'record')} ${progress.state.tide}`, meter: [this.junk, FULL] }
   }
 }

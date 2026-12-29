@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import type { EditorView } from '@codemirror/view'
 import { curLine, decorate, makeView, setDoc, type Deco } from '../editor'
 import { ICONS, iconOf } from '../core/icons'
@@ -27,7 +28,7 @@ export class Explorer {
     this.view = makeView(el, {
       doc: '', readonly: true, noPointer: o.noPointer,
       onUpdate: () => host.changed(),
-      onDenied: () => host.echo('Aqui use a, r, d, m, c, y e p', 'err'),
+      onDenied: () => host.echo(tr('Aqui use a, r, d, m, c, y e p', 'Here use a, r, d, m, c, y and p'), 'err'),
     })
     host.mount(this.view)
   }
@@ -101,38 +102,38 @@ export class Explorer {
   }
 
   async add() {
-    const dir = this.here, v = await this.host.prompt(`Criar em ${dir ? dir + '/' : 'raiz'} (termine com / para pasta): `)
+    const dir = this.here, v = await this.host.prompt(tr(`Criar em ${dir ? dir + '/' : 'raiz'} (termine com / para pasta): `, `Create in ${dir ? dir + '/' : 'the root'} (end with / for a folder): `))
     if (!v || !tidy(v)) return
     const path = tidy((dir ? dir + '/' : '') + v), { files } = this.act
-    if (files.has(path)) return this.host.echo(`"${path}" já existe`, 'err')
+    if (files.has(path)) return this.host.echo(`"${path}" ${tr('já existe', 'already exists')}`, 'err')
     v.endsWith('/') ? files.mkdir(path) : files.write(path, '')
     this.reveal(path)
-    this.host.echo(`"${path}" criado`)
+    this.host.echo(`"${path}" ${tr('criado', 'created')}`)
   }
 
   /** O campo traz o caminho inteiro, então renomear também move. */
   async rename() {
-    const n = this.node, v = n && await this.host.prompt('Novo nome: ', n.path)
+    const n = this.node, v = n && await this.host.prompt(tr('Novo nome: ', 'New name: '), n.path)
     if (n && v) this.act.transfer(n.path, tidy(v), true)
   }
 
   async remove() {
     const list = this.chosen
-    if (!list.length || !await this.sure(`Apagar ${what(list)}?`)) return
+    if (!list.length || !await this.sure(`${tr('Apagar', 'Delete')} ${what(list)}?`)) return
     this.marked.clear()
     list.forEach(p => this.act.remove(p))
-    this.host.echo(`${what(list)} apagado${list.length > 1 ? 's' : ''}`)
+    this.host.echo(tr(`${what(list)} apagado${list.length > 1 ? 's' : ''}`, `${what(list)} deleted`))
   }
 
   async move() {
     if (!this.marked.size) return this.rename()
     const list = [...this.marked]
-    if (await this.sure(`Mover ${what(list)} para ${this.here ? this.here + '/' : 'a raiz'}?`)) this.bring(list, true)
+    if (await this.sure(tr(`Mover ${what(list)} para ${this.here ? this.here + '/' : 'a raiz'}?`, `Move ${what(list)} to ${this.here ? this.here + '/' : 'the root'}?`))) this.bring(list, true)
   }
 
   async copy() {
     if (this.marked.size) return this.bring([...this.marked], false)
-    const n = this.node, v = n && await this.host.prompt('Copiar para: ')
+    const n = this.node, v = n && await this.host.prompt(tr('Copiar para: ', 'Copy to: '))
     if (n && v) this.act.transfer(n.path, tidy((parent(n.path) ? parent(n.path) + '/' : '') + v), false)
   }
 
@@ -140,19 +141,19 @@ export class Explorer {
     this.yanked = this.chosen
     this.marked.clear()
     this.draw()
-    this.host.echo(`${what(this.yanked)} copiado${this.yanked.length > 1 ? 's' : ''}: p cola na pasta do cursor`)
+    this.host.echo(tr(`${what(this.yanked)} copiado${this.yanked.length > 1 ? 's' : ''}: p cola na pasta do cursor`, `${what(this.yanked)} copied: p pastes into the cursor folder`))
   }
 
   /** Como no snacks: p só cola arquivos. */
   paste() {
     const list = this.yanked.filter(p => this.act.files.files.has(p))
     if (list.length) return this.bring(list, false)
-    this.host.echo(this.yanked.length ? 'p só cola arquivos: para pastas, use c' : 'Nada para colar', 'err')
+    this.host.echo(this.yanked.length ? tr('p só cola arquivos: para pastas, use c', 'p only pastes files: for folders, use c') : tr('Nada para colar', 'Nothing to paste'), 'err')
   }
 
   leave() { this.host.focus('edit') }
 
-  private async sure(question: string) { return /^[sy]/i.test(await this.host.prompt(question + ' (s/n) ') ?? '') }
+  private async sure(question: string) { return /^[sy]/i.test(await this.host.prompt(question + tr(' (s/n) ', ' (y/n) ')) ?? '') }
 
   private bring(list: string[], cut: boolean) {
     const dir = this.here
@@ -163,7 +164,7 @@ export class Explorer {
   }
 }
 
-const what = (l: string[]) => l.length === 1 ? `"${l[0]}"` : `${l.length} itens`
+const what = (l: string[]) => l.length === 1 ? `"${l[0]}"` : `${l.length} ${tr('itens', 'items')}`
 
 const { toggle, closeDir, closeAll, mark, add, rename, remove, move, copy, yank, paste, leave } = Explorer.prototype
 const keys: Record<string, (this: Explorer) => unknown> = {

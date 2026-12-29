@@ -1,3 +1,4 @@
+import { setLang, tr } from '../core/lang'
 import { opts, refreshNumbers, Vim } from '../editor'
 import { setMouse } from '../core/progress'
 import type { Workspace } from '../workspace/workspace'
@@ -13,9 +14,9 @@ export function installCommands(s: Session) {
     const raw: string = (p.argString ?? '').trim(), bang = raw.startsWith('!')
     // Depois que a linha de comando fechar, para não trocar de buffer no meio dela.
     setTimeout(() => {
-      if (cm.cm6 === s.reader.view) return name === 'quit' ? s.go('/') : s.echo('E45: este buffer é só para leitura', 'err')
+      if (cm.cm6 === s.reader.view) return name === 'quit' ? s.go('/') : s.echo(tr('E45: este buffer é só para leitura', 'E45: this buffer is read-only'), 'err')
       const w = s.project
-      if (!w) return s.workspace && s.echo('Este exercício não tem arquivos. Só o texto conta', 'err')
+      if (!w) return s.workspace && s.echo(tr('Este exercício não tem arquivos. Só o texto conta', 'This exercise has no files. Only the text counts'), 'err')
       run(w, bang, raw.replace(/^!\s*/, ''))
       s.activity?.check()
       s.changed()
@@ -30,16 +31,16 @@ export function installCommands(s: Session) {
   file('edit', 'e', (w, b, a) => {
     if (a) return w.edit(a)
     if (b) return w.revert()
-    if (w.dirty(w.cur)) s.echo('E37: há mudanças não salvas (use :e! para descartar)', 'err')
+    if (w.dirty(w.cur)) s.echo(tr('E37: há mudanças não salvas (use :e! para descartar)', 'E37: there are unsaved changes (use :e! to discard)'), 'err')
   })
   file('bnext', 'bn', w => w.cycle(1))
   file('bprevious', 'bp', w => w.cycle(-1))
   file('bdelete', 'bd', (w, b) => { w.close(w.cur, b) })
-  file('ls', 'ls', w => s.echo(w.bufs.map((b, i) => `${i + 1}${b === w.cur ? '%' : b === w.alt ? '#' : ' '} ${b.path || '[sem nome]'}${w.dirty(b) ? ' +' : ''}`).join('   ')))
+  file('ls', 'ls', w => s.echo(w.bufs.map((b, i) => `${i + 1}${b === w.cur ? '%' : b === w.alt ? '#' : ' '} ${b.path || tr('[sem nome]', '[no name]')}${w.dirty(b) ? ' +' : ''}`).join('   ')))
   file('buffer', 'b', (w, _b, a) => {
     if (a === '#') return w.alternate()
     const b = /^\d+$/.test(a) ? w.bufs[+a - 1] : w.bufs.find(b => b.path.includes(a))
-    if (!b) return s.echo(`E94: nenhum buffer casa com "${a}"`, 'err')
+    if (!b) return s.echo(tr(`E94: nenhum buffer casa com "${a}"`, `E94: no buffer matches "${a}"`), 'err')
     w.show(b)
     s.focus('edit')
   })
@@ -55,8 +56,13 @@ export function installCommands(s: Session) {
     const name: string = (p.argString ?? '').trim()
     setTimeout(() => {
       if (!name) return s.echo(theme.state.id)
-      if (!setTheme(name)) s.echo(`E185: não há o tema "${name}". Espaço c mostra todos`, 'err')
+      if (!setTheme(name)) s.echo(tr(`E185: não há o tema "${name}". Espaço c mostra todos`, `E185: there is no theme "${name}". Space c shows them all`), 'err')
     })
+  })
+
+  Vim.defineEx('language', 'lan', (_cm: any, p: any) => {
+    const name: string = (p.argString ?? '').trim()
+    setTimeout(() => (name === 'pt' || name === 'en' ? setLang(name) : s.echo(tr('E474: use pt ou en', 'E474: use pt or en'), 'err')))
   })
 
   const flag = (name: string, key: 'nu' | 'rnu') => Vim.defineOption(name, opts[key], 'boolean', [key], (v: any) => {
@@ -75,11 +81,11 @@ export function installCommands(s: Session) {
 
   Vim.defineOption('background', undefined, 'string', ['bg'], (v: any) => {
     if (v === undefined) return theme.state.mode
-    if (v !== 'light' && v !== 'dark') return s.echo('E474: use light ou dark', 'err')
+    if (v !== 'light' && v !== 'dark') return s.echo(tr('E474: use light ou dark', 'E474: use light or dark'), 'err')
     if (v !== theme.state.mode) setTheme(theme.state.pair)
   })
 
-  Vim.defineAction('gotoDefinition', () => { setTimeout(() => (s.project ? s.project.definition() : s.echo('Só vale em exercícios com arquivos', 'err'))) })
+  Vim.defineAction('gotoDefinition', () => { setTimeout(() => (s.project ? s.project.definition() : s.echo(tr('Só vale em exercícios com arquivos', 'Only works in exercises with files'), 'err'))) })
   Vim.mapCommand('gd', 'action', 'gotoDefinition', {}, { context: 'normal' })
   Vim.defineAction('gotoFile', () => { setTimeout(() => { if (s.active === 'reader') s.follow() }) })
   Vim.mapCommand('gf', 'action', 'gotoFile', {}, { context: 'normal' })

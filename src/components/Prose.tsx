@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { Fragment, useState } from 'react'
 import { slug } from '../core/prose'
 import { shell } from '../core/shell'
@@ -11,9 +12,9 @@ const Rich = ({ children }: { children: string }) => children.split(/(\[[^\]]+\]
 })
 
 function Code({ children }: { children: string }) {
-  const [state, setState] = useState('Copiar')
-  const copy = () => navigator.clipboard.writeText(children).then(() => setState('Copiado'), () => setState('Não deu para copiar'))
-    .then(() => setTimeout(() => setState('Copiar'), 1500))
+  const [state, setState] = useState(tr('Copiar', 'Copy'))
+  const copy = () => navigator.clipboard.writeText(children).then(() => setState(tr('Copiado', 'Copied')), () => setState(tr('Não deu para copiar', 'Could not copy')))
+    .then(() => setTimeout(() => setState(tr('Copiar', 'Copy')), 1500))
   const lines = children.split('\n'), colors = shell(children)
   return <div className="code"><pre>{lines.map((l, i) => <Fragment key={i}>{i > 0 && '\n'}<Tokens text={l} tokens={colors[i]} /></Fragment>)}</pre><button onClick={copy} aria-live="polite">{state}</button></div>
 }

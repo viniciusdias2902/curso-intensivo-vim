@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import type { EditorView } from '@codemirror/view'
 import type { ProjectState } from '../core/types'
 import { getCM, gotoLine, makeView, markJump } from '../editor'
@@ -65,7 +66,7 @@ export class Workspace implements ProjectState {
     const view = makeView(el, {
       doc: this.read(path) ?? '', path, start, noPointer: this.o.noPointer, readonly: this.o.readonly,
       onUpdate: () => this.host.changed(),
-      onDenied: () => this.host.echo('Este exercício é só de movimento', 'err'),
+      onDenied: () => this.host.echo(tr('Este exercício é só de movimento', 'This exercise is only about moving'), 'err'),
     })
     this.host.mount(view)
     const b = { path, view, el }
@@ -90,13 +91,13 @@ export class Workspace implements ProjectState {
 
   edit(path: string, line?: number, ch = 0) {
     path = tidy(path)
-    if (this.isDir(path)) return this.host.echo(`"${path}" é uma pasta`, 'err')
+    if (this.isDir(path)) return this.host.echo(`"${path}" ${tr('é uma pasta', 'is a folder')}`, 'err')
     if (this.cur.path) markJump(this.cur.view)
     const b = this.load(path)
     this.show(b)
     if (line) gotoLine(b.view, line, ch)
     this.host.focus('edit')
-    this.host.echo(this.files.files.has(path) ? `"${path}" ${b.view.state.doc.lines}L` : `"${path}" [Novo]`)
+    this.host.echo(this.files.files.has(path) ? `"${path}" ${b.view.state.doc.lines}L` : `"${path}" [${tr('Novo', 'New')}]`)
   }
 
   private kill(b: Buf) {
@@ -109,7 +110,7 @@ export class Workspace implements ProjectState {
 
   close(b = this.cur, force = false): boolean {
     if (!force && this.dirty(b) && b.view.state.doc.length) {
-      this.host.echo('E37: há mudanças não salvas (use ! para descartar)', 'err')
+      this.host.echo(tr('E37: há mudanças não salvas (use ! para descartar)', 'E37: there are unsaved changes (use ! to discard)'), 'err')
       return false
     }
     if (b === this.cur) {
@@ -125,13 +126,13 @@ export class Workspace implements ProjectState {
 
   save(b = this.cur, as?: string): boolean {
     const path = tidy(as || b.path)
-    const no = !path ? 'E32: buffer sem nome (use :w nome)'
-      : this.isDir(path) ? `E17: "${path}" é uma pasta`
-      : as && path !== b.path && this.has(path) ? 'E13: arquivo já existe' : ''
+    const no = !path ? tr('E32: buffer sem nome (use :w nome)', 'E32: the buffer has no name (use :w name)')
+      : this.isDir(path) ? `E17: "${path}" ${tr('é uma pasta', 'is a folder')}`
+      : as && path !== b.path && this.has(path) ? tr('E13: arquivo já existe', 'E13: file already exists') : ''
     if (no) { this.host.echo(no, 'err'); return false }
     this.files.write(path, b.view.state.doc.toString())
     if (!b.path) b.path = path
-    this.host.echo(`"${path}" ${b.view.state.doc.lines}L gravado`)
+    this.host.echo(`"${path}" ${b.view.state.doc.lines}L ${tr('gravado', 'written')}`)
     this.explorer?.reveal(b.path)
     return true
   }
@@ -147,7 +148,7 @@ export class Workspace implements ProjectState {
   }
 
   alternate() {
-    if (!this.alt) return this.host.echo('E23: não há arquivo alternativo', 'err')
+    if (!this.alt) return this.host.echo(tr('E23: não há arquivo alternativo', 'E23: no alternate file'), 'err')
     this.show(this.alt)
     this.host.focus('edit')
   }
@@ -166,7 +167,7 @@ export class Workspace implements ProjectState {
     if (cut) for (const b of this.bufs) if (b.path && under(b.path, from)) b.path = to + b.path.slice(from.length)
     this.explorer?.renamed(from, to)
     this.explorer?.reveal(to)
-    this.host.echo(`${cut ? 'Movido' : 'Copiado'} para "${to}"`)
+    this.host.echo(`${cut ? tr('Movido para', 'Moved to') : tr('Copiado para', 'Copied to')} "${to}"`)
     return true
   }
 
@@ -175,21 +176,21 @@ export class Workspace implements ProjectState {
   private get paths() { return [...this.files.files.keys()].sort((a, b) => +(b === this.current) - +(a === this.current) || a.localeCompare(b)) }
 
   async find() {
-    const p = await this.host.pick('Abrir arquivo', q => findFiles([...this.files.files.keys()].sort(), q))
+    const p = await this.host.pick(tr('Abrir arquivo', 'Open file'), q => findFiles([...this.files.files.keys()].sort(), q))
     if (p) this.edit(p.path)
   }
 
   async grep() {
-    const p = await this.host.pick('Buscar no projeto', q => grep(this.paths, f => this.text(f), q))
+    const p = await this.host.pick(tr('Buscar no projeto', 'Search the project'), q => grep(this.paths, f => this.text(f), q))
     if (p) this.edit(p.path, p.line, p.ch)
   }
 
   definition() {
     const { state } = this.cur.view, { head } = state.selection.main, l = state.doc.lineAt(head)
     const w = [...l.text.matchAll(/[\w$]+/g)].find(m => m.index! + m[0].length > head - l.from)?.[0]
-    if (!w) return this.host.echo('Nenhuma palavra sob o cursor', 'err')
+    if (!w) return this.host.echo(tr('Nenhuma palavra sob o cursor', 'No word under the cursor'), 'err')
     const hit = definition(this.paths, f => this.text(f), w)
-    hit ? this.edit(hit.path, hit.line, hit.ch) : this.host.echo(`Definição de "${w}" não encontrada`, 'err')
+    hit ? this.edit(hit.path, hit.line, hit.ch) : this.host.echo(tr(`Definição de "${w}" não encontrada`, `Definition of "${w}" not found`), 'err')
   }
 
   destroy() {

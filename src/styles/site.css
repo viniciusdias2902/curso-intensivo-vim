@@ -13,7 +13,9 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 .site > nav a.active { color: var(--ink); background: var(--key-up); }
 .theme { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 9px; color: var(--soft); }
 .theme:hover { color: var(--ink); background: var(--key-up); }
-.site > nav .theme { margin-left: 6px; }
+.lang { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 9px; color: var(--soft); font-size: 14px; font-weight: 600; }
+.lang:hover { color: var(--ink); background: var(--key-up); }
+.tools { flex: none; display: flex; margin-left: 6px; }
 .site > nav .brand-link { margin-right: auto; color: var(--ink); font-weight: 700; font-size: 18px; }
 
 :where(.site) a { color: var(--accent); text-underline-offset: .22em; text-decoration-thickness: 1px; }
@@ -123,10 +125,10 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 @media (max-width: 760px) {
   /* O nome em uma linha e as cinco abas na outra, todas à vista. */
   .site > nav > div { flex-wrap: wrap; justify-content: space-between; gap: 0; padding: 6px max(8px, calc(var(--side) - 8px)) 8px; }
-  .site > nav a { padding: 7px clamp(3px, 2vw, 14px); font-size: clamp(13.5px, 3.9vw, 16px); }
-  .site > nav .brand-link { flex: 1 0 calc(100% - 60px); padding-inline: 8px; font-size: 17px; }
-  .site > nav .theme { width: 36px; height: 36px; }
-  .site > nav .brand-link { order: -2; } .site > nav .theme { order: -1; }
+  .site > nav a { padding: 7px clamp(3px, 4vw - 10px, 14px); font-size: clamp(13.5px, 3.9vw, 16px); }
+  .site > nav .brand-link { flex: 1 0 calc(100% - 100px); padding-inline: 8px; font-size: 17px; }
+  .site > nav .theme { width: 36px; height: 36px; } .site > nav .lang { min-width: 36px; height: 36px; }
+  .site > nav .brand-link { order: -2; } .tools { order: -1; }
   html:has(.site) { scroll-padding-top: 104px; }
   .card { padding: 22px 20px; }
 }

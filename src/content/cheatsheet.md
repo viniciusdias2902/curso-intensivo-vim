@@ -114,6 +114,7 @@ Resumo dos comandos do curso. Esta página é um buffer: para achar um comando, 
 | `Ctrl-w h` `Ctrl-w l` | troca de janela
 | `:set mouse=a` | religa o mouse. `:set mouse=` desliga
 | `Espaço c` | escolhe o tema. `:colo nord` escolhe pelo nome
+| `Espaço o` | troca para o inglês. `:lan en` faz o mesmo
 | `:set nornu` | números absolutos. `:set rnu` volta aos relativos
 
 => /pratica Praticar

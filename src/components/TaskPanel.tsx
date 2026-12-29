@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { useContext } from 'react'
 import { useUi } from '../app/ui'
 import { SessionContext } from './SessionContext'
@@ -17,7 +18,7 @@ export function TaskPanel() {
       {p.lines?.map((l, i) => <p key={i} className={l.tone}><Text>{l.text}</Text> {l.keys && <Keycaps sol={l.keys} />}</p>)}
       {p.solutions && <Solutions c={p.solutions} />}
       {p.meter && (
-        <p className="meter" role="img" aria-label={`${p.meter[0]} de ${p.meter[1]}`}>
+        <p className="meter" role="img" aria-label={`${p.meter[0]} ${tr('de', 'of')} ${p.meter[1]}`}>
           {Array.from({ length: p.meter[1] }, (_, i) => <i key={i} className={i < p.meter![0] ? 'on' : ''} />)}
         </p>
       )}

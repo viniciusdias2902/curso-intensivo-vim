@@ -1,12 +1,14 @@
+import { tr } from '../core/lang'
 import { useMemo, type CSSProperties } from 'react'
 import type { Command } from '../content/comandos'
 import effects from '../content/efeitos.json'
+import effectsEn from '../content/en/efeitos.json'
 import { changes, split, type Point, type Shown } from '../core/effect'
 import { tokenize } from '../editor/highlight'
 import { Keycaps } from './Text'
 import { Tokens } from './Tokens'
 
-const results = effects as unknown as Record<string, { text?: string; at?: Point; from?: Point; to?: Point }>
+const results = tr(effects, effectsEn as unknown as typeof effects) as unknown as Record<string, { text?: string; at?: Point; from?: Point; to?: Point }>
 export const resultOf = (id: string) => results[id]
 
 /** Os exemplos são de JavaScript, com duas exceções: HTML e uma lista. */
@@ -36,7 +38,7 @@ export function Effect({ id, command }: { id: string; command: Command }) {
   const done = resultOf(id)
   if (!command.text || !done?.text) return null
   const { text, at } = split(command.text)
-  const keys = command.run && command.run !== command.key && <p className="ran">No exemplo: <Keycaps sol={command.run} /></p>
+  const keys = command.run && command.run !== command.key && <p className="ran">{tr('No exemplo', 'In the example')}: <Keycaps sol={command.run} /></p>
   if (done.text === text) {
     const lines = text.split('\n')
     return <div className="effect" key={id}>{keys}<Code lines={lines} marks={lines.map(() => null)} from={at} cursor={done.at} /></div>
@@ -45,8 +47,8 @@ export function Effect({ id, command }: { id: string; command: Command }) {
   return (
     <div className="effect" key={id}>
       {keys}
-      <Code {...before} cursor={at} tone="cut" label="antes" />
-      <Code {...after} cursor={done.at} tone="new" label="depois" />
+      <Code {...before} cursor={at} tone="cut" label={tr('antes', 'before')} />
+      <Code {...after} cursor={done.at} tone="new" label={tr('depois', 'after')} />
     </div>
   )
 }

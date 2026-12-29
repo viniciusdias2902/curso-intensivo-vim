@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { useSelector } from '@tanstack/react-store'
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
 import { followsSystem, followSystem, preview, restore, setTheme, systemTheme, theme, themeMenu, themes, type Theme } from '../app/theme'
@@ -38,13 +39,13 @@ function Open() {
     <dialog ref={box} className="themes" aria-labelledby="themes-title" onKeyDown={walk}
       onCancel={e => { e.preventDefault(); restore(); close() }}
       onClick={e => { if (e.target === box.current) { restore(); close() } }}>
-      <h2 id="themes-title">Tema</h2>
-      <ul><li><button data-id="" onFocus={() => preview(systemTheme())} onClick={() => { followSystem(); close() }}><span>Seguir o sistema</span></button></li></ul>
-      <h3>Escuros</h3>
+      <h2 id="themes-title">{tr('Tema', 'Theme')}</h2>
+      <ul><li><button data-id="" onFocus={() => preview(systemTheme())} onClick={() => { followSystem(); close() }}><span>{tr('Seguir o sistema', 'Follow the system')}</span></button></li></ul>
+      <h3>{tr('Escuros', 'Dark')}</h3>
       <ul>{themes.filter(t => t.mode === 'dark').map(item)}</ul>
-      <h3>Claros</h3>
+      <h3>{tr('Claros', 'Light')}</h3>
       <ul>{themes.filter(t => t.mode === 'light').map(item)}</ul>
-      <p><kbd>j</kbd> e <kbd>k</kbd> mostram, <kbd>Enter</kbd> escolhe, <kbd>Esc</kbd> desiste</p>
+      <p><kbd>j</kbd> {tr('e', 'and')} <kbd>k</kbd> {tr('mostram', 'preview')}, <kbd>Enter</kbd> {tr('escolhe', 'picks')}, <kbd>Esc</kbd> {tr('desiste', 'cancels')}</p>
     </dialog>
   )
 }

@@ -98,6 +98,13 @@ A variável vale até você fechar aquela janela do PowerShell.
 
 Na primeira vez, o curso baixa o snacks.nvim, então é preciso internet. Depois funciona sem ela. Use a janela do terminal grande, com pelo menos 110 colunas.
 
+## Idioma
+
+O curso abre em português se o seu sistema estiver em português e em inglês nos outros casos. `Espaço o` alterna entre os dois. Também dá para digitar, e a escolha fica guardada:
+
+    :Curso idioma pt
+    :Curso idioma en
+
 ## Abrir só nos exercícios
 
 O curso aceita a página em que deve começar. Este comando abre a lista de dias. Escolha um e os exercícios vêm em sequência, sem o texto:

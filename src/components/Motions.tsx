@@ -1,7 +1,8 @@
+import { tr } from '../core/lang'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { installMotions, searchFor } from '../app/motions'
 
-const keys: [keys: string[], does: string][] = [
+const keys: [keys: string[], does: string][] = tr<[string[], string][]>([
   [['j', 'k'], 'item de baixo e de cima, ou rola a página'],
   [['h', 'l'], 'item ao lado'],
   [['Enter'], 'abre ou aperta o item'],
@@ -12,7 +13,18 @@ const keys: [keys: string[], does: string][] = [
   [['n', 'N'], 'próximo resultado e anterior'],
   [['gt', 'gT'], 'próxima aba e anterior'],
   [['Ctrl-o'], 'volta à página de antes'],
-]
+], [
+  [['j', 'k'], 'item below and above, or scrolls the page'],
+  [['h', 'l'], 'item to the side'],
+  [['Enter'], 'opens or presses the item'],
+  [['gg', 'G'], 'top and bottom of the page'],
+  [['Ctrl-d', 'Ctrl-u'], 'half a screen down and up'],
+  [['}', '{'], 'next and previous heading'],
+  [['/'], 'search. On the cheatsheet, filters the commands'],
+  [['n', 'N'], 'next and previous match'],
+  [['gt', 'gT'], 'next and previous tab'],
+  [['Ctrl-o'], 'back to the page you came from'],
+])
 
 /** Os motions nas páginas comuns: a busca, a ajuda e a frase do rodapé que as apresenta. */
 export function Motions() {
@@ -36,9 +48,9 @@ export function Motions() {
   }
   return (
     <>
-      <p>Dá para navegar com as teclas do Vim. <button className="link" onClick={() => setHelp(true)}>Ver as teclas</button> <kbd>?</kbd></p>
+      <p>{tr('Dá para navegar com as teclas do Vim.', 'You can navigate with Vim keys.')} <button className="link" onClick={() => setHelp(true)}>{tr('Ver as teclas', 'See the keys')}</button> <kbd>?</kbd></p>
       {searching && <Search end={end} />}
-      {missing && !searching && <div className="find" role="status">E486: “{missing}” não está nesta página</div>}
+      {missing && !searching && <div className="find" role="status">E486: {tr(`“${missing}” não está nesta página`, `“${missing}” is not on this page`)}</div>}
       {help && <Help close={() => setHelp(false)} />}
     </>
   )
@@ -50,7 +62,7 @@ function Search({ end }: { end(query: string | null): void }) {
   return (
     <form className="find" role="search" onSubmit={e => { e.preventDefault(); end(input.current!.value) }}>
       <label htmlFor="find-in">/</label>
-      <input id="find-in" ref={input} autoComplete="off" spellCheck={false} aria-label="Procurar nesta página" onBlur={() => end(null)}
+      <input id="find-in" ref={input} autoComplete="off" spellCheck={false} aria-label={tr('Procurar nesta página', 'Search this page')} onBlur={() => end(null)}
         onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); end(null) } }} />
     </form>
   )
@@ -63,10 +75,10 @@ function Help({ close }: { close(): void }) {
   return (
     <dialog ref={box} className="motions" aria-labelledby="motions-title" onCancel={e => { e.preventDefault(); shut() }}
       onKeyDown={e => { if (e.key === '?' || e.key === 'q') { e.preventDefault(); shut() } }} onClick={e => { if (e.target === box.current) shut() }}>
-      <h2 id="motions-title">Teclas nas páginas</h2>
+      <h2 id="motions-title">{tr('Teclas nas páginas', 'Keys on the pages')}</h2>
       <dl>{keys.map(([k, does]) => <div key={k[0]}><dt>{k.map(k => <kbd key={k}>{k}</kbd>)}</dt><dd>{does}</dd></div>)}</dl>
-      <p>Um número antes repete, como em <kbd>3j</kbd>. O mouse continua valendo.</p>
-      <button className="go quiet" onClick={shut}>Fechar</button>
+      <p>{tr('Um número antes repete, como em', 'A number first repeats it, as in')} <kbd>3j</kbd>. {tr('O mouse continua valendo.', 'The mouse still works.')}</p>
+      <button className="go quiet" onClick={shut}>{tr('Fechar', 'Close')}</button>
     </dialog>
   )
 }

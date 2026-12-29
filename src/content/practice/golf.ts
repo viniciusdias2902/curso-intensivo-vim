@@ -1,7 +1,9 @@
+import { tr } from '../../core/lang'
 import type { Exercise } from '../../core/types'
+import { holes } from '../en/practice/golf'
 
 /** Golfe: textos simples, com o objetivo de gastar poucas teclas. `sol` é a melhor solução conhecida. */
-const holes: Omit<Exercise, 'id'>[] = [
+export const pt: Omit<Exercise, 'id'>[] = [
   { title: 'Cinco linhas', brief: 'Uma linha vira cinco, com os números em sequência.',
     text: 'item 1', target: 'item 1\nitem 2\nitem 3\nitem 4\nitem 5', hint: 'Duplicar e somar um é uma macro de quatro teclas.', sol: 'qqyyp<C-a>q3@q' },
   { title: 'Uma por linha', brief: 'Separe a lista: uma fruta por linha, sem as vírgulas.',
@@ -24,4 +26,4 @@ const holes: Omit<Exercise, 'id'>[] = [
     text: 'abrir();\nler();\nmudar();\nconferir();\ngravar();\nfechar();', target: '// abrir();\n// ler();\n// mudar();\n// conferir();\n// gravar();\n// fechar();', hint: '`gc` é um operador e aceita qualquer movimento.', sol: 'gcG' },
 ]
 
-export const golf: Exercise[] = holes.map((h, i) => ({ id: `golfe-${i + 1}`, ...h }))
+export const golf: Exercise[] = tr(pt, holes).map((h, i) => ({ id: `golfe-${i + 1}`, ...h }))

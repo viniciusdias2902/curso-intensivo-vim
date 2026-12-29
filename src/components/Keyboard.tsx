@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { Link } from '@tanstack/react-router'
 import { useSelector } from '@tanstack/react-store'
 import { useState, type KeyboardEvent } from 'react'
@@ -36,7 +37,7 @@ export function Keyboard() {
   const lessonsDone = known(), lit = (c: Cap | null) => !!c && lessonsDone.has(c[3])
   return (
     <>
-    <div className="keyboard" role="group" aria-label="Teclado. As teclas já aprendidas estão acesas.">
+    <div className="keyboard" role="group" aria-label={tr('Teclado. As teclas já aprendidas estão acesas.', 'Keyboard. The keys you have learned are lit.')}>
       {rows.map((row, y) => (
         <div key={y}>
           {row.map(({ low, up }, x) => {
@@ -44,7 +45,7 @@ export function Keyboard() {
             const here = y === line && x === col, on = lit(low) || lit(up)
             return (
               <button key={x} className={on ? 'cap on' : 'cap'} disabled={!has(y, x)} aria-pressed={here} tabIndex={here ? 0 : -1}
-                aria-label={[low, up].filter(c => c?.[2]).map(c => c![0]).join(' e ') || plain[y][x]}
+                aria-label={[low, up].filter(c => c?.[2]).map(c => c![0]).join(tr(' e ', ' and ')) || plain[y][x]}
                 onClick={() => pick([y, x])} onFocus={() => pick([y, x])} onKeyDown={e => walk(e, y, x, (y, x) => pick([y, x]))}>
                 <b>{main?.[0] ?? plain[y][x]}{low && up && <small>{up[0]}</small>}</b>
                 <span>{main?.[1]}</span>
@@ -57,7 +58,7 @@ export function Keyboard() {
     <div className="meaning" aria-live="polite">
       {[chosen.low, chosen.up].filter(c => !!c?.[2]).map(c => {
         const [key, , , lesson] = c!, command = about(key)
-        return <p key={key}><kbd>{command?.key ?? key}</kbd> {command?.does} <span><Text>{command?.why ?? ''}</Text> <Link to="/licao/$id" params={{ id: lesson }}>Lição {lesson.replace('-', '.')}</Link></span></p>
+        return <p key={key}><kbd>{command?.key ?? key}</kbd> {command?.does} <span><Text>{command?.why ?? ''}</Text> <Link to="/licao/$id" params={{ id: lesson }}>{tr('Lição', 'Lesson')} {lesson.replace('-', '.')}</Link></span></p>
       })}
     </div>
     </>

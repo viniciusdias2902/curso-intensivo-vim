@@ -1,6 +1,13 @@
+import { tr } from '../core/lang'
+
 /** O teclado da página inicial: cada tecla com o que faz no modo Normal e a lição que a ensina. */
+
+/** As legendas em inglês. Precisam caber em uma tecla. */
+const en: Record<string, string> = { 'maiúsc.': 'case', macro: 'macro', fim: 'end', 'par ()': 'pair ()', início: 'start', palavra: 'word', 'col. 0': 'col. 0', grava: 'record', 'fim pal': 'end', 'troca 1': 'replace', até: 'till', copia: 'copy', desfaz: 'undo', insere: 'insert', linha: 'line', cola: 'paste', depois: 'append', apaga: 'delete', acha: 'find', 'gg topo': 'gg top', 'outro f': 'next f', 'apaga 1': 'del 1', troca: 'change', marca: 'select', volta: 'back', próximo: 'next', 'volta f': 'prev f', repete: 'repeat', busca: 'search' }
+
 export type Cap = [key: string, label: string, kind: string, lesson: string]
-const K = (low: Cap | null, up: Cap | null) => ({ low, up })
+const say = (c: Cap | null): Cap | null => c && [c[0], tr(c[1], en[c[1]] ?? c[1]), c[2], c[3]]
+const K = (low: Cap | null, up: Cap | null) => ({ low: say(low), up: say(up) })
 
 export const rows = [
   [

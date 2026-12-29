@@ -1,3 +1,4 @@
+import { tr } from '../core/lang'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useModal, type Modal } from '../app/ui'
 
@@ -33,9 +34,9 @@ function Open({ title, source, end }: Extract<Modal, { kind: 'pick' }>) {
         {items.slice(top, top + ROWS).map((p, i) => (
           <li key={i + top} className={i + top === at ? 'sel' : ''}><span>{p.label}</span><small>{p.detail}</small></li>
         ))}
-        {!items.length && <li className="none">{query.length < 2 ? 'Digite ao menos duas letras' : 'Nada encontrado'}</li>}
+        {!items.length && <li className="none">{query.length < 2 ? tr('Digite ao menos duas letras', 'Type at least two letters') : tr('Nada encontrado', 'Nothing found')}</li>}
       </ol>
-      <p>digite para filtrar · Ctrl-j e Ctrl-k escolhem · Enter abre · Esc fecha</p>
+      <p>{tr('digite para filtrar · Ctrl-j e Ctrl-k escolhem · Enter abre · Esc fecha', 'type to filter · Ctrl-j and Ctrl-k choose · Enter opens · Esc closes')}</p>
     </div>
   )
 }
