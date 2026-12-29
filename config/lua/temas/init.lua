@@ -1,29 +1,17 @@
---- Grafite, o tema do curso, claro e escuro. As cores são as de src/styles/theme.css, no site.
---- nvim/lua/grafite.lua e config/lua/grafite.lua são cópias: mude os dois juntos.
-local M = {}
+--- Aplica os temas do curso. As cores estão em cores.lua, que scripts/temas.mjs gera.
+--- config/lua/temas é uma cópia desta pasta: mude aqui e rode npm run temas.
+local M = { list = require('temas.cores') }
+local by_id = {}
+for _, t in ipairs(M.list) do by_id[t.id] = t end
 
-M.dark = {
-  bg = '#10141b', dim = '#171c25', popup = '#1b212c', line = '#212a3a', region = '#36435f', pick = '#33416a',
-  search = '#2f5878', paren = '#3f5a78', goal = '#e3c77f', on_goal = '#10141b', note = '#182633',
-  added = '#17302a', added_strong = '#275442', fg_added = '#a9dcb9', removed = '#3a2028',
-  fg = '#e4e7ef', fg_dim = '#8f99ac', fg_alt = '#c3cdea', border = '#343f50',
-  bar = '#2f3a4b', bar_off = '#1d242f', fg_bar_off = '#8f99ac',
-  red = '#f0949c', green = '#8fcf9f', yellow = '#dcc07c', blue = '#a9b4dc', purple = '#d0a9e0', teal = '#8ccfc4', mode_ink = '#10141b',
-  keyword = '#b3a5e6', string = '#9cc4a0', regexp = '#b4cc8c', comment = '#949eb1', constant = '#d8bd94',
-  fnname = '#8fb8e8', property = '#8cc7cc', type = '#8ccfc4', builtin = '#d6a5c9',
-}
-M.light = {
-  bg = '#fbfcfe', dim = '#eef1f6', popup = '#ffffff', line = '#dfe5f2', region = '#c6d2ee', pick = '#c9d4f3',
-  search = '#bcd8f2', paren = '#b9d0ea', goal = '#f2cf74', on_goal = '#1b2230', note = '#e6eff8',
-  added = '#e0f3e6', added_strong = '#b4e0c2', fg_added = '#17603a', removed = '#fbe3e6',
-  fg = '#1b2230', fg_dim = '#5b6579', fg_alt = '#35436f', border = '#cfd6e2',
-  bar = '#d3daea', bar_off = '#e6eaf2', fg_bar_off = '#586276',
-  red = '#a92f3f', green = '#237043', yellow = '#7d5800', blue = '#46538c', purple = '#7d3c98', teal = '#0f665c', mode_ink = '#ffffff',
-  keyword = '#6a45b0', string = '#2c6e3f', regexp = '#4b6a12', comment = '#5b6579', constant = '#8a5208',
-  fnname = '#1d5fa8', property = '#0e6a74', type = '#0f665c', builtin = '#98367f',
-}
+--- 'modus' é o Modus Vivendi ou o Modus Operandi, conforme o fundo do terminal.
+local function find(name)
+  if name == 'modus' then name = vim.o.background == 'light' and 'modus-operandi' or 'modus-vivendi' end
+  return by_id[name]
+end
 
-function M.colors() return M[vim.o.background == 'light' and 'light' or 'dark'] end
+--- O tema em uso, ou nil se for um que não é daqui.
+function M.current() return find(vim.g.colors_name or '') end
 
 --- A cor mais próxima entre as 256, para terminais sem cor de 24 bits.
 local function cterm(hex)
@@ -46,11 +34,22 @@ function M.hl(name, fg, bg, extra)
   vim.api.nvim_set_hl(0, name, o)
 end
 
---- Não define 'background': o Neovim o descobre pelo terminal e recarrega o tema quando ele muda.
-function M.load()
+function M.load(name)
+  local t = find(name)
+  if name ~= 'modus' then
+    if vim.g.colors_name ~= name then
+      -- Mesmo sem mudar de valor: assim o Neovim sabe que não deve seguir o terminal.
+      -- Sem nome, porque senão ele recarregaria o tema anterior aqui.
+      vim.g.colors_name = nil
+      vim.o.background = t.mode
+    elseif vim.o.background ~= t.mode then
+      -- Alguém mudou 'background' com este tema em uso: vale o par dele.
+      name, t = t.pair, by_id[t.pair]
+    end
+  end
   vim.cmd('highlight clear')
-  vim.g.colors_name = 'grafite'
-  local c, hl, bold, under = M.colors(), M.hl, { bold = true }, { underline = true }
+  vim.g.colors_name = name
+  local c, hl, bold, under = t.colors, M.hl, { bold = true }, { underline = true }
 
   hl('Normal', c.fg, c.bg)
   hl('NormalFloat', c.fg, c.popup)

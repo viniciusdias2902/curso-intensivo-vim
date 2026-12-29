@@ -1,6 +1,6 @@
 # Configuração do Neovim, sem o curso
 
-Para o dia a dia: tema claro e escuro, explorador, buscas, autocomplete e suporte a Python, TypeScript, HTML e CSS. É independente do curso e o [manual](https://vim.viniciusdias.tech/#/neovim) mostra como instalar.
+Para o dia a dia: 18 temas, explorador, buscas, autocomplete e suporte a Python, TypeScript, HTML e CSS. É independente do curso e o [manual](https://vim.viniciusdias.tech/#/neovim) mostra como instalar.
 
 Feita para o Neovim 0.13 ou mais novo. Usa o gerenciador de plugins, o LSP e o destaque de sintaxe que já vêm nele.
 
@@ -14,7 +14,7 @@ Feita para o Neovim 0.13 ou mais novo. Usa o gerenciador de plugins, o LSP e o d
 | `lua/config/autocmds.lua` | recuo por linguagem e pequenos automatismos |
 | `lua/config/lsp.lua` | servidores de linguagem ligados e aparência dos avisos |
 | `after/lsp/` | ajustes de um servidor específico |
-| `lua/grafite.lua` | as cores do tema |
+| `colors/` e `lua/temas/` | os temas e as cores deles |
 | `lua/plugins/` | um arquivo por plugin: instala e configura |
 | `Brewfile` | programas externos |
 | `nvim-pack-lock.json` | versão exata de cada plugin, gerado pelo Neovim |
@@ -23,7 +23,7 @@ Feita para o Neovim 0.13 ou mais novo. Usa o gerenciador de plugins, o LSP e o d
 
 - **Atualizar os plugins:** `:packupdate`, leia as mudanças, `:w` confirma e `:q` desiste. Depois, `:restart`.
 - **Atualizar os servidores:** `brew upgrade`, se você os instalou pelo Homebrew.
-- **Tema claro ou escuro:** segue o fundo do terminal. `:set background=light` troca na hora e `lua/plugins/theme.lua` mostra como fixar.
+- **Tema:** o Modus Vivendi, ou o Modus Operandi se o fundo do terminal for claro. `:colorscheme dracula` experimenta outro, com `Tab` para ver os nomes. Para manter, mude o nome em `lua/plugins/theme.lua`.
 - **Nova linguagem:** instale o servidor, acrescente o nome em `lua/config/lsp.lua` e a gramática em `lua/plugins/treesitter.lua`.
 - **Remover um plugin:** apague a linha no `init.lua` e o arquivo em `lua/plugins/`, `:restart` e `:packdel nome`.
 - **Algo não funciona:** `:checkhealth`. Para o LSP, `:checkhealth vim.lsp`.

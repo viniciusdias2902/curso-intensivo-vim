@@ -92,6 +92,8 @@ if shard == 0 then
     local d = vim.json.decode(table.concat(vim.fn.readfile(p.path)))
     if old then vim.fn.writefile(old, p.path) else vim.fn.delete(p.path) end
     return d.done.a == 3 and d.done.b == 7 and d.done.c == 2 and d.best60.g == 9]]))
+  -- O teste anterior pode ter deixado outro tema guardado.
+  lua([[vim.cmd('Curso tema auto')]])
   expect('o índice aparece', screen():find('Curso intensivo de Vim', 1, true))
   rq('nvim_input', '<CR>'); vim.wait(150)
   expect('Enter abre a primeira lição', screen():find('Um editor com modos', 1, true) and screen():find('Entrar, escrever, sair', 1, true))
@@ -99,11 +101,24 @@ if shard == 0 then
   rq('nvim_input', ' '); vim.wait(100)
   expect('Espaço abre o menu', screen():find('explorador', 1, true))
   rq('nvim_input', 'c'); vim.wait(100)
-  expect('Espaço c troca o tema', lua([[return vim.o.background == 'light' and vim.g.colors_name == 'grafite' and vim.api.nvim_get_hl(0, { name = 'CursoKey' }).fg == 0x0f665c]]))
+  expect('Espaço c abre os temas', screen():find('Gruvbox Dark', 1, true))
+  rq('nvim_input', 'j'); vim.wait(100)
+  expect('passar por um tema já o mostra', lua([[return vim.g.colors_name]]) == 'monokai')
+  rq('nvim_input', '<Esc>'); vim.wait(100)
+  expect('Esc volta ao tema de antes', lua([[return vim.g.colors_name == 'modus' and vim.api.nvim_get_hl(0, { name = 'Normal' }).bg == 0]]))
+  rq('nvim_input', ' '); vim.wait(100)
+  rq('nvim_input', 'cjj<CR>'); vim.wait(150)
+  expect('Enter escolhe e guarda', lua([[return vim.g.colors_name == 'dracula' and vim.fn.readfile(vim.fn.stdpath('data') .. '/tema')[1] == 'dracula']]))
+  lua([[vim.o.background = 'light']])
+  expect(':set background usa o par', lua([[return vim.g.colors_name == 'modus-operandi' and vim.o.background == 'light' and vim.api.nvim_get_hl(0, { name = 'Normal' }).bg == 0xffffff]]))
+  expect('todos os temas abrem', lua([[
+    for _, t in ipairs(require('temas').list) do
+      vim.cmd.colorscheme(t.id)
+      if vim.g.colors_name ~= t.id or vim.o.background ~= t.mode or not vim.api.nvim_get_hl(0, { name = 'CursoKey' }).fg then return t.id end
+    end
+    return true]]) == true)
   lua([[vim.cmd('Curso tema modus')]])
-  expect('o tema Modus Vivendi continua disponível', lua([[return vim.g.colors_name == 'modus_vivendi' and vim.api.nvim_get_hl(0, { name = 'Normal' }).bg == 0]]))
-  expect('a escolha fica guardada', lua([[return vim.fn.readfile(vim.fn.stdpath('data') .. '/tema')[1] == 'modus']]))
-  lua([[vim.cmd('Curso tema escuro')]])
+  expect('o nome antigo continua valendo', lua([[return vim.g.colors_name]]) == 'modus-vivendi')
   rq('nvim_input', ' '); vim.wait(100)
   rq('nvim_input', 'd'); vim.wait(100)
   expect('Espaço d mostra a dica', screen():find('A cor da barra muda', 1, true))

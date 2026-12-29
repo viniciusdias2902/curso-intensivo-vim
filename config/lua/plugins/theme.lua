@@ -1,4 +1,3 @@
--- Grafite, o tema do curso. As cores estão em lua/grafite.lua.
--- O Neovim pergunta ao terminal se o fundo é claro ou escuro. Para fixar um dos dois:
--- vim.o.background = 'dark'
-vim.cmd.colorscheme('grafite')
+-- 'modus' é o Modus Vivendi ou o Modus Operandi, conforme o fundo do terminal.
+-- Para outro, troque o nome: dracula, monokai, gruvbox-dark... Os nomes estão em colors/.
+vim.cmd.colorscheme('modus')

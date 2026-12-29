@@ -235,7 +235,8 @@ function M.setup()
     -- nvim '+Curso /pratica/dias' chega aqui antes de o curso abrir.
     if vim.g.curso_ready then M.go(path) else M.first = path end
   end, { nargs = '?', desc = 'Abre uma página do curso ou muda o tema', complete = function(_, line)
-    return vim.tbl_filter(function(s) return vim.startswith('Curso ' .. s, line) end, { 'tema auto', 'tema claro', 'tema escuro', 'tema modus' })
+    return vim.tbl_filter(function(s) return vim.startswith('Curso ' .. s, line) end,
+      vim.tbl_map(function(n) return 'tema ' .. n end, require('curso.theme').names))
   end })
   api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     vim.fn.chdir((function() local d = vim.fn.stdpath('data'); vim.fn.mkdir(d, 'p'); return d end)())

@@ -1,0 +1,1 @@
+require('temas').load('monokai')

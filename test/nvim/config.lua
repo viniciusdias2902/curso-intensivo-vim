@@ -17,7 +17,7 @@ vim.fn.writefile({ 'x = 1' }, temp .. '/a.py')
 local r = vim.system({ vim.v.progpath, '--headless', temp .. '/a.py', '+lua ' .. [[
   local bad = {}
   if vim.v.errmsg ~= '' then bad[#bad + 1] = vim.v.errmsg end
-  if vim.g.colors_name ~= 'grafite' then bad[#bad + 1] = 'tema: ' .. tostring(vim.g.colors_name) end
+  if vim.g.colors_name ~= 'modus' then bad[#bad + 1] = 'tema: ' .. tostring(vim.g.colors_name) end
   for _, k in ipairs { ' e', '  ', ' /', 'gd', ' cr' } do if vim.fn.maparg(k, 'n') == '' then bad[#bad + 1] = 'sem o atalho ' .. k end end
   for _, m in ipairs { 'snacks', 'blink.cmp', 'nvim-treesitter' } do if not pcall(require, m) then bad[#bad + 1] = 'sem ' .. m end end
   io.stdout:write(#bad == 0 and 'CERTO' or 'FALHAS: ' .. table.concat(bad, '; '))]], '+qa!' },

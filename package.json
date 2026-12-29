@@ -12,6 +12,7 @@
     "nvim:dados": "node scripts/nvim.mjs",
     "test:unit": "vitest run",
     "test:browser": "node test/browser/all.mjs",
+    "temas": "node scripts/temas.mjs",
     "efeitos": "node scripts/efeitos.mjs"
   },
   "dependencies": {
