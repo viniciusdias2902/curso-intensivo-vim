@@ -13,10 +13,6 @@
       "rev": "a1cd71362cf7dbb60dd9cdcfbd3cda9665b2b4a4",
       "src": "https://github.com/nvim-mini/mini.icons"
     },
-    "modus-themes.nvim": {
-      "rev": "15ffb5ab6a12f72ee1e8393fe5810d5317da2d3e",
-      "src": "https://github.com/miikanissi/modus-themes.nvim"
-    },
     "nvim-lspconfig": {
       "rev": "d74c816c4917a3b752adb68b24f82c3900088705",
       "src": "https://github.com/neovim/nvim-lspconfig"
