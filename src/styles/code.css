@@ -1,0 +1,12 @@
+/* Cores do código fora do editor. Os papéis são os de editor/highlight.ts.
+   Em um trecho marcado, a cor do texto é a da marca. */
+.c-keyword { color: var(--keyword); }
+.c-string { color: var(--string); }
+.c-regexp { color: var(--regexp); }
+.c-comment { color: var(--comment); }
+.c-constant { color: var(--constant); }
+.c-fnname { color: var(--fnname); }
+.c-property { color: var(--property); }
+.c-type { color: var(--type); }
+.c-builtin { color: var(--builtin); }
+mark [class^=c-] { color: inherit; }

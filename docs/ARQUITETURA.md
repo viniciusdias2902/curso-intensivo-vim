@@ -37,6 +37,8 @@ O tema se chama Grafite. Cada cor de `src/styles/theme.css` usa `light-dark(clar
 
 No Neovim, as mesmas cores estão em `lua/grafite.lua`, com uma cópia em `nvim/` e outra em `config/`. `test/unit/theme.test.ts` confere se as três fontes batem e se o texto tem contraste de 4,5:1 nos dois temas.
 
+Os trechos de código fora do editor usam as mesmas cores: `tokenize`, em `src/editor/highlight.ts`, passa pelo analisador do CodeMirror e `src/core/shell.ts` cuida dos comandos de terminal do manual.
+
 ## O cheatsheet
 
 `src/content/comandos.ts` tem os comandos, a explicação de cada letra e um trecho de exemplo com o cursor marcado por `¦`. O antes e depois não é escrito à mão: `npm run efeitos` executa cada exemplo em um Neovim limpo e grava `src/content/efeitos.json`. Rode depois de mudar um exemplo. O CI recusa o arquivo desatualizado.

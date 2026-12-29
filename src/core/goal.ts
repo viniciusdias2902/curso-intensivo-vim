@@ -1,7 +1,8 @@
 import { changedSpan, matchLines } from './diff'
+import type { Token } from './shell'
 
 /** Uma linha do painel "Deixe assim". `mark` é o trecho que ainda falta mudar. */
-export interface GoalRow { n: number; text: string; diff: boolean; mark?: [number, number] }
+export interface GoalRow { n: number; text: string; diff: boolean; mark?: [number, number]; tokens?: Token[] }
 /** null é um corte: linhas iguais que não vale a pena mostrar. */
 export type Goal = (GoalRow | null)[]
 

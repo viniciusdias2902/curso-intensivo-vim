@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { slug } from '../core/prose'
+import { shell } from '../core/shell'
 import { Text } from './Text'
+import { Tokens } from './Tokens'
 
 /** Texto corrido com [links](https://…). */
 const Rich = ({ children }: { children: string }) => children.split(/(\[[^\]]+\]\([^)]+\))/).map((t, i) => {
@@ -12,7 +14,8 @@ function Code({ children }: { children: string }) {
   const [state, setState] = useState('Copiar')
   const copy = () => navigator.clipboard.writeText(children).then(() => setState('Copiado'), () => setState('Não deu para copiar'))
     .then(() => setTimeout(() => setState('Copiar'), 1500))
-  return <div className="code"><pre>{children}</pre><button onClick={copy} aria-live="polite">{state}</button></div>
+  const lines = children.split('\n'), colors = shell(children)
+  return <div className="code"><pre>{lines.map((l, i) => <Fragment key={i}>{i > 0 && '\n'}<Tokens text={l} tokens={colors[i]} /></Fragment>)}</pre><button onClick={copy} aria-live="polite">{state}</button></div>
 }
 
 /** O Markdown simplificado de core/prose como HTML comum, para as páginas fora do editor. */

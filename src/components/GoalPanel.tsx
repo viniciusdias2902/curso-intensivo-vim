@@ -1,4 +1,5 @@
 import { useUi } from '../app/ui'
+import { Tokens } from './Tokens'
 
 /** "Deixe assim": o texto-alvo, com o que ainda falta em destaque. */
 export function GoalPanel() {
@@ -14,7 +15,7 @@ export function GoalPanel() {
           return (
             <div key={i} className={r.diff ? 'diff' : ''}>
               <i>{r.n}</i>
-              <code>{r.mark ? <>{r.text.slice(0, a)}<mark>{r.text.slice(a, b)}</mark>{r.text.slice(b)}</> : r.text || ' '}</code>
+              <code>{r.mark ? <><Tokens {...r} to={a} /><mark>{r.text.slice(a, b)}</mark><Tokens {...r} from={b} /></> : r.text ? <Tokens {...r} /> : ' '}</code>
             </div>
           )
         })}

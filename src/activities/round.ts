@@ -1,7 +1,8 @@
 import { compare, type Goal } from '../core/goal'
 import { par } from '../core/keys'
+import type { Token } from '../core/shell'
 import type { Exercise } from '../core/types'
-import { decorate, idle, locate, resetVim } from '../editor'
+import { decorate, idle, locate, resetVim, tokenize } from '../editor'
 import { Workspace } from '../workspace/workspace'
 import type { Panel, Stage } from './activity'
 
@@ -17,6 +18,7 @@ export class Round {
   goal?: Goal
   private step = 0
   private marks: number[]
+  private colors: Token[][]
   private painted = ''
   private dead = false
   private showGoal?: boolean
@@ -30,6 +32,7 @@ export class Round {
     this.workspace = new Workspace(stage.edit, this.project && ex.tree !== false ? stage.tree : null, files, stage.host, {
       open, start: open ? locate(files[open], ex.start) : 0, noPointer: true, readonly: !!ex.targets,
     })
+    this.colors = tokenize(ex.target ?? '', name)
     this.marks = (ex.targets ?? []).map(t => locate(ex.text!, t))
     this.paint()
   }
@@ -75,7 +78,7 @@ export class Round {
     const { rows, off, useful } = compare(text.split('\n'), ex.target.split('\n'))
     decorate(view, off.map(i => ({ from: view.state.doc.line(i + 1).from, cls: 'x-off' })))
     this.showGoal ??= useful
-    this.goal = this.showGoal ? rows : undefined
+    this.goal = this.showGoal ? rows.map(r => r && { ...r, tokens: this.colors[r.n - 1] }) : undefined
     if (!this.done && text === ex.target && !idle(view)) this.stage.host.echo('Texto certo. Falta voltar ao modo Normal: Esc', 'ok')
   }
 

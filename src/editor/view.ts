@@ -2,13 +2,10 @@ import { Annotation, EditorState, StateEffect, StateField, Transaction, type Cha
 import { EditorView, Decoration, type DecorationSet, drawSelection, keymap } from '@codemirror/view'
 import { history, standardKeymap } from '@codemirror/commands'
 import { syntaxHighlighting, indentUnit, bracketMatching } from '@codemirror/language'
-import { javascript } from '@codemirror/lang-javascript'
-import { html } from '@codemirror/lang-html'
-import { css } from '@codemirror/lang-css'
 import { vim } from '@replit/codemirror-vim'
 import { changes, Changes } from './changes'
 import { deadKeys } from './deadkeys'
-import { highlight } from './highlight'
+import { highlight, languageOf } from './highlight'
 import { numbers } from './numbers'
 
 const allow = Annotation.define<boolean>()
@@ -23,9 +20,6 @@ const decoField = StateField.define<DecorationSet>({
   },
   provide: f => EditorView.decorations.from(f),
 })
-
-const lang = (path: string): Extension =>
-  /\.[jt]s$/.test(path) ? javascript() : /\.html$/.test(path) ? html() : /\.css$/.test(path) ? css() : []
 
 export interface ViewOpts {
   doc: string
@@ -56,7 +50,7 @@ export function makeView(parent: HTMLElement, o: ViewOpts): EditorView {
         EditorState.tabSize.of(2),
         EditorState.allowMultipleSelections.of(true),
         syntaxHighlighting(highlight),
-        lang(o.path ?? ''),
+        languageOf(o.path ?? '') ?? [],
         o.wrap ? EditorView.lineWrapping : [],
         o.readonly
           ? [EditorState.readOnly.of(true), EditorState.transactionFilter.of(tr => {

@@ -84,11 +84,16 @@ export function parse(src: string, WIDTH = 66): Doc {
     const rows = b.split('\n')
     const head = /^(#{1,3}) (.*)/.exec(rows[0])
     if (head) return emit(inline(head[2]), 'p-h' + head[1].length)
+    // Num bloco, tudo antes da última coluna são teclas. As linhas de um desenho (│ └) ficam como estão.
+    const code = (r: string): Ch[] => {
+      const end = /^\s*[│└]/.test(r) ? 0 : (/^\s*\S.*(?= {2,}\S)/.exec(r) ?? [r])[0].length
+      return [...r].map((c, i) => [c, i < end && c !== ' ' ? 'p-key' : ''])
+    }
     if (rows[0].startsWith('    ')) return squeeze(rows.map(r => r.slice(2)), WIDTH).forEach(r => {
       // O que ainda não couber continua embaixo da última coluna.
       const col = r.length > WIDTH ? /^(.*\S {2,}|\s*)/.exec(r)![0].length : 0
-      if (!col || col > WIDTH - 12) return emit([...r].map(c => [c, ''] as Ch), 'p-code')
-      wrap([...r.slice(col)].map(c => [c, ''] as Ch), WIDTH - col).forEach((part, i) => emit(part, 'p-code', i ? ' '.repeat(col) : r.slice(0, col)))
+      if (!col || col > WIDTH - 12) return emit(code(r), 'p-code')
+      wrap([...r.slice(col)].map(c => [c, ''] as Ch), WIDTH - col).forEach((part, i) => emit([...(i ? [...' '.repeat(col)].map(c => [c, ''] as Ch) : code(r).slice(0, col)), ...part], 'p-code'))
     })
     if (rows[0].startsWith('| ')) {
       const cells = rows.map(r => r.slice(2).split(/ \| /))

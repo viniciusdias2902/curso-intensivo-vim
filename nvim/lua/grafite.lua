@@ -9,7 +9,7 @@ M.dark = {
   fg = '#e4e7ef', fg_dim = '#8f99ac', fg_alt = '#c3cdea', border = '#343f50',
   bar = '#2f3a4b', bar_off = '#1d242f', fg_bar_off = '#8f99ac',
   red = '#f0949c', green = '#8fcf9f', yellow = '#dcc07c', blue = '#a9b4dc', purple = '#d0a9e0', teal = '#8ccfc4', mode_ink = '#10141b',
-  keyword = '#b3a5e6', string = '#9cc4a0', regexp = '#b4cc8c', comment = '#8f99ac', constant = '#d8bd94',
+  keyword = '#b3a5e6', string = '#9cc4a0', regexp = '#b4cc8c', comment = '#949eb1', constant = '#d8bd94',
   fnname = '#8fb8e8', property = '#8cc7cc', type = '#8ccfc4', builtin = '#d6a5c9',
 }
 M.light = {

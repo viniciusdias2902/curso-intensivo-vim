@@ -15,6 +15,7 @@ const pairs: [text: string[], on: string[], min: number][] = [
   [['on-mark'], ['picked', 'picked-up', 'cut', 'new'], 4.5],
   [code, ['bg-main', 'bg-dim'], 4.5],
   [['fg-main', 'keyword', 'string', 'constant', 'fnname', 'property', 'type'], ['bg-removed', 'bg-hl-line'], 4.5],
+  [['keyword', 'string', 'regexp', 'comment', 'constant', 'fnname', 'property', 'type', 'builtin'], ['card', 'key', 'bg-added'], 4.5],
   [['fg-main'], ['bg-region', 'bg-search', 'bg-paren', 'bg-completion', 'bg-ml', 'bg-popup'], 4.5],
   [['fg-added'], ['bg-added', 'bg-added-strong', 'bg-main'], 4.5],
   [['fg-ml-off'], ['bg-ml-off'], 4.5],
