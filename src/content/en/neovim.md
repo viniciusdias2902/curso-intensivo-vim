@@ -16,12 +16,13 @@ The course uses a separate configuration. Yours, if you already have one, is nei
 
 If you already have it, check the version with `nvim --version` and skip to step 2.
 
-### macOS
-
+::: macos
 With Homebrew:
 
     brew install neovim git ripgrep fd
+:::
 
+::: linux
 ### Ubuntu, Debian and derivatives
 
     sudo apt update
@@ -43,18 +44,12 @@ On an ARM processor, replace `x86_64` with `arm64` in the three commands.
 ### Fedora and derivatives
 
     sudo dnf install neovim git ripgrep fd-find
+:::
 
-### Windows with WSL (recommended)
+::: windows
+There are two ways. The direct one uses PowerShell and is what this page shows. The other is WSL, which runs a Linux inside Windows.
 
-WSL runs a Linux inside Windows. It is the recommended option because most Neovim tools and tutorials assume a Linux or macOS terminal.
-
-Open PowerShell as administrator, install it and restart the computer:
-
-    wsl --install
-
-Then open Ubuntu from the Start menu, create the user it asks for and follow the Ubuntu steps above. The rest of this tutorial also happens inside it.
-
-### Windows without WSL
+### Directly on Windows
 
 In PowerShell:
 
@@ -65,36 +60,55 @@ In PowerShell:
 
 Close and reopen the terminal so that it finds the programs. Use Windows Terminal, which shows the colors correctly. If you get an error about a `VCRUNTIME` file, install the Visual C++ Redistributable, from Microsoft.
 
+### With WSL
+
+It pays off if you plan to use Neovim every day, because most Neovim tools and tutorials assume a Linux or macOS terminal.
+
+Open PowerShell as administrator, install it and restart the computer:
+
+    wsl --install
+
+Then open Ubuntu from the Start menu, create the user it asks for and choose Linux at the top of this page. From then on, all the steps are the Linux ones, inside Ubuntu.
+:::
+
 ## 2. Download the course
 
-### macOS, Linux and WSL
-
+::: macos linux
     git clone --depth 1 \
       https://github.com/viniciusdias2902/curso-intensivo-vim \
       ~/.config/curso-vim
+:::
 
-### Windows without WSL
-
+::: windows
     $url = "https://github.com/viniciusdias2902/curso-intensivo-vim"
     git clone --depth 1 $url "$env:LOCALAPPDATA\curso-vim"
+:::
 
 ## 3. Open it
 
 The `NVIM_APPNAME` variable tells Neovim which configuration to use.
 
-### macOS, Linux and WSL
-
+::: macos
     NVIM_APPNAME=curso-vim/nvim nvim
 
-To open it with just `vimcourse`, add this line to `~/.zshrc` or `~/.bashrc` and open another terminal:
+To open it with just `vimcourse`, add this line to `~/.zshrc` and open another terminal:
 
     alias vimcourse='NVIM_APPNAME=curso-vim/nvim nvim'
+:::
 
-### Windows without WSL
+::: linux
+    NVIM_APPNAME=curso-vim/nvim nvim
 
+To open it with just `vimcourse`, add this line to `~/.bashrc`, or `~/.zshrc` if you use zsh, and open another terminal:
+
+    alias vimcourse='NVIM_APPNAME=curso-vim/nvim nvim'
+:::
+
+::: windows
     $env:NVIM_APPNAME = "curso-vim/nvim"; nvim
 
 The variable lasts until you close that PowerShell window.
+:::
 
 The first time, the course downloads snacks.nvim, so you need an internet connection. After that it works without one. Use a large terminal window, with at least 110 columns.
 
@@ -109,17 +123,27 @@ The course opens in Portuguese if your system is in Portuguese and in English ot
 
 The course accepts the page it should start on. This command opens the list of days. Pick one and the exercises come in sequence, without the text:
 
+::: macos linux
     NVIM_APPNAME=curso-vim/nvim nvim '+Curso /pratica/dias'
+:::
+
+::: windows
+    $env:NVIM_APPNAME = "curso-vim/nvim"; nvim '+Curso /pratica/dias'
+:::
 
 To go straight to a day, add its number, as in `/pratica/dias/3`. For the games against the clock, use `/pratica`.
 
-If you want a shortcut, add this to `~/.zshrc` or `~/.bashrc`:
+::: macos
+If you want a shortcut, add this to `~/.zshrc`:
 
     alias vimdrill="NVIM_APPNAME=curso-vim/nvim nvim '+Curso /pratica/dias'"
+:::
 
-On Windows without WSL:
+::: linux
+If you want a shortcut, add this to `~/.bashrc`, or `~/.zshrc` if you use zsh:
 
-    $env:NVIM_APPNAME = "curso-vim/nvim"; nvim '+Curso /pratica/dias'
+    alias vimdrill="NVIM_APPNAME=curso-vim/nvim nvim '+Curso /pratica/dias'"
+:::
 
 With the course already open, `Space p` goes to the practice, where the same list is.
 
@@ -150,11 +174,19 @@ It needs Neovim **0.13 or newer**, more recent than what the course requires. So
 
 ### Install the programs
 
-Besides what the course uses, you need a C compiler, tree-sitter and the language servers. With Homebrew, on macOS or Linux:
+Besides what the course uses, you need a C compiler, tree-sitter and the language servers.
+
+::: macos linux
+With Homebrew:
 
     brew bundle --file ~/.config/curso-vim/config/Brewfile
 
 Without Homebrew, with Node installed:
+:::
+
+::: windows
+With Node installed:
+:::
 
     npm install -g tree-sitter-cli typescript basedpyright vscode-langservers-extracted
 
@@ -164,7 +196,13 @@ Without Homebrew, with Node installed:
 
 After step 2, the configuration is already on your machine. This command opens it without touching the one you use today:
 
+::: macos linux
     NVIM_APPNAME=curso-vim/config nvim
+:::
+
+::: windows
+    $env:NVIM_APPNAME = "curso-vim/config"; nvim
+:::
 
 The first time, it downloads the plugins. If Neovim asks for confirmation, accept.
 
@@ -172,26 +210,44 @@ The first time, it downloads the plugins. If Neovim asks for confirmation, accep
 
 If you already have one, keep it under another name first:
 
+::: macos linux
     mv ~/.config/nvim ~/.config/nvim.old
+:::
+
+::: windows
+    Rename-Item "$env:LOCALAPPDATA\nvim" nvim.old
+:::
 
 Then copy the folder:
 
+::: macos linux
     cp -R ~/.config/curso-vim/config ~/.config/nvim
+:::
 
-From then on, `nvim` opens with it. The copy is yours: change whatever you like. The `README.md` in the folder explains each file and lists the shortcuts, and `Space ?` shows them all inside the editor.
+::: windows
+    Copy-Item -Recurse "$env:LOCALAPPDATA\curso-vim\config" "$env:LOCALAPPDATA\nvim"
+:::
 
-On Windows without WSL, the destination folder is `%LOCALAPPDATA%\nvim`.
+From then on, `nvim` opens with it in a new terminal. The copy is yours: change whatever you like. The `README.md` in the folder explains each file and lists the shortcuts, and `Space ?` shows them all inside the editor.
 
 ## Update or remove
 
-To update the course, on macOS, Linux and WSL:
+To update the course:
 
+::: macos linux
     git -C ~/.config/curso-vim pull
+:::
 
-On Windows without WSL:
-
+::: windows
     git -C "$env:LOCALAPPDATA\curso-vim" pull
+:::
 
-This does not change the copy in `~/.config/nvim`, if you made one.
+This does not change the copy of the configuration without the course, if you made one.
 
-To remove it, delete the `curso-vim` folder from `~/.config`, `~/.local/share`, `~/.local/state` and `~/.cache`. On Windows, it is only in `%LOCALAPPDATA%`.
+::: macos linux
+To remove it, delete the `curso-vim` folder from `~/.config`, `~/.local/share`, `~/.local/state` and `~/.cache`.
+:::
+
+::: windows
+To remove it, delete the `curso-vim` folder from `%LOCALAPPDATA%` and, if there is one, from `%TEMP%`.
+:::

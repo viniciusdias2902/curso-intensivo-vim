@@ -91,6 +91,11 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 
 /* texto corrido: manual e perguntas */
 .article h1 { margin-bottom: 24px; }
+/* O sistema da pessoa, no manual. */
+.systems { display: flex; gap: 4px; margin: 0 0 28px; border-bottom: 1px solid var(--line); }
+.systems button { padding: 10px 16px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--soft); font-weight: 500; }
+.systems button:hover { color: var(--ink); }
+.systems button[aria-pressed=true] { color: var(--ink); border-color: var(--accent); }
 .article h2 { margin: 60px 0 14px; }
 .article h3 { margin: 36px 0 10px; }
 .article p, .article ul { margin: 0 0 16px; max-width: 68ch; }

@@ -212,7 +212,15 @@ await Promise.all([
     // O manual é um site comum: rola com o teclado e o mouse, seleciona, copia e tem links por seção.
     const { page } = h, ctrl = process.platform === 'darwin' ? 'Meta+' : 'Control+'
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.goto(url + '#/neovim'); await page.locator('.manual').waitFor(); await h.shot()
+    // Cada pessoa vê só os passos do seu sistema, escolhido pelo que o navegador informa.
+    await page.goto(url + '#/neovim'); await page.locator('.manual').waitFor()
+    const os = name => page.locator('.systems button', { hasText: name }), article = () => page.locator('.article').innerText()
+    assert.equal(await page.locator('.systems [aria-pressed=true]').innerText(), { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }[process.platform])
+    await os('Windows').click(); assert.match(await article(), /winget install/); assert.doesNotMatch(await article(), /brew |sudo |~\/\.config|:::/); await h.shot('neovim-windows')
+    await page.reload(); await page.locator('.manual').waitFor(); assert.match(await article(), /winget install/, 'a escolha fica guardada')
+    await os('Linux').click(); assert.match(await article(), /pacman/); assert.doesNotMatch(await article(), /winget|LOCALAPPDATA|:::/)
+    // Pelo teclado, com os motions.
+    await os('Linux').focus(); await h.keys('2', 'h', 'Enter'); assert.match(await article(), /brew install/); assert.doesNotMatch(await article(), /winget|sudo|:::/); await h.shot()
     const clip = () => page.evaluate(() => navigator.clipboard.readText())
     const code = page.locator('.code', { hasText: 'git clone' }).first()
     await code.locator('button').click()

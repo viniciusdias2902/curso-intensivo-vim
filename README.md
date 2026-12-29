@@ -47,7 +47,7 @@ NVIM_APPNAME=curso-vim/nvim nvim
 
 Para abrir direto nos exercícios, sem o texto das lições, use `nvim '+Curso /pratica/dias'` com o mesmo `NVIM_APPNAME`. A pasta [`config`](config) é uma configuração de Neovim para o dia a dia, sem o curso.
 
-A configuração do curso é separada e não altera a sua. O [tutorial](https://vim.viniciusdias.tech/#/neovim) explica como instalar o Neovim no macOS, no Ubuntu, no Arch, no Fedora e no Windows, com ou sem WSL.
+A configuração do curso é separada e não altera a sua. O [tutorial](https://vim.viniciusdias.tech/#/neovim) explica como instalar o Neovim no macOS, no Ubuntu, no Arch, no Fedora e no Windows, com ou sem WSL. A página mostra só os passos do seu sistema e deixa escolher outro.
 
 ## O curso
 

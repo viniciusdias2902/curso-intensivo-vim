@@ -16,12 +16,13 @@ O curso usa uma configuração separada. A sua, se você já tiver uma, não é 
 
 Se já tem, confira a versão com `nvim --version` e pule para o passo 2.
 
-### macOS
-
+::: macos
 Com o Homebrew:
 
     brew install neovim git ripgrep fd
+:::
 
+::: linux
 ### Ubuntu, Debian e derivados
 
     sudo apt update
@@ -43,18 +44,12 @@ Em um processador ARM, troque `x86_64` por `arm64` nos três comandos.
 ### Fedora e derivados
 
     sudo dnf install neovim git ripgrep fd-find
+:::
 
-### Windows com WSL (recomendado)
+::: windows
+Há dois caminhos. O direto usa o PowerShell e é o que esta página mostra. O outro é o WSL, que roda um Linux dentro do Windows.
 
-O WSL roda um Linux dentro do Windows. É a opção recomendada porque a maioria das ferramentas e dos tutoriais de Neovim supõe um terminal Linux ou macOS.
-
-Abra o PowerShell como administrador, instale e reinicie o computador:
-
-    wsl --install
-
-Depois abra o Ubuntu pelo menu Iniciar, crie o usuário que ele pede e siga os passos de Ubuntu acima. O resto deste tutorial também é feito dentro dele.
-
-### Windows sem WSL
+### Direto no Windows
 
 No PowerShell:
 
@@ -65,36 +60,55 @@ No PowerShell:
 
 Feche e abra o terminal para ele encontrar os programas. Use o Windows Terminal, que mostra as cores corretamente. Se aparecer um erro sobre um arquivo `VCRUNTIME`, instale o Visual C++ Redistributable, da Microsoft.
 
+### Com o WSL
+
+Vale a pena se você pretende usar o Neovim no dia a dia, porque a maioria das ferramentas e dos tutoriais de Neovim supõe um terminal Linux ou macOS.
+
+Abra o PowerShell como administrador, instale e reinicie o computador:
+
+    wsl --install
+
+Depois abra o Ubuntu pelo menu Iniciar, crie o usuário que ele pede e escolha Linux no alto desta página. Daí em diante, todos os passos são os de Linux, dentro do Ubuntu.
+:::
+
 ## 2. Baixar o curso
 
-### macOS, Linux e WSL
-
+::: macos linux
     git clone --depth 1 \
       https://github.com/viniciusdias2902/curso-intensivo-vim \
       ~/.config/curso-vim
+:::
 
-### Windows sem WSL
-
+::: windows
     $url = "https://github.com/viniciusdias2902/curso-intensivo-vim"
     git clone --depth 1 $url "$env:LOCALAPPDATA\curso-vim"
+:::
 
 ## 3. Abrir
 
 A variável `NVIM_APPNAME` diz ao Neovim qual configuração usar.
 
-### macOS, Linux e WSL
-
+::: macos
     NVIM_APPNAME=curso-vim/nvim nvim
 
-Para abrir só com `curso`, acrescente esta linha ao `~/.zshrc` ou ao `~/.bashrc` e abra outro terminal:
+Para abrir só com `curso`, acrescente esta linha ao `~/.zshrc` e abra outro terminal:
 
     alias curso='NVIM_APPNAME=curso-vim/nvim nvim'
+:::
 
-### Windows sem WSL
+::: linux
+    NVIM_APPNAME=curso-vim/nvim nvim
 
+Para abrir só com `curso`, acrescente esta linha ao `~/.bashrc`, ou ao `~/.zshrc` se você usa o zsh, e abra outro terminal:
+
+    alias curso='NVIM_APPNAME=curso-vim/nvim nvim'
+:::
+
+::: windows
     $env:NVIM_APPNAME = "curso-vim/nvim"; nvim
 
 A variável vale até você fechar aquela janela do PowerShell.
+:::
 
 Na primeira vez, o curso baixa o snacks.nvim, então é preciso internet. Depois funciona sem ela. Use a janela do terminal grande, com pelo menos 110 colunas.
 
@@ -109,17 +123,27 @@ O curso abre em português se o seu sistema estiver em português e em inglês n
 
 O curso aceita a página em que deve começar. Este comando abre a lista de dias. Escolha um e os exercícios vêm em sequência, sem o texto:
 
+::: macos linux
     NVIM_APPNAME=curso-vim/nvim nvim '+Curso /pratica/dias'
+:::
+
+::: windows
+    $env:NVIM_APPNAME = "curso-vim/nvim"; nvim '+Curso /pratica/dias'
+:::
 
 Para ir direto a um dia, acrescente o número, como em `/pratica/dias/3`. Para os jogos contra o relógio, use `/pratica`.
 
-Se quiser um atalho, acrescente ao `~/.zshrc` ou ao `~/.bashrc`:
+::: macos
+Se quiser um atalho, acrescente ao `~/.zshrc`:
 
     alias treino="NVIM_APPNAME=curso-vim/nvim nvim '+Curso /pratica/dias'"
+:::
 
-No Windows sem WSL:
+::: linux
+Se quiser um atalho, acrescente ao `~/.bashrc`, ou ao `~/.zshrc` se você usa o zsh:
 
-    $env:NVIM_APPNAME = "curso-vim/nvim"; nvim '+Curso /pratica/dias'
+    alias treino="NVIM_APPNAME=curso-vim/nvim nvim '+Curso /pratica/dias'"
+:::
 
 Com o curso já aberto, `Espaço p` leva à prática, onde fica a mesma lista.
 
@@ -150,11 +174,19 @@ Ela pede o Neovim **0.13 ou mais novo**, mais recente do que o curso exige. Até
 
 ### Instalar os programas
 
-Além do que o curso usa, são precisos um compilador de C, o tree-sitter e os servidores de linguagem. Com o Homebrew, no macOS ou no Linux:
+Além do que o curso usa, são precisos um compilador de C, o tree-sitter e os servidores de linguagem.
+
+::: macos linux
+Com o Homebrew:
 
     brew bundle --file ~/.config/curso-vim/config/Brewfile
 
 Sem o Homebrew, com o Node instalado:
+:::
+
+::: windows
+Com o Node instalado:
+:::
 
     npm install -g tree-sitter-cli typescript basedpyright vscode-langservers-extracted
 
@@ -164,7 +196,13 @@ O `ruff`, que formata Python, é instalado à parte. O que faltar só desliga o 
 
 Depois do passo 2, a configuração já está na sua máquina. Este comando a abre sem mexer na que você usa hoje:
 
+::: macos linux
     NVIM_APPNAME=curso-vim/config nvim
+:::
+
+::: windows
+    $env:NVIM_APPNAME = "curso-vim/config"; nvim
+:::
 
 Na primeira vez ela baixa os plugins. Se o Neovim pedir confirmação, aceite.
 
@@ -172,26 +210,44 @@ Na primeira vez ela baixa os plugins. Se o Neovim pedir confirmação, aceite.
 
 Se você já tem uma, guarde-a antes com outro nome:
 
+::: macos linux
     mv ~/.config/nvim ~/.config/nvim.antigo
+:::
+
+::: windows
+    Rename-Item "$env:LOCALAPPDATA\nvim" nvim.antigo
+:::
 
 Depois copie a pasta:
 
+::: macos linux
     cp -R ~/.config/curso-vim/config ~/.config/nvim
+:::
 
-A partir daí, `nvim` abre com ela. A cópia é sua: mude o que quiser. O `README.md` da pasta explica cada arquivo e lista os atalhos, e `Espaço ?` mostra todos dentro do editor.
+::: windows
+    Copy-Item -Recurse "$env:LOCALAPPDATA\curso-vim\config" "$env:LOCALAPPDATA\nvim"
+:::
 
-No Windows sem WSL, a pasta de destino é `%LOCALAPPDATA%\nvim`.
+A partir daí, `nvim` abre com ela em um terminal novo. A cópia é sua: mude o que quiser. O `README.md` da pasta explica cada arquivo e lista os atalhos, e `Espaço ?` mostra todos dentro do editor.
 
 ## Atualizar ou remover
 
-Para atualizar o curso, no macOS, no Linux e no WSL:
+Para atualizar o curso:
 
+::: macos linux
     git -C ~/.config/curso-vim pull
+:::
 
-No Windows sem WSL:
-
+::: windows
     git -C "$env:LOCALAPPDATA\curso-vim" pull
+:::
 
-Isso não altera a cópia em `~/.config/nvim`, se você fez uma.
+Isso não altera a cópia da configuração sem o curso, se você fez uma.
 
-Para remover, apague a pasta `curso-vim` de `~/.config`, `~/.local/share`, `~/.local/state` e `~/.cache`. No Windows, ela fica só em `%LOCALAPPDATA%`.
+::: macos linux
+Para remover, apague a pasta `curso-vim` de `~/.config`, `~/.local/share`, `~/.local/state` e `~/.cache`.
+:::
+
+::: windows
+Para remover, apague a pasta `curso-vim` de `%LOCALAPPDATA%` e, se houver, a de `%TEMP%`.
+:::
