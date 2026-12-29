@@ -2054,7 +2054,7 @@
     {
      "id": "4-3-3",
      "title": "In a column",
-     "brief": "Comment all four lines at once: `Ctrl-v`, go down, `I`, write `// ` and `Esc`.",
+     "brief": "Comment all four lines at once: `Ctrl-v`, go down, `I`, write `// ` and `Esc`. On the screen, the other lines only change after `Esc`.",
      "lang": "js",
      "text": "open();\nread();\nclose();\nnotify();",
      "target": "// open();\n// read();\n// close();\n// notify();",
@@ -2064,7 +2064,7 @@
     {
      "id": "4-3-4",
      "title": "Change in a column",
-     "brief": "Change `var` to `let` on the three lines, with a block.",
+     "brief": "Change `var` to `let` on the three lines, with a block. On the screen, the other lines only change after `Esc`.",
      "lang": "js",
      "text": "var a = 1;\nvar b = 2;\nvar c = 3;",
      "target": "let a = 1;\nlet b = 2;\nlet c = 3;",

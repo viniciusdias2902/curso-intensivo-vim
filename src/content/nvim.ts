@@ -61,6 +61,8 @@ export const cheatEdits: [string, string][] = [
 ]
 
 export const exerciseEdits: Record<string, Partial<Exercise>> = {
+  '4-3-3': { brief: 'Comente as quatro linhas ao mesmo tempo: `Ctrl-v`, desça, `I`, escreva `// ` e `Esc`. As outras linhas só mudam na tela depois do `Esc`.' },
+  '4-3-4': { brief: 'Troque `var` por `let` nas três linhas, com um bloco. As outras linhas só mudam na tela depois do `Esc`.' },
   '5-2-5': { brief: 'Ponha aspas em volta de cada nome. Com `\\v` no começo, `(\\w+)` captura e `\\1` devolve.', hint: '`:%s/\\v(\\w+)/"\\1"/`.', sol: ':%s/\\v(\\w+)/"\\1"/<CR>' },
   '6-1-3': { hint: '`dd`, depois `:q!`. A janela continua aberta, com outro buffer.' },
   '6-2-1': { hint: '`Espaço e`, `gg`, `j` e `Enter` na pasta, `2j` e `Enter` no arquivo.', sol: '<Space>eggj<CR>2j<CR>' },

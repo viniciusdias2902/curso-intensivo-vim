@@ -2040,7 +2040,7 @@
     {
      "id": "4-3-3",
      "title": "Em coluna",
-     "brief": "Comente as quatro linhas ao mesmo tempo: `Ctrl-v`, desça, `I`, escreva `// ` e `Esc`.",
+     "brief": "Comente as quatro linhas ao mesmo tempo: `Ctrl-v`, desça, `I`, escreva `// ` e `Esc`. As outras linhas só mudam na tela depois do `Esc`.",
      "lang": "js",
      "text": "abrir();\nler();\nfechar();\navisar();",
      "target": "// abrir();\n// ler();\n// fechar();\n// avisar();",
@@ -2050,7 +2050,7 @@
     {
      "id": "4-3-4",
      "title": "Trocar em coluna",
-     "brief": "Troque `var` por `let` nas três linhas, com um bloco.",
+     "brief": "Troque `var` por `let` nas três linhas, com um bloco. As outras linhas só mudam na tela depois do `Esc`.",
      "lang": "js",
      "text": "var a = 1;\nvar b = 2;\nvar c = 3;",
      "target": "let a = 1;\nlet b = 2;\nlet c = 3;",

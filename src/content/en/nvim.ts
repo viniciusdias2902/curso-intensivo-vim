@@ -59,6 +59,8 @@ export const cheatEdits: [string, string][] = [
 ]
 
 export const exerciseEdits: Record<string, Partial<Exercise>> = {
+  '4-3-3': { brief: 'Comment all four lines at once: `Ctrl-v`, go down, `I`, write `// ` and `Esc`. On the screen, the other lines only change after `Esc`.' },
+  '4-3-4': { brief: 'Change `var` to `let` on the three lines, with a block. On the screen, the other lines only change after `Esc`.' },
   '5-2-5': { brief: 'Put quotes around each name. With `\\v` at the start, `(\\w+)` captures and `\\1` gives it back.', hint: '`:%s/\\v(\\w+)/"\\1"/`.', sol: ':%s/\\v(\\w+)/"\\1"/<CR>' },
   '6-1-3': { hint: '`dd`, then `:q!`. The window stays open, with another buffer.' },
   '6-2-1': { hint: '`Space e`, `gg`, `j` and `Enter` on the folder, `2j` and `Enter` on the file.', sol: '<Space>eggj<CR>2j<CR>' },
