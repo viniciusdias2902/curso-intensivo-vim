@@ -27,9 +27,15 @@ Uma exceção: `core/progress` usa `createStore`, do TanStack Store, que não de
 4. A `Session` publica um novo retrato em `app/ui`.
 5. Só os componentes cuja parte do retrato mudou são redesenhados.
 
-As outras páginas ficam fora disso: entrada (`#/inicio`), curso (`#/`), prática (`#/pratica`), exercícios por dia, cheatsheet, fichas, Neovim e perguntas. São HTML comum dentro de `components/Site.tsx`, sem `Session`, então mouse, rolagem e atalhos são os do navegador. O editor só aparece nas lições, nos jogos e no editor livre. `styles/theme.css` tem as duas paletas: a das páginas e a Modus Vivendi, usada só dentro das janelas do editor. Quem abre o endereço sem caminho cai na entrada. Os textos ficam em `src/content` (`neovim.md`, `cheatsheet.md`, `perguntas.md`). Os itens de `resources.ts` aparecem como "em breve" até terem um `href`.
+As outras páginas ficam fora disso: entrada (`#/inicio`), curso (`#/`), prática (`#/pratica`), exercícios por dia, cheatsheet, fichas, Neovim e perguntas. São HTML comum dentro de `components/Site.tsx`, sem `Session`, então mouse, rolagem e atalhos são os do navegador. O editor só aparece nas lições, nos jogos e no editor livre. As cores ficam em `styles/theme.css`, cada uma com o par claro e escuro. Quem abre o endereço sem caminho cai na entrada. Os textos ficam em `src/content` (`neovim.md`, `cheatsheet.md`, `perguntas.md`). Os itens de `resources.ts` aparecem como "em breve" até terem um `href`.
 
 O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
+
+## O tema
+
+O tema se chama Grafite. Cada cor de `src/styles/theme.css` usa `light-dark(claro, escuro)` e quem decide é o `color-scheme`: o do sistema ou, se a pessoa escolheu, o do atributo `data-theme`. `src/app/theme.ts` guarda a escolha e um script no `index.html` a aplica antes de a página aparecer.
+
+No Neovim, as mesmas cores estão em `lua/grafite.lua`, com uma cópia em `nvim/` e outra em `config/`. `test/unit/theme.test.ts` confere se as três fontes batem e se o texto tem contraste de 4,5:1 nos dois temas.
 
 ## O cheatsheet
 
@@ -68,6 +74,7 @@ A pasta `nvim/` é uma configuração completa do Neovim, aberta com `NVIM_APPNA
 | `lua/curso/project.lua` | Pasta temporária com os arquivos, snacks.nvim e `gd`. |
 | `lua/curso/solution.lua` | A comparação entre a solução da pessoa e a de referência. É a versão em Lua de `src/core/solution.ts`: mude as duas juntas. |
 | `lua/curso/tasks.lua` | As conferências dos exercícios com arquivos. Também existem no site: ao mudar as `tasks` de um exercício, mude aqui também. |
+| `lua/grafite.lua`, `lua/curso/theme.lua` | O tema, as cores próprias do curso e a escolha da pessoa. O Modus Vivendi é opcional e fica em `colors/`. |
 | `lua/curso/screen.lua`, `text.lua`, `statusline.lua`, `leader.lua` | Janelas, texto com estilo, barra e menu do Espaço. |
 
 Os jogos sorteiam as rodadas no site. No Neovim, cada um usa 40 rodadas já sorteadas pelo script.

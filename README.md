@@ -26,6 +26,10 @@ Cada exercício mostra quantas teclas você usou e quantas a solução de refer�
 
 O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam neles. Dentro do curso, o mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo. As outras páginas do site são comuns e aceitam mouse sempre.
 
+O tema claro ou escuro segue o sistema. O botão no alto da página ou `Espaço c`, dentro do curso, trocam e guardam a escolha.
+
+![Página de entrada no tema claro](docs/imagens/entrada-clara.png)
+
 ## No seu Neovim
 
 O curso também roda dentro do Neovim, com as mesmas lições, exercícios e jogos, em arquivos reais e com o snacks explorer. Precisa do Neovim 0.10 ou mais novo, do git, do ripgrep e do fd:
@@ -114,7 +118,7 @@ O progresso fica no `localStorage` do navegador ou, na versão para Neovim, em u
 ## Créditos
 
 - Editor: [CodeMirror 6](https://codemirror.net) com [codemirror-vim](https://github.com/replit/codemirror-vim).
-- Cores do editor: [Modus Vivendi](https://github.com/protesilaos/modus-themes), de Protesilaos Stavrou.
+- Tema Modus Vivendi, opcional na versão para Neovim: [modus-themes](https://github.com/protesilaos/modus-themes), de Protesilaos Stavrou.
 - Fonte: [Fira Code](https://github.com/tonsky/FiraCode) na versão da [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts), licença OFL, no editor. [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), licença OFL, no resto do site.
 - Teclas do explorador: [snacks.nvim](https://github.com/folke/snacks.nvim).
 

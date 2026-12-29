@@ -17,18 +17,25 @@ colors:
   picked: "#4b5880"
   cut: "#6b3f4c"
   new: "#365a4b"
-  bg-main: "#000000"
-  bg-dim: "#1e1e1e"
-  fg-main: "#ffffff"
-  fg-dim: "#989898"
-  fg-alt: "#c6daff"
-  border: "#646464"
-  blue: "#2fafff"
-  cyan-cooler: "#6ae4b9"
-  yellow-faint: "#d2b580"
-  blue-faint: "#82b0ec"
-  bg-added-faint: "#002910"
-  bg-removed-faint: "#380a0f"
+  bg-main: "#10141b"
+  bg-dim: "#171c25"
+  bg-popup: "#1b212c"
+  fg-main: "#e4e7ef"
+  fg-dim: "#8f99ac"
+  fg-alt: "#c3cdea"
+  border: "#343f50"
+  blue: "#a9b4dc"
+  teal: "#8ccfc4"
+  bg-added: "#17302a"
+  bg-removed: "#3a2028"
+  ground-light: "#eff1f6"
+  key-light: "#e0e4ed"
+  card-light: "#ffffff"
+  ink-light: "#1b2230"
+  soft-light: "#4d586c"
+  accent-light: "#46538c"
+  bg-main-light: "#fbfcfe"
+  fg-main-light: "#1b2230"
 typography:
   display:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
@@ -142,13 +149,13 @@ components:
 
 Um comando de Vim é uma ação, um alcance e um alvo. A interface desenha isso com três peças: a tecla é o que se aperta, a linha é a ligação entre as teclas e a ficha é o resultado. O mapa da página inicial usa as três juntas. As outras páginas usam as mesmas peças em listas, grades e fichas de estudo.
 
-Há dois ambientes. As páginas comuns e a moldura do editor (barra de cima e enunciado) usam grafite azulado, um destaque lavanda e Hanken Grotesk. As janelas do editor e o texto da lição usam o tema Modus Vivendi, com fundo preto e Fira Code, para ficarem iguais ao Neovim. O painel com o resultado esperado também usa as cores do Modus Vivendi.
+O tema se chama Grafite e tem versão clara e escura. As páginas, a moldura do editor e as janelas do editor usam a mesma família de cores. O que separa os ambientes é a fonte e o tom: páginas e enunciado em Hanken Grotesk, sobre o fundo da página, e editor e texto da lição em Fira Code, sobre um fundo mais escuro no tema escuro e mais claro no tema claro. A versão para Neovim usa os mesmos valores.
 
-O visual é discreto: tema escuro, contraste alto no texto e nenhuma cor quente e saturada em área grande. As páginas comuns não imitam um terminal.
+O visual é discreto: contraste alto no texto e nenhuma cor quente e saturada em área grande. As páginas comuns não imitam um terminal.
 
 **Key Characteristics:**
 
-- Fundo grafite e superfícies em tons próximos, sem gradiente decorativo.
+- Fundo grafite, ou cinza azulado claro, e superfícies em tons próximos, sem gradiente decorativo.
 - Um só destaque, a lavanda, para ação, escolha, caminho e progresso.
 - Fira Code apenas em teclas, comandos e código.
 - Os exemplos mostram o texto antes e depois do comando.
@@ -156,7 +163,7 @@ O visual é discreto: tema escuro, contraste alto no texto e nenhuma cor quente 
 
 ## Colors
 
-Tons frios e pouco saturados nas páginas. No editor, as cores e os papéis vêm do Modus Vivendi. Os valores ficam em `src/styles/theme.css`.
+Tons frios e pouco saturados. Os valores ficam em `src/styles/theme.css`, cada um com o par claro e escuro. As descrições abaixo citam os do tema escuro e a tabela no fim desta seção traz os dois.
 
 ### Primary
 
@@ -179,19 +186,42 @@ Tons frios e pouco saturados nas páginas. No editor, as cores e os papéis vêm
 - **Base** (`base`, #0c0f14): lateral de baixo das teclas.
 - **Texto** (`ink`, #e4e7ef) e **texto de apoio** (`soft`, #b0b8c7): títulos e conteúdo no primeiro, descrições e contagens no segundo. Os dois passam de 4,5:1 em todas as superfícies acima.
 
-### Editor (Modus Vivendi)
+### Editor
 
-- **Fundo e texto** (`bg-main`, #000000, e `fg-main`, #ffffff): janelas do editor e da lição.
-- **Fundo secundário** (`bg-dim`, #1e1e1e): numeração de linhas, código na lição e painel do resultado esperado.
-- **Texto secundário** (`fg-dim`, #989898) e **código na lição** (`fg-alt`, #c6daff).
-- **Divisória** (`border`, #646464): entre janelas.
-- **Modo** (`blue`, #2fafff no Normal): bloco na linha de status da janela ativa. A cor muda em Insert, Replace, Visual e linha de comando, sempre com o nome do modo escrito.
-- **Comando na lição** (`cyan-cooler`, #6ae4b9). Os subtítulos usam `yellow-faint` (#d2b580) e `blue-faint` (#82b0ec).
-- **Diferença** (`bg-added-faint`, #002910, e `bg-removed-faint`, #380a0f): linhas do resultado esperado e linhas que ainda não estão certas.
+- **Fundo e texto** (`bg-main`, #10141b, e `fg-main`, #e4e7ef): janelas do editor e da lição.
+- **Fundo secundário** (`bg-dim`, #171c25): numeração de linhas, código na lição e painel do resultado esperado.
+- **Texto secundário** (`fg-dim`) e **subtítulos e código na lição** (`fg-alt`).
+- **Comando na lição** (`teal`, #8ccfc4).
+- **Modo:** bloco na linha de status da janela ativa. Lavanda no Normal, verde no Insert, vermelho no Replace, roxo no Visual e amarelo na linha de comando, sempre com o nome do modo escrito.
+- **Diferença** (`bg-added` e `bg-removed`): linhas do resultado esperado e linhas que ainda não estão certas.
+- **Código:** `keyword` violeta, `string` verde, `constant` areia, `fnname` azul, `property` e `type` em tons de turquesa.
+
+### Claro e escuro
+
+| Cor | Claro | Escuro |
+| --- | --- | --- |
+| `ground` | #eff1f6 | #161b23 |
+| `key` | #e0e4ed | #222a35 |
+| `key-up` | #d5dbe7 | #2b3543 |
+| `card` | #ffffff | #2a3341 |
+| `line` | #d2d8e3 | #313c4b |
+| `ink` | #1b2230 | #e4e7ef |
+| `soft` | #4d586c | #b0b8c7 |
+| `accent` | #46538c | #a9b4dc |
+| `accent-ink` | #ffffff | #12161e |
+| `picked` | #c2cdf0 | #4b5880 |
+| `cut` | #f3cfd4 | #6b3f4c |
+| `new` | #c4e5d1 | #365a4b |
+| `bg-main` | #fbfcfe | #10141b |
+| `bg-dim` | #eef1f6 | #171c25 |
+| `fg-main` | #1b2230 | #e4e7ef |
+| `fg-dim` | #5b6579 | #8f99ac |
+| `fg-alt` | #35436f | #c3cdea |
+| `teal` | #0f665c | #8ccfc4 |
 
 ### Named Rules
 
-**Regra dos dois ambientes.** As cores do grafite valem nas páginas e na moldura. As do Modus Vivendi valem do texto da lição para dentro. O painel do resultado esperado é a fronteira: fundo e código do Modus Vivendi, com o título na fonte e na cor de apoio das páginas.
+**Regra do par.** Toda cor nova entra com o valor claro e o escuro, em `theme.css` e, se valer no editor, em `grafite.lua`. O texto precisa de 4,5:1 nos dois.
 
 **Regra do destaque único.** A lavanda é a única cor de ação e de escolha nas páginas. `cut` e `new` só marcam diferença de texto ou de solução.
 
@@ -308,13 +338,13 @@ O enunciado fica acima do editor, em grafite. As tarefas têm caixas de 12px que
 - **Acompanhe** a cor com outro sinal: legenda, contagem, ícone, contorno ou `aria-pressed`.
 - **Mantenha** o texto em 4,5:1 ou mais e o contorno de foco de 2px.
 - **Desligue** animações e transições das páginas com `prefers-reduced-motion`.
-- **Siga** os nomes e papéis do Modus Vivendi em qualquer cor nova dentro do editor.
+- **Confira** cada mudança nos dois temas.
 
 ### Don't:
 
 - **Não use** cor quente e saturada em área grande.
 - **Não use** #56657a em texto.
 - **Não use** Fira Code em navegação, título de página ou texto corrido das páginas comuns.
-- **Não use** fundo preto ou aparência de terminal nas páginas comuns.
+- **Não use** aparência de terminal nas páginas comuns.
 - **Não ponha** lateral de tecla em fichas, campos ou botões de ação.
 - **Não crie** uma segunda cor de destaque para as páginas.
