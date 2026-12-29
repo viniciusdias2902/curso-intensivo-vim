@@ -20,9 +20,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
+      - run: IDIOMA=en npm run test:unit
       - name: Conferir o conteúdo da versão para Neovim
         run: npm run nvim:dados -- --conferir
-      - name: Imprimir o handbook em cada tema
+      - name: Imprimir o curso em cada tema e idioma
         run: npm run livro
       - run: npm run build
       - name: Conferir a configuração do Caddy
@@ -58,6 +59,7 @@ jobs:
         include:
           - { os: ubuntu-latest, versao: v0.10.4 }
           - { os: ubuntu-latest, versao: stable }
+          - { os: ubuntu-latest, versao: stable, idioma: en }
           - { os: windows-latest, versao: stable }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -85,16 +87,18 @@ jobs:
           fi
       - run: nvim --version
       - uses: actions/setup-node@v7
-        if: matrix.versao == 'stable' && runner.os == 'Linux'
+        if: matrix.versao == 'stable' && runner.os == 'Linux' && !matrix.idioma
         with:
           node-version: 24
           cache: npm
       - name: Conferir os efeitos do cheatsheet
-        if: matrix.versao == 'stable' && runner.os == 'Linux'
+        if: matrix.versao == 'stable' && runner.os == 'Linux' && !matrix.idioma
         run: npm ci && npm run efeitos -- --conferir
       - run: nvim --clean -l test/nvim/exercises.lua
+        env:
+          CURSO_IDIOMA: ${{ matrix.idioma || 'pt' }}
         timeout-minutes: 10
       - name: Conferir a configuração sem o curso
-        if: matrix.versao == 'stable' && runner.os == 'Linux'
+        if: matrix.versao == 'stable' && runner.os == 'Linux' && !matrix.idioma
         run: nvim --clean -l test/nvim/config.lua
         timeout-minutes: 5

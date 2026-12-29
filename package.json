@@ -42,7 +42,7 @@
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
-  "description": "Curso intensivo e interativo de Vim em português, com jogos para praticar",
+  "description": "Curso intensivo e interativo de Vim em português e inglês, com jogos para praticar",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"

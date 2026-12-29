@@ -2,6 +2,8 @@
 
 # Curso intensivo de Vim
 
+**In English:** [Vim Crash Course](https://vim.viniciusdias.tech) is an interactive course with lessons, exercises and games, in a Vim editor that runs in the browser. The site follows the language of your system and has a button to change it. There is also a [PDF](https://vim.viniciusdias.tech/#/pdf) and a version that runs inside Neovim.
+
 [![Testes](https://github.com/viniciusdias2902/curso-intensivo-vim/actions/workflows/ci.yml/badge.svg)](https://github.com/viniciusdias2902/curso-intensivo-vim/actions/workflows/ci.yml)
 [![Versão](https://img.shields.io/github/v/release/viniciusdias2902/curso-intensivo-vim?label=vers%C3%A3o)](https://github.com/viniciusdias2902/curso-intensivo-vim/releases)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
@@ -28,7 +30,9 @@ O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `
 
 O tema padrão é o Modus Vivendi, ou o Modus Operandi se o sistema estiver no modo claro. O botão no alto da página ou `Espaço c`, dentro do curso, abrem a lista com 18 temas: Monokai, Dracula, Gruvbox, Solarized, Nord, One, Tokyo Night, Catppuccin, Rosé Pine e o Grafite, feito para este curso. `:colorscheme dracula` também funciona.
 
-O curso também existe como um [handbook em PDF](https://vim.viniciusdias.tech/#/handbook), para baixar em qualquer um dos temas.
+O curso também existe em [PDF](https://vim.viniciusdias.tech/#/pdf), em português e em inglês, para baixar em qualquer um dos temas.
+
+O site, os exercícios e a versão para Neovim estão em português e em inglês. O idioma inicial é o do sistema. O botão no alto da página ou `Espaço o`, dentro do curso, trocam.
 
 ![Menu de temas aberto, com o Dracula aplicado à página](docs/imagens/temas.png)
 
@@ -103,7 +107,7 @@ npm run test:unit      # testes do motor
 npm run test:browser   # digita todos os exercícios no Google Chrome
 npm run test:nvim      # digita todos os exercícios no Neovim
 npm run nvim:dados     # atualiza o conteúdo da versão para Neovim
-npm run livro          # imprime o handbook em PDF, em public/livro (precisa do Google Chrome)
+npm run livro          # imprime o curso em PDF, nos dois idiomas, em public/livro (precisa do Google Chrome)
 npm run efeitos        # refaz o antes e depois do cheatsheet (precisa do Neovim)
 node scripts/images.mjs # refaz as imagens deste README (precisa do ffmpeg)
 ```

@@ -31,11 +31,19 @@ As outras páginas ficam fora disso: entrada (`#/inicio`), curso (`#/`), prátic
 
 O CodeMirror cuida do próprio HTML. O React cria os elementos vazios das janelas uma vez e não mexe no interior deles.
 
-## O handbook
+## Os idiomas
 
-`npm run livro` abre a página `#/handbook/folha` no Chrome e a imprime em PDF, uma vez por tema, em `public/livro`. Para gerar só alguns, passe os ids: `npm run livro -- dracula nord`. Os PDFs não entram no repositório: o CI os gera antes do build. Em desenvolvimento, os links de `#/handbook` só funcionam depois desse comando.
+O português é a versão de referência. `src/core/lang.ts` escolhe o idioma uma vez, ao carregar: a escolha guardada ou, sem ela, o idioma do navegador. Trocar recarrega a página. Os textos curtos da tela usam `tr('português', 'inglês')` no próprio lugar. Os conteúdos longos têm uma versão em `src/content/en`, com os mesmos nomes de arquivo.
 
-O texto é o das lições. `src/content/livro.ts` guarda o que muda no papel e quais comandos do cheatsheet aparecem em cada capítulo. Se uma lição mudar e um trecho a trocar não existir mais, um teste falha. O script imprime duas vezes: a primeira descobre a página de cada capítulo e a segunda sai com o sumário preenchido.
+O progresso é um só para os dois idiomas, porque a chave é o id do exercício. Por isso as duas versões precisam ter os mesmos exercícios, na mesma ordem. `test/unit/idiomas.test.ts` confere isso e as seções de cada lição. Fora do navegador, `IDIOMA=en` escolhe o inglês. No Neovim, `lua/curso/lang.lua` faz esse papel e `CURSO_IDIOMA=en` serve para testar.
+
+## O PDF
+
+`npm run livro` abre a página `#/pdf/folha` no Chrome e a imprime em PDF, uma vez por tema e por idioma, em `public/livro`. Para gerar só alguns, passe os ids: `npm run livro -- dracula nord`. Os PDFs não entram no repositório: o CI os gera antes do build. Em desenvolvimento, os links de `#/pdf` só funcionam depois desse comando.
+
+O texto é o das lições. `src/content/livro.ts` guarda o que muda no papel e quais comandos do cheatsheet aparecem em cada capítulo, cada um logo depois do trecho que o apresenta. Se uma lição mudar e um trecho a trocar não existir mais, um teste falha. O script imprime duas vezes: a primeira descobre a página de cada capítulo e a segunda sai com o sumário preenchido.
+
+As quebras de página não ficam por conta do Chrome. `scripts/paginas.mjs` mede os blocos e escolhe onde cada página termina, sem partir tabela, exemplo ou exercício, sem deixar um título sozinho no pé e evitando páginas quase vazias no fim de uma parte.
 
 ## Os temas
 
@@ -73,12 +81,13 @@ O id de um exercício vem da posição (`4-1-3`) e é a chave do progresso salvo
 
 ## A versão para Neovim
 
-A pasta `nvim/` é uma configuração completa do Neovim, aberta com `NVIM_APPNAME`. O conteúdo não é escrito duas vezes: `npm run nvim:dados` gera `nvim/dados.json` a partir das lições, dos exercícios e dos jogos do site. Rode depois de mudar qualquer um deles. O CI recusa o arquivo desatualizado.
+A pasta `nvim/` é uma configuração completa do Neovim, aberta com `NVIM_APPNAME`. O conteúdo não é escrito duas vezes: `npm run nvim:dados` gera `nvim/dados.json` e `nvim/dados-en.json` a partir das lições, dos exercícios e dos jogos do site. Rode depois de mudar qualquer um deles. O CI recusa o arquivo desatualizado.
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `src/content/nvim.ts` | O que difere do site: trechos das lições, dicas e soluções. |
+| `src/content/nvim.ts`, `src/content/en/nvim.ts` | O que difere do site: trechos das lições, dicas e soluções. |
 | `lua/curso/init.lua` | Liga as partes: opções, eventos, teclado e mouse. |
+| `lua/curso/lang.lua` | O idioma: a escolha guardada ou o do sistema, e `tr` para os textos da tela. |
 | `lua/curso/pages.lua` | As páginas, como em `src/pages`. |
 | `lua/curso/activity.lua`, `round.lua` | Exercícios em sequência, rodadas contra o relógio e um exercício em jogo. |
 | `lua/curso/project.lua` | Pasta temporária com os arquivos, snacks.nvim e `gd`. |
@@ -98,7 +107,7 @@ A pasta `config/` é uma configuração comum de Neovim, para quem terminou o cu
 ## Testes
 
 - `test/unit`: funções puras, sistema de arquivos e geradores dos jogos (Vitest).
-- `test/browser/exercises.mjs`: digita a solução de cada exercício e jogo no Chrome. Aceita um filtro: `node test/browser/exercises.mjs 4-1`.
+- `test/browser/exercises.mjs`: digita a solução de cada exercício e jogo no Chrome. Aceita um filtro: `node test/browser/exercises.mjs 4-1`. Com `IDIOMA=en`, testa os exercícios em inglês.
 - `test/browser/interface.mjs`: comportamento do site. Grava capturas em `test/shots`.
 - `test/nvim/exercises.lua`: digita a solução de cada exercício e jogo em um Neovim de verdade. Aceita um filtro: `npm run test:nvim -- 4-1`.
 
