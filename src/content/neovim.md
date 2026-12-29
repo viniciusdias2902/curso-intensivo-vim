@@ -116,6 +116,17 @@ No Windows sem WSL:
 
 Com o curso já aberto, `Espaço p` leva à prática, onde fica a mesma lista.
 
+## Tema claro ou escuro
+
+O curso usa o mesmo tema do site e segue o fundo do terminal. `Espaço c` alterna entre claro e escuro e a escolha fica guardada. Com `:Curso tema` você também escolhe pelo nome:
+
+    :Curso tema claro
+    :Curso tema escuro
+    :Curso tema modus
+    :Curso tema auto
+
+O `modus` é o Modus Vivendi, de fundo preto. O `auto` volta a seguir o terminal na próxima vez que o curso abrir.
+
 ## O que muda em relação ao site
 
 - O progresso fica na sua máquina, separado do progresso do site.

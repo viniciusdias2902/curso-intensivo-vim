@@ -1,7 +1,7 @@
--- Modus Vivendi, de Protesilaos Stavrou, com o que o curso usa.
+-- Modus Vivendi, de Protesilaos Stavrou, para quem prefere: :Curso tema modus
 vim.cmd('highlight clear')
 vim.o.background = 'dark'
-vim.g.colors_name = 'curso'
+vim.g.colors_name = 'modus_vivendi'
 
 --- A cor mais próxima entre as 256, para terminais sem cor de 24 bits.
 local function cterm(hex)

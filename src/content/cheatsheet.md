@@ -113,6 +113,7 @@ Resumo dos comandos do curso. Esta página é um buffer: para achar um comando, 
 | `Espaço` | menu
 | `Ctrl-w h` `Ctrl-w l` | troca de janela
 | `:set mouse=a` | religa o mouse. `:set mouse=` desliga
+| `Espaço c` | alterna entre o tema claro e o escuro
 | `:set nornu` | números absolutos. `:set rnu` volta aos relativos
 
 => /pratica Praticar

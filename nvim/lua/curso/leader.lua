@@ -23,6 +23,7 @@ local menu = {
   { key = 'n', label = 'próximo exercício', run = act('next') },
   { key = 'b', label = 'exercício anterior', run = act('prev') },
   { key = 't', label = 'texto da lição', run = function(c) c.toggle_text() end },
+  { key = 'c', label = 'tema claro ou escuro', run = function() require('curso.theme').toggle() end },
   { key = 'p', label = 'prática', run = function(c) c.go('/pratica') end },
   { key = 'i', label = 'índice', run = function(c) c.go('/') end },
   { key = '?', label = 'cheatsheet', run = function(c) c.go('/cola') end },

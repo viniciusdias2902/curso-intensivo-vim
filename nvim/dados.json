@@ -8409,6 +8409,7 @@
    "  Espaço q           sai do curso",
    "  Ctrl-w h Ctrl-w l  troca de janela",
    "  :set mouse=a       religa o mouse. :set mouse= desliga",
+   "  Espaço c           alterna entre o tema claro e o escuro",
    "  :set nornu         números absolutos. :set rnu volta aos",
    "                     relativos",
    "",
@@ -8536,10 +8537,11 @@
    [121,2,19,"p-key"],
    [122,2,14,"p-key"],
    [122,37,48,"p-key"],
-   [123,2,12,"p-key"],
-   [123,41,49,"p-key"],
-   [126,0,4,"p-arrow"],
+   [123,2,11,"p-key"],
+   [124,2,12,"p-key"],
+   [124,41,49,"p-key"],
    [127,0,4,"p-arrow"],
+   [128,0,4,"p-arrow"],
    [0,0,10,"p-h1"],
    [6,0,5,"p-h2"],
    [24,0,10,"p-h2"],
@@ -8551,16 +8553,16 @@
    [80,0,10,"p-h2"],
    [89,0,21,"p-h2"],
    [116,0,10,"p-h2"],
-   [126,0,12,"p-link"],
-   [127,0,21,"p-link"]
+   [127,0,12,"p-link"],
+   [128,0,21,"p-link"]
   ],
   "links": [
    [
-    127,
+    128,
     "/pratica"
    ],
    [
-    128,
+    129,
     "/"
    ]
   ]

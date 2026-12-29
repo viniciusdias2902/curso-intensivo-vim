@@ -18,7 +18,7 @@ local function options()
   vim.opt.shortmess:append('IcsW')
   vim.g.loaded_netrw, vim.g.loaded_netrwPlugin = 1, 1
   vim.o.statusline = "%!v:lua.require'curso.statusline'()"
-  vim.cmd.colorscheme('curso')
+  require('curso.theme').setup()
 end
 
 -- ── Tela ────────────────────────────────────────────────────────────────────
@@ -229,10 +229,14 @@ function M.setup()
   screen.setup()
   keys()
   api.nvim_create_user_command('Curso', function(o)
+    local theme = o.args:match('^tema%s*(.*)$')
+    if theme then return require('curso.theme').set(theme) end
     local path = o.args ~= '' and o.args or '/'
     -- nvim '+Curso /pratica/dias' chega aqui antes de o curso abrir.
     if vim.g.curso_ready then M.go(path) else M.first = path end
-  end, { nargs = '?', desc = 'Abre uma página do curso' })
+  end, { nargs = '?', desc = 'Abre uma página do curso ou muda o tema', complete = function(_, line)
+    return vim.tbl_filter(function(s) return vim.startswith('Curso ' .. s, line) end, { 'tema auto', 'tema claro', 'tema escuro', 'tema modus' })
+  end })
   api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     vim.fn.chdir((function() local d = vim.fn.stdpath('data'); vim.fn.mkdir(d, 'p'); return d end)())
     local ok, why = require('curso.project').install()
