@@ -1,5 +1,6 @@
 --- Um projeto de exercício: arquivos de verdade em uma pasta temporária, com o explorador e as buscas do snacks.
 local screen = require('curso.screen')
+local tr = require('curso.lang').tr
 local M = {}
 local api = vim.api
 
@@ -92,13 +93,13 @@ local VERSION = 'v2.32.0'
 --- Baixa o snacks.nvim na primeira vez. Sem ele ou sem o ripgrep e o fd, o curso funciona, menos o explorador e as buscas.
 function M.install()
   local function has(cmd) return vim.fn.executable(cmd) == 1 end
-  if not has('rg') then return false, 'o ripgrep (comando rg) não está instalado' end
+  if not has('rg') then return false, tr('o ripgrep (comando rg) não está instalado', 'ripgrep (the rg command) is not installed') end
   -- No Debian e no Ubuntu o comando se chama fdfind.
-  if not has('fd') and not has('fdfind') then return false, 'o fd não está instalado' end
+  if not has('fd') and not has('fdfind') then return false, tr('o fd não está instalado', 'fd is not installed') end
   local dir = vim.fs.joinpath(vim.fn.stdpath('data'), 'snacks.nvim-' .. VERSION)
   if vim.fn.isdirectory(dir) == 0 then
-    if vim.fn.executable('git') == 0 then return false, 'o git não está instalado' end
-    api.nvim_echo({ { 'Primeira vez: baixando o snacks.nvim, o explorador usado no curso...' } }, false, {})
+    if vim.fn.executable('git') == 0 then return false, tr('o git não está instalado', 'git is not installed') end
+    api.nvim_echo({ { tr('Primeira vez: baixando o snacks.nvim, o explorador usado no curso...', 'First time: downloading snacks.nvim, the explorer used in the course...') } }, false, {})
     vim.cmd.redraw()
     local part = dir .. '.parcial'
     vim.fn.delete(part, 'rf')
@@ -107,7 +108,7 @@ function M.install()
       'https://github.com/folke/snacks.nvim', part }, { text = true, timeout = 60000 }):wait()
     if r.code ~= 0 then
       vim.fn.delete(part, 'rf')
-      return false, vim.trim(r.stderr or '') ~= '' and vim.trim(r.stderr) or 'o git não respondeu'
+      return false, vim.trim(r.stderr or '') ~= '' and vim.trim(r.stderr) or tr('o git não respondeu', 'git did not answer')
     end
     assert(vim.uv.fs_rename(part, dir))
     api.nvim_echo({ { '' } }, false, {})
@@ -145,7 +146,7 @@ function M.close_pickers()
 end
 
 local function need()
-  if not M.ready then vim.notify('Não funciona: ' .. (M.missing or 'falta o snacks.nvim') .. '. Resolva e abra o curso de novo.', vim.log.levels.WARN) end
+  if not M.ready then vim.notify(tr('Não funciona: ', 'Not working: ') .. (M.missing or tr('falta o snacks.nvim', 'snacks.nvim is missing')) .. tr('. Resolva e abra o curso de novo.', '. Fix it and open the course again.'), vim.log.levels.WARN) end
   return M.ready
 end
 
@@ -207,7 +208,7 @@ function M.definition(p)
       end
     end
   end
-  vim.notify(('Não achei a definição de "%s"'):format(name), vim.log.levels.WARN)
+  vim.notify((tr('Não achei a definição de "%s"', 'Could not find the definition of "%s"')):format(name), vim.log.levels.WARN)
 end
 
 return M

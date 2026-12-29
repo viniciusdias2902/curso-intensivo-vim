@@ -1,6 +1,7 @@
 --- Liga as partes: páginas, janelas, exercício, teclado e mouse.
 local screen, text = require('curso.screen'), require('curso.text')
-local api = vim.api
+local lang, api = require('curso.lang'), vim.api
+local tr = lang.tr
 local M = { activity = nil, path = nil }
 
 local function options()
@@ -124,6 +125,14 @@ function M.settle()
   end
 end
 
+--- Troca o idioma e refaz a página. O exercício aberto recomeça.
+function M.set_lang(name)
+  if not lang.set(name) then return end
+  local at = M.activity and M.activity.at
+  M.go(M.path or '/')
+  if at and M.activity and M.activity.at and M.activity.list[at] and at ~= M.activity.at then M.activity:open(at) end
+end
+
 -- ── Mouse e setas ───────────────────────────────────────────────────────────
 
 local own = false
@@ -131,7 +140,7 @@ local own = false
 function M.mouse(page)
   local on = M.mouse_choice
   if on == nil then
-    if page.no_mouse then M.no_mouse = true elseif page.activity and page.name:match('^lição 1%.[12]$') then M.no_mouse = false end
+    if page.no_mouse then M.no_mouse = true elseif page.mouse then M.no_mouse = false end
     on = not M.no_mouse
   end
   own = true
@@ -143,7 +152,7 @@ local function arrows()
   for key, hjkl in pairs { Left = 'h', Down = 'j', Up = 'k', Right = 'l' } do
     vim.keymap.set({ 'n', 'x' }, '<' .. key .. '>', function()
       if vim.o.mouse ~= '' then return hjkl end
-      vim.schedule(function() vim.notify(('As setas estão desligadas: use %s. Para religar, :set mouse=a'):format(hjkl)) end)
+      vim.schedule(function() vim.notify((tr('As setas estão desligadas: use %s. Para religar, :set mouse=a', 'The arrow keys are off: use %s. To turn them back on, :set mouse=a')):format(hjkl)) end)
       return '<Ignore>'
     end, { expr = true })
   end
@@ -212,7 +221,7 @@ local function keys()
   vim.keymap.set({ 'n', 'x' }, '<Space>', function() require('curso.leader')(M) end, { nowait = true })
   vim.keymap.set('n', '<C-6>', '<C-^>')
   vim.keymap.set('n', 'gd', function()
-    if project() then require('curso.project').definition(project()) else vim.notify('Só vale em exercícios com arquivos', vim.log.levels.WARN) end
+    if project() then require('curso.project').definition(project()) else vim.notify(tr('Só vale em exercícios com arquivos', 'Only works in exercises with files'), vim.log.levels.WARN) end
   end)
   local function follow()
     local link = M.links[api.nvim_win_get_cursor(0)[1]]
@@ -231,12 +240,14 @@ function M.setup()
   api.nvim_create_user_command('Curso', function(o)
     local theme = o.args:match('^tema%s*(.*)$')
     if theme then return require('curso.theme').set(theme) end
+    local language = o.args:match('^idioma%s*(.*)$')
+    if language then return M.set_lang(language) end
     local path = o.args ~= '' and o.args or '/'
     -- nvim '+Curso /pratica/dias' chega aqui antes de o curso abrir.
     if vim.g.curso_ready then M.go(path) else M.first = path end
-  end, { nargs = '?', desc = 'Abre uma página do curso ou muda o tema', complete = function(_, line)
+  end, { nargs = '?', desc = tr('Abre uma página do curso ou muda o tema e o idioma', 'Opens a page of the course or changes the theme and language'), complete = function(_, line)
     return vim.tbl_filter(function(s) return vim.startswith('Curso ' .. s, line) end,
-      vim.tbl_map(function(n) return 'tema ' .. n end, require('curso.theme').names))
+      vim.list_extend({ 'idioma pt', 'idioma en' }, vim.tbl_map(function(n) return 'tema ' .. n end, require('curso.theme').names)))
   end })
   api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     vim.fn.chdir((function() local d = vim.fn.stdpath('data'); vim.fn.mkdir(d, 'p'); return d end)())
@@ -245,7 +256,7 @@ function M.setup()
     events()
     M.go(M.first or '/')
     if not ok then
-      vim.notify('O explorador e as buscas não vão funcionar: ' .. why .. '. O resto do curso funciona.', vim.log.levels.WARN)
+      vim.notify(tr('O explorador e as buscas não vão funcionar: ', 'The explorer and the searches will not work: ') .. why .. tr('. O resto do curso funciona.', '. The rest of the course does.'), vim.log.levels.WARN)
     end
     vim.g.curso_ready = true
   end })

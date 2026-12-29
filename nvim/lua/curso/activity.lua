@@ -1,6 +1,7 @@
 --- O que ocupa o lado direito: exercícios em sequência ou rodadas contra o relógio.
 local progress, round = require('curso.progress'), require('curso.round')
 local solution, text = require('curso.solution'), require('curso.text')
+local tr = require('curso.lang').tr
 local M = {}
 
 local Base = {}
@@ -45,7 +46,7 @@ function Exercises:next()
   if self.list[self.at + 1] then self:go(self.at + 1) else self.ui.go(self.after.path) end
 end
 function Exercises:prev()
-  if self.at > 1 then self:go(self.at - 1) else vim.notify('Este é o primeiro exercício') end
+  if self.at > 1 then self:go(self.at - 1) else vim.notify(tr('Este é o primeiro exercício', 'This is the first exercise')) end
 end
 function Exercises:restart() self:go(self.at) end
 function Exercises:hint() self.help = math.max(1, self.help) end
@@ -53,7 +54,7 @@ function Exercises:solution() self.help = 2 end
 
 local function goal(doc, r)
   if not r.goal then return end
-  doc:add():add({ { 'Deixe assim:', 'CursoDim' } })
+  doc:add():add({ { tr('Deixe assim:', 'Make it look like this:'), 'CursoDim' } })
   for _, g in ipairs(r.goal) do
     if g == 'corte' then doc:add({ { '   ⋮', 'CursoDim' } })
     else doc:add({ { ('%3d '):format(g.n), 'CursoDim' }, { g.text == '' and ' ' or g.text, g.new and 'CursoAdd' or nil } }) end
@@ -86,9 +87,9 @@ end
 local function solutions(doc, r, width)
   local c = solution.compare(r.typed, solution.tokens(r.ex.sol))
   doc:add()
-  doc:flow('Sua solução  ', chunks(c.mine, 'CursoMine', 40), width)
+  doc:flow(tr('Sua solução  ', 'Your solution  '), chunks(c.mine, 'CursoMine', 40), width)
   if c.same then return end
-  doc:flow('Referência   ', chunks(c.ref, 'CursoRef', 40), width)
+  doc:flow(tr('Referência   ', 'Reference      '), chunks(c.ref, 'CursoRef', 40), width)
   local function all(l) for _, p in ipairs(l) do if not p.only then return false end end return true end
   if #c.changes == 1 and all(c.mine) and all(c.ref) or #c.changes == 0 then return end
   if #c.changes > 3 then
@@ -97,16 +98,16 @@ local function solutions(doc, r, width)
   doc:add()
   for i = 1, math.min(3, #c.changes) do
     local ch = c.changes[i]
-    local n = text.plural(math.abs(ch.saved), 'tecla', 'teclas')
+    local n = text.plural(math.abs(ch.saved), tr('tecla', 'key'), tr('teclas', 'keys'))
     local mine, ref = chunks(ch.mine, 'CursoMine', 8), chunks(ch.ref, 'CursoRef', 8)
-    if #ref == 0 then doc:flow('A referência não usa ', mine, width)
-    elseif #mine == 0 then doc:flow('A referência também usa ', ref, width)
+    if #ref == 0 then doc:flow(tr('A referência não usa ', 'The reference does not use '), mine, width)
+    elseif #mine == 0 then doc:flow(tr('A referência também usa ', 'The reference also uses '), ref, width)
     else
       local row = mine
-      row[#row + 1] = { 'a referência usa' }
+      row[#row + 1] = { tr('a referência usa', 'the reference uses') }
       vim.list_extend(row, ref)
-      row[#row + 1] = { '(' .. (ch.saved > 0 and n .. ' a menos' or ch.saved < 0 and n .. ' a mais' or 'mesmo número de teclas') .. ')' }
-      doc:flow('No lugar de ', row, width)
+      row[#row + 1] = { '(' .. (ch.saved > 0 and n .. tr(' a menos', ' fewer') or ch.saved < 0 and n .. tr(' a mais', ' more') or tr('mesmo número de teclas', 'same number of keys')) .. ')' }
+      doc:flow(tr('No lugar de ', 'Instead of '), row, width)
     end
   end
 end
@@ -114,21 +115,21 @@ end
 function Exercises:panel(width)
   local r, doc, last = self.round, text.new(), self.at == #self.list
   local ex = r.ex
-  local count = { ('%d de %d'):format(self.at, #self.list) }
-  if self.drill then count[#count + 1] = 'lição ' .. ex.id:sub(1, 3):gsub('%-', '.') end
-  if #(r.marks or {}) > 1 then count[#count + 1] = ('alvo %d de %d'):format(math.min(r.step + 1, #r.marks), #r.marks) end
+  local count = { (tr('%d de %d', '%d of %d')):format(self.at, #self.list) }
+  if self.drill then count[#count + 1] = tr('lição ', 'lesson ') .. ex.id:sub(1, 3):gsub('%-', '.') end
+  if #(r.marks or {}) > 1 then count[#count + 1] = (tr('alvo %d de %d', 'target %d of %d')):format(math.min(r.step + 1, #r.marks), #r.marks) end
   if ex.sol then
-    count[#count + 1] = text.plural(r.keys, 'tecla', 'teclas')
-    count[#count + 1] = 'referência ' .. r.par
+    count[#count + 1] = text.plural(r.keys, tr('tecla', 'key'), tr('teclas', 'keys'))
+    count[#count + 1] = tr('referência ', 'reference ') .. r.par
   end
   doc:add({ { ex.title, 'CursoH1' }, { '  ' .. table.concat(count, ' · '), 'CursoDim' } }):add()
   if r.done then
-    local verdict = r.keys == r.par and 'A referência usa o mesmo número de teclas.'
-      or ('A referência usa %d, %s a %s.'):format(r.par, text.plural(math.abs(r.keys - r.par), 'tecla', 'teclas'), r.keys > r.par and 'menos' or 'mais')
-    if solution.compare(r.typed, solution.tokens(ex.sol)).same then verdict = 'Você usou a mesma solução da referência.' end
-    doc:wrap(('Feito em %s. %s'):format(text.plural(r.keys, 'tecla', 'teclas'), verdict), width, 'CursoWon')
+    local verdict = r.keys == r.par and tr('A referência usa o mesmo número de teclas.', 'The reference uses the same number of keys.')
+      or (tr('A referência usa %d, %s a %s.', 'The reference uses %d, %s %s.')):format(r.par, text.plural(math.abs(r.keys - r.par), tr('tecla', 'key'), tr('teclas', 'keys')), r.keys > r.par and tr('menos', 'fewer') or tr('mais', 'more'))
+    if solution.compare(r.typed, solution.tokens(ex.sol)).same then verdict = tr('Você usou a mesma solução da referência.', 'You used the same solution as the reference.') end
+    doc:wrap((tr('Feito em %s. %s', 'Done in %s. %s')):format(text.plural(r.keys, tr('tecla', 'key'), tr('teclas', 'keys')), verdict), width, 'CursoWon')
     solutions(doc, r, width)
-    actions(doc, { { 'Enter', last and self.after.label or 'próximo exercício' }, { 'r', 'repetir' } })
+    actions(doc, { { 'Enter', last and self.after.label or tr('próximo exercício', 'next exercise') }, { 'r', tr('repetir', 'repeat') } })
     return doc
   end
   doc:wrap(ex.brief, width)
@@ -136,13 +137,13 @@ function Exercises:panel(width)
     local ok, now = i <= r.step, i == r.step + 1
     doc:wrap(label, width, ok and 'CursoOk' or not now and 'CursoDim' or nil, ok and '✓ ' or now and '› ' or '  ')
   end
-  if r.right then doc:add({ { 'Texto certo. Falta voltar ao modo Normal: Esc', 'CursoOk' } }) end
+  if r.right then doc:add({ { tr('Texto certo. Falta voltar ao modo Normal: Esc', 'The text is right. Now go back to Normal mode: Esc'), 'CursoOk' } }) end
   if self.help > 0 then doc:add():wrap(ex.hint, width, 'CursoHint') end
-  if self.help > 1 then doc:add({ { 'Uma solução: ', 'CursoHint' }, { ex.sol, 'CursoKey' } }) end
+  if self.help > 1 then doc:add({ { tr('Uma solução: ', 'One solution: '), 'CursoHint' }, { ex.sol, 'CursoKey' } }) end
   goal(doc, r)
   if ex.sol then
-    local list = { { 'Espaço d', 'dica' }, { 'Espaço s', 'solução' }, { 'Espaço r', 'recomeçar' } }
-    if self.drill then vim.list_extend(list, { { 'Espaço n', last and self.after.label or 'pular' }, { 'Espaço p', 'sair' } }) end
+    local list = { { tr('Espaço d', 'Space d'), tr('dica', 'hint') }, { tr('Espaço s', 'Space s'), tr('solução', 'solution') }, { tr('Espaço r', 'Space r'), tr('recomeçar', 'restart') } }
+    if self.drill then vim.list_extend(list, { { tr('Espaço n', 'Space n'), last and self.after.label or tr('pular', 'skip') }, { tr('Espaço p', 'Space p'), tr('sair', 'quit') } }) end
     actions(doc, list)
   end
   return doc
@@ -210,15 +211,15 @@ function Sprint:next() if self.over then self:restart() end end
 function Sprint:panel(width)
   local doc, o = text.new(), self.o
   if self.over then
-    doc:add({ { o.ms and text.plural(self.rounds, 'rodada', 'rodadas') or text.secs(self.ms) .. ' s', 'CursoWon' } }):add()
-    local pace = self.rounds > 0 and ('%s s por rodada. '):format(text.secs(self.ms / self.rounds)) or ''
-    doc:wrap(('%s%s, com referência de %d.'):format(pace, text.plural(self.keys, 'tecla', 'teclas'), self.par), width)
+    doc:add({ { o.ms and text.plural(self.rounds, tr('rodada', 'round'), tr('rodadas', 'rounds')) or text.secs(self.ms) .. ' s', 'CursoWon' } }):add()
+    local pace = self.rounds > 0 and (tr('%s s por rodada. ', '%s s per round. ')):format(text.secs(self.ms / self.rounds)) or ''
+    doc:wrap((tr('%s%s, com referência de %d.', '%s%s, with a reference of %d.')):format(pace, text.plural(self.keys, tr('tecla', 'key'), tr('teclas', 'keys')), self.par), width)
     doc:wrap(self.comment, width)
-    actions(doc, { { 'Enter', 'jogar de novo' }, { 'Espaço p', 'outros jogos' } })
+    actions(doc, { { 'Enter', tr('jogar de novo', 'play again') }, { tr('Espaço p', 'Space p'), tr('outros jogos', 'other games') } })
     return doc
   end
-  local left = o.ms and ('%d s · %s'):format(math.max(0, math.ceil((o.ms - self:elapsed()) / 1000)), text.plural(self.rounds, 'feita', 'feitas'))
-    or ('rodada %d de %d'):format(math.min(self.rounds + 1, o.limit), o.limit)
+  local left = o.ms and ('%d s · %s'):format(math.max(0, math.ceil((o.ms - self:elapsed()) / 1000)), text.plural(self.rounds, tr('feita', 'done'), tr('feitas', 'done')))
+    or (tr('rodada %d de %d', 'round %d of %d')):format(math.min(self.rounds + 1, o.limit), o.limit)
   doc:add({ { left, 'CursoDim' } }):wrap(self.round.ex.brief, width, nil)
   goal(doc, self.round)
   return doc

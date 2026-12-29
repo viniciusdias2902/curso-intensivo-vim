@@ -1,6 +1,8 @@
 --- As tarefas dos exercícios com arquivos: para cada uma, uma função que diz se já foi feita.
 --- A ordem é a mesma dos rótulos em src/content/course/day6.ts e day7.ts. O teste confere a quantidade.
 ---
+--- Os nomes dos arquivos mudam com o idioma. Por isso a tabela é montada uma vez para cada um.
+---
 --- p.read(caminho)  o que está salvo no disco, ou nil
 --- p.text(caminho)  o que está no buffer, se aberto; senão o disco; senão ''
 --- p.has, p.is_dir, p.is_open (pasta aberta no explorador), p.loaded (buffer aberto)
@@ -9,75 +11,85 @@
 local function has(s, piece) return s ~= nil and s:find(piece, 1, true) ~= nil end
 local function on(path) return function(p) return p.current() == path end end
 
-return {
-  ['6-1-1'] = {
-    function(p) return has(p.text('styles.css'), 'color: navy;') end,
-    function(p) return has(p.read('styles.css'), 'color: navy;') end,
-  },
-  ['6-1-2'] = { on 'src/util.js', on 'src/app.js', on 'src/util.js' },
-  ['6-1-3'] = {
-    function(p) return not vim.startswith(p.text('README.md'), '# Loja') end,
-    function(p) return not p.loaded('README.md') end,
-  },
-  ['6-1-4'] = {
-    function(p) return vim.trim(p.text('src/frete.js')) == 'export const frete = 12;' end,
-    function(p) return p.has('src/frete.js') and not p.loaded('src/frete.js') end,
-  },
-  ['6-1-5'] = {
-    function(p) return not has(p.text('src/util.js'), 'somar') end,
-    function(p) return (p.read('src/soma.js') or ''):find('function somar.*reduce.*}') ~= nil end,
-    function(p) return not has(p.read('src/util.js'), 'somar') end,
-  },
-  ['6-2-1'] = { function(p) return p.is_open('src') end, on 'src/carrinho.js' },
-  ['6-2-2'] = {
-    function(p) return p.has('src/api/cliente.js') end,
-    function(p) return p.is_dir('docs') end,
-  },
-  ['6-2-3'] = {
-    function(p) return p.has('src/datas.js') and not p.has('src/utl.js') end,
-    function(p) return not p.has('src/velho.js') end,
-  },
-  ['6-2-4'] = {
-    function(p)
-      for _, f in ipairs { 'moeda.js', 'moeda.test.js' } do
-        if not p.has('src/' .. f) or p.has(f) then return false end
-      end
-      return true
-    end,
-    on 'src/moeda.js',
-  },
-  ['6-2-5'] = {
-    function(p) return p.has('tests/util.js') and p.has('src/util.js') end,
-    function(p) return p.has('escuro.css') and p.has('styles.css') end,
-  },
-  ['6-3-1'] = { on 'src/util.js', on 'tests/carrinho.test.js' },
-  ['6-3-2'] = { on 'src/util.js', on 'src/carrinho.js' },
-  ['6-3-3'] = {
-    on 'tests/carrinho.test.js',
-    function(p) return has(p.read('tests/carrinho.test.js'), "'Borracha'") end,
-  },
-  ['6-3-4'] = {
-    function(p) return has('\n' .. (p.read('src/carrinho.js') or ''), '\n  somaTotal()') end,
-    function(p) return has(p.read('src/app.js'), 'carrinho.somaTotal()') end,
-    function(p) return has(p.read('tests/carrinho.test.js'), 'carrinho.somaTotal()') end,
-  },
-  ['6-3-5'] = {
-    on 'src/cupons/validar.js', on 'src/comum/datas.js', on 'src/config/prazos.js',
-    function(p) return has(p.read('src/config/prazos.js'), 'TOLERANCIA = 2;') end,
-    on 'src/cupons/validar.js',
-  },
-  ['7-3-2'] = {
-    function(p) return vim.trim(p.read('src/frete.js') or '') == 'export const FRETE = 12;' end,
-    function(p) return has(p.text('src/carrinho.js'), "import { FRETE } from './frete.js';") end,
-    function(p) return has(p.text('src/carrinho.js'), 'item.quantidade)) + FRETE;') end,
-    function(p) return has(p.text('tests/carrinho.test.js'), 'toBe(24)') end,
-    function(p) return p.saved() and has(p.read('tests/carrinho.test.js'), 'toBe(24)') and has(p.read('src/carrinho.js'), '+ FRETE') end,
-  },
-  ['7-3-3'] = {
-    function(p) return not p.has('src/antigo.js') end,
-    function(p) return p.has('estilos/tema.css') and not p.has('src/tema.css') end,
-    function(p) return p.has('estilos/base.css') and not p.has('styles.css') and not p.has('estilos/styles.css') end,
-    function(p) return has(p.read('index.html'), 'href="estilos/base.css"') end,
-    function(p) return (p.read('src/app.js') or ''):find('// ?desenhar%(%);%s*$') ~= nil end,
-  },
-}
+local lang, built = require('curso.lang'), {}
+
+local function build()
+  local tr = lang.tr
+  return {
+    ['6-1-1'] = {
+      function(p) return has(p.text('styles.css'), 'color: navy;') end,
+      function(p) return has(p.read('styles.css'), 'color: navy;') end,
+    },
+    ['6-1-2'] = { on 'src/util.js', on 'src/app.js', on 'src/util.js' },
+    ['6-1-3'] = {
+      function(p) return not vim.startswith(p.text('README.md'), tr('# Loja', '# Shop')) end,
+      function(p) return not p.loaded('README.md') end,
+    },
+    ['6-1-4'] = {
+      function(p) return vim.trim(p.text(tr('src/frete.js', 'src/shipping.js'))) == tr('export const frete = 12;', 'export const shipping = 12;') end,
+      function(p) return p.has(tr('src/frete.js', 'src/shipping.js')) and not p.loaded(tr('src/frete.js', 'src/shipping.js')) end,
+    },
+    ['6-1-5'] = {
+      function(p) return not has(p.text('src/util.js'), tr('somar', 'sum')) end,
+      function(p) return (p.read(tr('src/soma.js', 'src/sum.js')) or ''):find(tr('function somar.*reduce.*}', 'function sum.*reduce.*}')) ~= nil end,
+      function(p) return not has(p.read('src/util.js'), tr('somar', 'sum')) end,
+    },
+    ['6-2-1'] = { function(p) return p.is_open('src') end, on(tr('src/carrinho.js', 'src/cart.js')) },
+    ['6-2-2'] = {
+      function(p) return p.has(tr('src/api/cliente.js', 'src/api/client.js')) end,
+      function(p) return p.is_dir('docs') end,
+    },
+    ['6-2-3'] = {
+      function(p) return p.has(tr('src/datas.js', 'src/dates.js')) and not p.has('src/utl.js') end,
+      function(p) return not p.has(tr('src/velho.js', 'src/old.js')) end,
+    },
+    ['6-2-4'] = {
+      function(p)
+        for _, f in ipairs { tr('moeda.js', 'currency.js'), tr('moeda.test.js', 'currency.test.js') } do
+          if not p.has('src/' .. f) or p.has(f) then return false end
+        end
+        return true
+      end,
+      on(tr('src/moeda.js', 'src/currency.js')),
+    },
+    ['6-2-5'] = {
+      function(p) return p.has('tests/util.js') and p.has('src/util.js') end,
+      function(p) return p.has(tr('escuro.css', 'dark.css')) and p.has('styles.css') end,
+    },
+    ['6-3-1'] = { on 'src/util.js', on(tr('tests/carrinho.test.js', 'tests/cart.test.js')) },
+    ['6-3-2'] = { on 'src/util.js', on(tr('src/carrinho.js', 'src/cart.js')) },
+    ['6-3-3'] = {
+      on(tr('tests/carrinho.test.js', 'tests/cart.test.js')),
+      function(p) return has(p.read(tr('tests/carrinho.test.js', 'tests/cart.test.js')), tr("'Borracha'", "'Eraser'")) end,
+    },
+    ['6-3-4'] = {
+      function(p) return has('\n' .. (p.read(tr('src/carrinho.js', 'src/cart.js')) or ''), tr('\n  somaTotal()', '\n  grandTotal()')) end,
+      function(p) return has(p.read('src/app.js'), tr('carrinho.somaTotal()', 'cart.grandTotal()')) end,
+      function(p) return has(p.read(tr('tests/carrinho.test.js', 'tests/cart.test.js')), tr('carrinho.somaTotal()', 'cart.grandTotal()')) end,
+    },
+    ['6-3-5'] = {
+      on(tr('src/cupons/validar.js', 'src/coupons/validate.js')), on(tr('src/comum/datas.js', 'src/common/dates.js')), on(tr('src/config/prazos.js', 'src/config/deadlines.js')),
+      function(p) return has(p.read(tr('src/config/prazos.js', 'src/config/deadlines.js')), tr('TOLERANCIA = 2;', 'TOLERANCE = 2;')) end,
+      on(tr('src/cupons/validar.js', 'src/coupons/validate.js')),
+    },
+    ['7-3-2'] = {
+      function(p) return vim.trim(p.read(tr('src/frete.js', 'src/shipping.js')) or '') == tr('export const FRETE = 12;', 'export const SHIPPING = 12;') end,
+      function(p) return has(p.text(tr('src/carrinho.js', 'src/cart.js')), tr("import { FRETE } from './frete.js';", "import { SHIPPING } from './shipping.js';")) end,
+      function(p) return has(p.text(tr('src/carrinho.js', 'src/cart.js')), tr('item.quantidade)) + FRETE;', 'item.quantity)) + SHIPPING;')) end,
+      function(p) return has(p.text(tr('tests/carrinho.test.js', 'tests/cart.test.js')), 'toBe(24)') end,
+      function(p) return p.saved() and has(p.read(tr('tests/carrinho.test.js', 'tests/cart.test.js')), 'toBe(24)') and has(p.read(tr('src/carrinho.js', 'src/cart.js')), tr('+ FRETE', '+ SHIPPING')) end,
+    },
+    ['7-3-3'] = {
+      function(p) return not p.has(tr('src/antigo.js', 'src/legacy.js')) end,
+      function(p) return p.has(tr('estilos/tema.css', 'css/theme.css')) and not p.has(tr('src/tema.css', 'src/theme.css')) end,
+      function(p) return p.has(tr('estilos/base.css', 'css/base.css')) and not p.has('styles.css') and not p.has(tr('estilos/styles.css', 'css/styles.css')) end,
+      function(p) return has(p.read('index.html'), tr('href="estilos/base.css"', 'href="css/base.css"')) end,
+      function(p) return (p.read('src/app.js') or ''):find(tr('// ?desenhar%(%);%s*$', '// ?draw%(%);%s*$')) ~= nil end,
+    },
+  }
+end
+
+return function(id)
+  built[lang.current] = built[lang.current] or build()
+  return built[lang.current][id]
+end

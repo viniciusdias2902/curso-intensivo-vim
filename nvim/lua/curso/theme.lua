@@ -1,6 +1,7 @@
 --- A escolha do tema, guardada em um arquivo desta máquina, e as cores que só o curso usa.
 local temas = require('temas')
 local path = vim.fs.joinpath(vim.fn.stdpath('data'), 'tema')
+local tr = require('curso.lang').tr
 local M = { names = { 'auto' } }
 for _, t in ipairs(temas.list) do M.names[#M.names + 1] = t.id end
 -- Os nomes de antes de haver vários temas.
@@ -41,14 +42,14 @@ local function apply(name) vim.cmd.colorscheme(name == 'auto' and 'modus' or nam
 function M.set(name)
   name = old[name] or name
   if not vim.tbl_contains(M.names, name) then
-    vim.notify('Temas: ' .. table.concat(M.names, ', '), vim.log.levels.WARN)
+    vim.notify(tr('Temas: ', 'Themes: ') .. table.concat(M.names, ', '), vim.log.levels.WARN)
     return
   end
   local ok = pcall(function()
     vim.fn.mkdir(vim.fs.dirname(path), 'p')
     vim.fn.writefile({ name }, path)
   end)
-  if not ok then vim.notify('Não consegui gravar o tema em ' .. path, vim.log.levels.WARN) end
+  if not ok then vim.notify(tr('Não consegui gravar o tema em ', 'Could not save the theme in ') .. path, vim.log.levels.WARN) end
   apply(name)
 end
 
@@ -59,13 +60,13 @@ function M.menu()
   local current = temas.current()
   local buf, lines = api.nvim_create_buf(false, true), {}
   for i, t in ipairs(list) do
-    lines[i] = ' ' .. t.name .. (' '):rep(20 - vim.fn.strdisplaywidth(t.name)) .. (t.mode == 'dark' and 'escuro ' or 'claro  ')
+    lines[i] = ' ' .. t.name .. (' '):rep(20 - vim.fn.strdisplaywidth(t.name)) .. (t.mode == 'dark' and tr('escuro ', 'dark   ') or tr('claro  ', 'light  '))
     if t == current then at = i end
   end
   api.nvim_buf_set_lines(buf, 0, -1, false, lines)
   local height = math.min(#list, vim.o.lines - 4)
   local win = api.nvim_open_win(buf, false, { relative = 'editor', row = math.floor((vim.o.lines - height) / 2) - 1, col = math.floor((vim.o.columns - 28) / 2),
-    width = 28, height = height, style = 'minimal', border = 'single', title = ' j k escolhem, Enter usa ', focusable = false, noautocmd = true })
+    width = 28, height = height, style = 'minimal', border = 'single', title = tr(' j k escolhem, Enter usa ', ' j k choose, Enter applies '), focusable = false, noautocmd = true })
   local ns, chosen = api.nvim_create_namespace('curso.theme'), nil
   while true do
     api.nvim_buf_clear_namespace(buf, ns, 0, -1)

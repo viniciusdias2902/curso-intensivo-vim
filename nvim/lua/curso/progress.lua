@@ -1,5 +1,6 @@
 --- O progresso fica em um arquivo desta máquina. É separado do progresso do site.
 local path = vim.fs.joinpath(vim.fn.stdpath('data'), 'progresso.json')
+local tr = require('curso.lang').tr
 local empty = { done = {}, best = {}, best60 = {} }
 
 local function load()
@@ -33,7 +34,7 @@ local function save()
     vim.fn.writefile({ vim.json.encode(M.state) }, path .. '.novo')
     assert(vim.uv.fs_rename(path .. '.novo', path))
   end)
-  if not ok then vim.notify('Não consegui gravar o progresso em ' .. path, vim.log.levels.WARN) end
+  if not ok then vim.notify(tr('Não consegui gravar o progresso em ', 'Could not save the progress in ') .. path, vim.log.levels.WARN) end
 end
 
 --- Guarda o melhor valor e devolve o anterior.

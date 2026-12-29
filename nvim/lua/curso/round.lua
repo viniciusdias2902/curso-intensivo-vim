@@ -1,5 +1,6 @@
 --- Um exercício em jogo: monta o texto, conta teclas e sabe quando acabou.
 local data, project, screen, tasks = require('curso.data'), require('curso.project'), require('curso.screen'), require('curso.tasks')
+local tr = require('curso.lang').tr
 local api = vim.api
 local ns = api.nvim_create_namespace('curso.round')
 local filetypes = { js = 'javascript', md = 'markdown', py = 'python', ts = 'typescript' }
@@ -34,7 +35,7 @@ function M.new(ex, on_done)
   local r = setmetatable({ ex = ex, on_done = on_done, keys = 0, typed = {}, step = 0, done = false, par = M.count(ex.sol or '') }, Round)
   if ex.project then
     r.project = project.open(ex.project, data.files(ex))
-    r.checks = ex.id:match('^projeto%-') and { function(p) return p.current() == ex.tasks[1]:match('`(.-)`') end } or tasks[ex.id] or {}
+    r.checks = ex.id:match('^projeto%-') and { function(p) return p.current() == ex.tasks[1]:match('`(.-)`') end } or tasks(ex.id) or {}
     api.nvim_win_call(screen.edit, function()
       vim.cmd.edit(vim.fn.fnameescape(ex.open))
       api.nvim_win_set_cursor(0, locate(r.project.text(ex.open), ex.start))
@@ -59,7 +60,7 @@ function Round:write_buffer()
   vim.bo[buf].undolevels = vim.go.undolevels
   api.nvim_create_autocmd('BufWriteCmd', { buffer = buf, callback = function()
     vim.bo[buf].modified = false
-    vim.notify('Este exercício não tem arquivos. Só o texto conta')
+    vim.notify(tr('Este exercício não tem arquivos. Só o texto conta', 'This exercise has no files. Only the text counts'))
   end })
   api.nvim_win_set_buf(screen.edit, buf)
   vim.bo[buf].filetype = filetypes[ex.lang] or ex.lang or 'text'

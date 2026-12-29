@@ -8446,6 +8446,8 @@
    "  :set mouse=a       religa o mouse. :set mouse= desliga",
    "  Espaço c           escolhe o tema. :colo nord escolhe pelo",
    "                     nome",
+   "  Espaço o           troca para o inglês. :Curso idioma en",
+   "                     faz o mesmo",
    "  :set nornu         números absolutos. :set rnu volta aos",
    "                     relativos",
    "",
@@ -8575,10 +8577,12 @@
    [122,37,48,"p-key"],
    [123,2,11,"p-key"],
    [123,38,48,"p-key"],
-   [125,2,12,"p-key"],
-   [125,41,49,"p-key"],
-   [128,0,4,"p-arrow"],
-   [129,0,4,"p-arrow"],
+   [125,2,11,"p-key"],
+   [125,44,60,"p-key"],
+   [127,2,12,"p-key"],
+   [127,41,49,"p-key"],
+   [130,0,4,"p-arrow"],
+   [131,0,4,"p-arrow"],
    [0,0,10,"p-h1"],
    [6,0,5,"p-h2"],
    [24,0,10,"p-h2"],
@@ -8590,16 +8594,16 @@
    [80,0,10,"p-h2"],
    [89,0,21,"p-h2"],
    [116,0,10,"p-h2"],
-   [128,0,12,"p-link"],
-   [129,0,21,"p-link"]
+   [130,0,12,"p-link"],
+   [131,0,21,"p-link"]
   ],
   "links": [
    [
-    129,
+    131,
     "/pratica"
    ],
    [
-    130,
+    132,
     "/"
    ]
   ]

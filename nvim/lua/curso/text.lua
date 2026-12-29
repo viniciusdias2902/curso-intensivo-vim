@@ -120,6 +120,6 @@ end
 --- "nome" ocupando n colunas.
 function M.pad(s, n) return s .. (' '):rep(math.max(1, n - width(s))) end
 function M.plural(n, one, many) return ('%d %s'):format(n, n == 1 and one or many) end
-function M.secs(ms) return (('%.1f'):format(ms / 1000):gsub('%.', ',')) end
+function M.secs(ms) return (('%.1f'):format(ms / 1000):gsub('%.', require('curso.lang').tr(',', '.'))) end
 
 return M

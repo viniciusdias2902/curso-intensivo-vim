@@ -53,6 +53,7 @@ export const cheatEdits: [string, string][] = [
   ['| `a r d` | cria, renomeia, apaga', '| `a r d` | cria, renomeia, apaga. Confirme com `y` e `Enter`'],
   ['## Este site', '## Este curso'],
   ['| `Espaço` | menu', '| `Espaço` | menu\n| `Espaço t` | mostra e esconde o texto da lição\n| `Espaço q` | sai do curso'],
+  ['`:lan en` faz o mesmo', '`:Curso idioma en` faz o mesmo'],
 ]
 
 export const exerciseEdits: Record<string, Partial<Exercise>> = {
