@@ -30,7 +30,7 @@ export class Sprint implements Activity {
   get workspace() { return this.round.workspace }
   get project() { return this.round.project }
   /** Para os testes. */
-  get current() { return { at: this.total.rounds, keys: this.round.keys, ex: this.round.ex } }
+  get current() { return { at: this.total.rounds, keys: this.round.keys, ex: this.round.ex, done: this.round.done } }
 
   private open() {
     this.round?.destroy()
