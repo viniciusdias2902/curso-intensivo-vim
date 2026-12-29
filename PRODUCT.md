@@ -33,7 +33,7 @@ Site estático, sem conta. Vai entrar no portfólio de quem o fez, como uma gran
 - O nome é "curso intensivo de Vim".
 - O tema padrão é o Modus Vivendi. A pessoa escolhe entre 18, a maioria clássicos entre programadores, iguais no site e no Neovim. Só entram temas de licença livre. As páginas têm visual moderno, sem cara de terminal.
 - As abas são Curso, Prática, Cheatsheet, Neovim e Perguntas.
-- O índice, a prática e os exercícios por dia são páginas comuns, com mouse. O texto da lição continua navegável com `j` e `k`.
+- O índice, a prática e os exercícios por dia são páginas comuns, com mouse, e todas também se navegam com motions do Vim (`j`, `k`, `gg`, `/`, `gt`). O texto da lição continua navegável com `j` e `k`.
 - Nada da identidade do Climber.
 - Visual discreto: sem cores quentes e saturadas em áreas grandes, sem site que grita por atenção. Pedido do dono, que não se reconhece nisso.
 
@@ -47,7 +47,7 @@ Site estático, sem conta. Vai entrar no portfólio de quem o fez, como uma gran
 1. Fazer vem antes de ler.
 2. O cheatsheet existe para decorar, não só para consultar.
 3. Mostrar o comando agindo no texto em vez de descrevê-lo.
-4. Vim só onde treina Vim.
+4. Nada exige o Vim fora do editor, mas tudo aceita.
 
 ## Accessibility & Inclusion
 

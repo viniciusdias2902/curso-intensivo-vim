@@ -74,6 +74,19 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 
 .end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; max-width: calc(var(--wide) + 2 * var(--side)); margin-inline: auto; padding: 28px var(--side) 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
 
+.end .link { padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: .22em; }
+
+/* motions: busca e ajuda */
+.find { position: fixed; z-index: 4; inset: auto 0 0; display: flex; gap: 2px; padding: 10px var(--side); border-top: 1px solid var(--edge); background: var(--card); color: var(--ink); font: 400 16px/1.5 var(--mono); }
+.site .find input { flex: 1; padding: 0; border: 0; outline: none; background: none; color: inherit; font: inherit; }
+.motions { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 24px; border: 1px solid var(--edge); border-radius: 16px; background: var(--card); color: var(--ink); font: 400 16px/1.4 var(--sans); }
+.motions::backdrop { background: #0006; }
+.motions h2 { font-size: 22px; }
+.motions dl { margin: 14px 0; }
+.motions dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.motions dt { display: flex; gap: 6px; align-items: center; } .motions dd { margin: 0; color: var(--soft); }
+.motions .go { margin-top: 18px; padding: 10px 20px; }
+
 /* texto corrido: manual e perguntas */
 .article h1 { margin-bottom: 24px; }
 .article h2 { margin: 60px 0 14px; }
@@ -121,7 +134,7 @@ html:has(.site) { scroll-padding-top: 84px; scrollbar-color: var(--edge) var(--g
 
 @media print {
   html:has(.site), body:has(.site) { background: #fff; color: #000; font-size: 9px; line-height: 1.35; }
-  .site > nav, .site aside, .code button, .end { display: none; }
+  .site > nav, .site aside, .code button, .end, .find { display: none; }
   .site:has(.paper) > main { display: none; }
   .paper { display: block; }
   .site kbd { background: none; padding: 0; color: #000; font-weight: 700; }

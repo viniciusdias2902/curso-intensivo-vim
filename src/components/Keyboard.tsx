@@ -45,7 +45,7 @@ export function Keyboard() {
             return (
               <button key={x} className={on ? 'cap on' : 'cap'} disabled={!has(y, x)} aria-pressed={here} tabIndex={here ? 0 : -1}
                 aria-label={[low, up].filter(c => c?.[2]).map(c => c![0]).join(' e ') || plain[y][x]}
-                onClick={() => pick([y, x])} onKeyDown={e => walk(e, y, x, (y, x) => pick([y, x]))}>
+                onClick={() => pick([y, x])} onFocus={() => pick([y, x])} onKeyDown={e => walk(e, y, x, (y, x) => pick([y, x]))}>
                 <b>{main?.[0] ?? plain[y][x]}{low && up && <small>{up[0]}</small>}</b>
                 <span>{main?.[1]}</span>
               </button>

@@ -24,7 +24,7 @@ A tela tem duas janelas. À esquerda fica a lição e à direita um editor com o
 
 Cada exercício mostra quantas teclas você usou e quantas a solução de referência usa. `Espaço d` mostra uma dica e `Espaço s` mostra a solução. No fim, a sua solução aparece ao lado da de referência, com os trechos em que elas diferem.
 
-O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam neles. Dentro do curso, o mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo. As outras páginas do site são comuns e aceitam mouse sempre.
+O texto da lição e o explorador também são buffers, então `j`, `k`, `/` e `Enter` funcionam neles. Dentro do curso, o mouse serve para as duas primeiras lições e depois é desligado. `:set mouse=a` liga de novo. As outras páginas do site são comuns e aceitam mouse sempre, mas também se navegam com `j`, `k`, `gg`, `/`, `gt` e outras teclas do Vim. `?` mostra a lista.
 
 O tema padrão é o Modus Vivendi, ou o Modus Operandi se o sistema estiver no modo claro. O botão no alto da página ou `Espaço c`, dentro do curso, abrem a lista com 18 temas: Monokai, Dracula, Gruvbox, Solarized, Nord, One, Tokyo Night, Catppuccin, Rosé Pine e o Grafite, feito para este curso. `:colorscheme dracula` também funciona.
 

@@ -114,6 +114,39 @@ await Promise.all([
     await h.keys('i', 'x'); assert.match((await h.st()).text, /x/, 'o foco volta para o editor')
     await h.keys('Escape', 'Space', 'c', 'g', 'Enter'); await is('modus-vivendi', 'seguir o sistema')
   }),
+  scene('motions', async h => {
+    const { page } = h, on = () => page.evaluate(() => document.activeElement.innerText?.replace(/\s+/g, ' ').trim() ?? ''), y = () => page.evaluate(() => scrollY)
+    await h.visit('/'); await h.keys('g', 'g', 'j'); assert.match(await on(), /Começar/)
+    await h.keys('j'); assert.match(await on(), /^1\.3/, 'j desce na mesma coluna'); await h.keys('2', 'h'); assert.match(await on(), /^1\.1/)
+    await h.keys('l'); assert.match(await on(), /^1\.2/, 'l vai para o lado'); await h.keys('h'); assert.match(await on(), /^1\.1/)
+    await h.keys('2', 'j'); assert.match(await on(), /^3\.1/, 'aceita contagem')
+    await h.keys('G'); const end = await y(); assert.ok(end > 200); await h.keys('k'); assert.match(await on(), /Ver as teclas|Código no GitHub/, 'k parte do fim da tela')
+    await h.keys('g', 'g', 'k'); assert.equal(await y(), 0); assert.equal(await on(), 'Curso', 'no alto, k sobe para as abas')
+    await h.keys('l', 'Enter'); await page.locator('.practice-page').waitFor(); assert.equal(await h.at(), '/pratica')
+    await h.keys('Control+o'); await page.locator('.course').waitFor()
+    await h.keys('g', 't'); await page.locator('.practice-page').waitFor(); await h.keys('g', 'T'); await page.locator('.course').waitFor()
+    // Todo item que o mouse alcança, o teclado também alcança.
+    for (const path of ['/inicio', '/pratica', '/neovim']) {
+      await h.visit(path); await h.keys('g', 'g')
+      let same = 0, was = ''
+      for (let i = 0; i < 400 && same < 3; i++) {
+        await page.keyboard.press('j')
+        const now = await page.evaluate(() => scrollY + (document.activeElement.innerText ?? '')); same = now === was ? same + 1 : 0; was = now
+      }
+      assert.match(await on(), /Ver as teclas|Código no GitHub/, `j chega ao fim de ${path}`)
+    }
+    await h.visit('/neovim'); await h.keys('}', '}'); assert.ok(await y() > 100, '} vai ao próximo título')
+    await h.keys('/'); await h.type('apague'); await h.shot('motions-busca'); await h.keys('Enter')
+    const found = () => page.evaluate(() => getSelection().toString().toLowerCase())
+    await soon(async () => assert.equal(await found(), 'apague')); const first = await y()
+    await h.keys('n', 'N'); assert.equal(await found(), 'apague')
+    await h.keys('/'); await h.type('zzzz'); await h.keys('Enter'); await page.locator('.find', { hasText: 'E486' }).waitFor(); assert.ok(first > 0)
+    await h.keys('g', 'g', '?'); assert.equal(await page.locator('.find').count(), 0, 'o aviso some'); await page.locator('.motions').waitFor(); await h.shot(); await h.keys('Escape'); assert.equal(await page.locator('.motions').count(), 0)
+    await h.visit('/cheatsheet'); await h.keys('/'); await h.type('apagar'); await page.locator('.results').waitFor()
+    for (const word of ['apagar', 'linha', 'Cmd-D', 'copiar']) { await page.locator('input[type=search]').fill(word); assert.ok(await page.locator('.results li').count(), `o cheatsheet acha ${word}`) }
+    await h.keys('Escape'); const at = await y(); await h.keys('Control+d'); assert.ok(await y() > at, 'Esc sai do campo')
+    await h.visit('/inicio'); await h.keys('d', 'j'); await h.keys('y', 'i', 'w'); assert.equal(await page.locator('.result .command').innerText(), 'yiw', 'o mapa ainda aceita comandos')
+  }),
   scene('perguntas', async h => {
     const { page } = h
     await h.visit('/inicio'); await page.locator('nav a', { hasText: 'Perguntas' }).click(); await page.locator('.questions').waitFor(); await h.shot()

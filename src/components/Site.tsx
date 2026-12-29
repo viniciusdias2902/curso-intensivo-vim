@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { Motions } from './Motions'
 import { lastPath } from './Show'
 import { ThemeButton } from './ThemeButton'
 import { ThemeMenu } from './ThemeMenu'
 
 /** A moldura das páginas comuns. Aqui não há Sessão, então mouse, rolagem,
- *  seleção e atalhos são os do navegador. */
+ *  seleção e atalhos são os do navegador. Os motions, de app/motions.ts, somam-se a eles. */
 export function Site({ title, children }: { title?: string; children: ReactNode }) {
   useEffect(() => {
     const old = document.title
@@ -29,6 +30,7 @@ export function Site({ title, children }: { title?: string; children: ReactNode 
       {children}
       <footer className="end">
         <p>Curso gratuito e de código aberto. O progresso fica só no seu navegador.</p>
+        <Motions />
         <a href="https://github.com/viniciusdias2902/curso-intensivo-vim" target="_blank" rel="noreferrer">Código no GitHub</a>
       </footer>
     </div>

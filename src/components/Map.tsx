@@ -49,7 +49,7 @@ export function CommandMap() {
   useEffect(() => {
     let step = 0
     const type = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.('input, textarea, select')) return
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest?.('input, textarea, select, dialog')) return
       if (e.key === 'Shift') return
       const i = columns[step].findIndex(k => k.key === e.key)
       if (i < 0) { step = 0; return }
@@ -57,8 +57,9 @@ export function CommandMap() {
       pick(step, i)
       step = (step + 1) % 3
     }
-    addEventListener('keydown', type)
-    return () => removeEventListener('keydown', type)
+    // Antes dos motions da página: no meio de um comando, a tecla é do mapa.
+    addEventListener('keydown', type, true)
+    return () => removeEventListener('keydown', type, true)
   }, [])
 
   return (
